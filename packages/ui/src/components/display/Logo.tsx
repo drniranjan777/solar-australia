@@ -1,38 +1,44 @@
 import type { HTMLAttributes, SVGProps } from 'react';
 import { cn } from '../../cn';
+import { MARK_PATH, TILE_PATH, WORDMARK_PATH } from './logoPaths';
 
-/** The Solara sun mark, recreated from the prototype (`data-logo="solara-sun"`). Decorative by default. */
+/**
+ * The Solara Bridge hexagon mark, traced from the client's artwork (docs/brand/logo-web-original.jpg).
+ * Lines follow `--logo-ink` (navy, or white on dark surfaces); decorative by default.
+ */
 export function LogoMark({ className, title, ...rest }: SVGProps<SVGSVGElement> & { title?: string }) {
   return (
     <svg
-      viewBox="0 0 42 42"
-      className={className}
+      viewBox="0 0 299.8 343.2"
+      className={cn('logo-mark', className)}
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
       focusable="false"
       {...rest}
     >
-      <rect width="42" height="42" rx="12" fill="#ffdb70" />
-      <g stroke="#102d37" strokeWidth="2.5" strokeLinecap="round">
-        <path d="M6 25h30M10 30h22M16 35h10M21 6v4M10 11l3 3M32 11l-3 3M6 19l3 1M36 19l-3 1" />
-        <path d="M13 24a8 8 0 0 1 16 0" fill="#102d37" />
-      </g>
+      <path d={TILE_PATH} fill="#fe9110" />
+      <path d={MARK_PATH} fill="var(--logo-ink, #01193d)" fillRule="evenodd" />
     </svg>
   );
 }
 
 export interface LogoProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Hide the "Solara" word (the name stays available to assistive technology). */
+  /** Hide the word mark (the name stays available to assistive technology). */
   markOnly?: boolean;
 }
 
-/** `.logo`: sun mark + "Solara" wordmark (26 px bold; 22 px inside `.mob`). */
+/** `.logo`: hexagon mark and the two-line "Solara Bridge" word mark. `--logo-height` sets the size. */
 export function Logo({ markOnly = false, className, ...rest }: LogoProps) {
   return (
     <span className={cn('logo', className)} {...rest}>
       <LogoMark />
-      <span className={cn('logo-text', markOnly && 'visually-hidden')}>Solara</span>
+      <span className={cn('logo-text', markOnly && 'visually-hidden')}>
+        <svg viewBox="371 44 629 242" className="logo-word" aria-hidden="true" focusable="false">
+          <path d={WORDMARK_PATH} fill="var(--logo-ink, #01193d)" fillRule="evenodd" />
+        </svg>
+        <span className="visually-hidden">Solara Bridge</span>
+      </span>
     </span>
   );
 }

@@ -207,6 +207,7 @@ void main() {
     env.server!.signingView = signingViewJson({'locked': true});
     await handOver(tester, env);
     expect(byKey('customer.locked'), findsOneWidget);
+    await tester.scrollUntilVisible(byKey('customer.continue'), 120, scrollable: find.byType(Scrollable).first);
     expect(enabled(tester, 'customer.continue'), isFalse);
     env.container(tester).read(appRouterProvider).go(Routes.customerReview(request, step: 'sign'));
     await env.settle(tester, pumps: 30);

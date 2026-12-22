@@ -47,7 +47,7 @@ export function Sidebar({ homeTo = '/', org, children, user, footer, navigationL
 /** Logo link at the top of the sidebar (mark only in the collapsed rail). */
 export function SidebarLogo({ to = '/' }: { to?: string }) {
   return (
-    <Link to={to} aria-label="Solara home" style={{ color: 'inherit', textDecoration: 'none' }}>
+    <Link to={to} aria-label="Solara Bridge home" style={{ color: 'inherit', textDecoration: 'none' }}>
       <Logo />
     </Link>
   );

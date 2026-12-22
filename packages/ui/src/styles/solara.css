@@ -574,17 +574,37 @@
 
   /* ---- Logo ------------------------------------------------------------------------------ */
   .logo {
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -1px;
-    gap: 9px;
-    line-height: 1.2;
+    --logo-height: 46px;
+    --logo-ink: #01193d;
+    gap: calc(var(--logo-height) * 0.207);
+    line-height: 1;
   }
 
-  .logo svg {
-    width: 38px;
-    height: 38px;
+  .dark .logo,
+  .desk-sidebar .logo {
+    --logo-ink: #ffffff;
+  }
+
+  .auth .logo {
+    --logo-height: 60px;
+  }
+
+  .logo-mark {
+    height: var(--logo-height);
+    width: auto;
+    aspect-ratio: 299.8 / 343.2;
     flex: none;
+  }
+
+  .logo-text {
+    flex: none;
+  }
+
+  .logo-word {
+    display: block;
+    height: calc(var(--logo-height) * 0.705);
+    width: auto;
+    aspect-ratio: 629 / 242;
   }
 
   /* ---- Desk shell (S02/C01) -------------------------------------------------------------- */
@@ -648,7 +668,7 @@
     gap: 8px;
   }
 
-  .desk-sidebar-close {
+  .desk-sidebar .desk-sidebar-close {
     display: none;
   }
 
@@ -809,6 +829,7 @@
   }
 
   .desk[data-collapsed='true'] .desk-sidebar .logo {
+    --logo-height: 42px;
     padding: 2px 5px 22px;
   }
 
@@ -992,7 +1013,7 @@
       animation: solara-fade-in 0.15s ease;
     }
 
-    .desk-sidebar-close {
+    .desk-sidebar .desk-sidebar-close {
       display: grid;
     }
 
@@ -3538,12 +3559,7 @@
   }
 
   .mob .logo {
-    font-size: 22px;
-  }
-
-  .mob .logo svg {
-    width: 33px;
-    height: 33px;
+    --logo-height: 40px;
   }
 
   .mob .sig {

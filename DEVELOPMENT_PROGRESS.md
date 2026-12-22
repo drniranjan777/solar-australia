@@ -1516,3 +1516,10 @@ First release APK: `flutter build apk --release --dart-define=APP_ENV=staging`, 
 no upload key yet. On an Android 17 emulator it installed, opened, and the hosted API rejected a made-up sign-in as expected.
 Still open: a signed-in run against the hosted server and a test on a real phone (camera, GPS, barcode, biometrics, background
 sync).
+
+## Status note (Solara Bridge logo, 22 Dec 2026)
+
+The client's logos replace the prototype sun mark. Originals and SVG exports are in `docs/brand`. Portals use the wide logo as
+vector paths (`packages/ui` `Logo`), white lines on dark surfaces; the favicon is the hexagon. The field app uses the stacked logo
+(`assets/images/logo.png`) in headers and on the splash screen, and as the Android (adaptive and legacy) and iOS icons. Product
+names in text ("Solara", "Solara Field"), and the brand word on PDFs and messages (`platform.displayName`), are unchanged.
