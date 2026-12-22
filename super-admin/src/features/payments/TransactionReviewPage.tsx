@@ -222,7 +222,7 @@ export default function TransactionReviewPage() {
             open={approving}
             onClose={() => setApproving(false)}
             title={`Approve refund ${open.reference}?`}
-            description={`${formatAud(open.amountCents)} goes back to ${d.company.tradingName} through ${d.providerLabel ?? 'the provider'}. You will confirm with your authenticator code.`}
+            description={`${formatAud(open.amountCents)} goes back to ${d.company.tradingName} through ${d.providerLabel ?? 'the provider'}. You will be asked to confirm it’s you.`}
             confirmLabel="Approve refund"
             pending={actions.approve.isPending}
             onConfirm={async () => {

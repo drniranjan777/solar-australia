@@ -68,6 +68,7 @@ export class MeSessionResponse {
   @ApiProperty({ format: 'date-time' }) expiresAt!: string;
   @ApiProperty({ type: String, format: 'date-time', nullable: true }) stepUpUntil!: string | null;
   @ApiProperty({ example: 30 }) idleMinutes!: number;
+  @ApiProperty({ description: 'The web portals use authenticator codes. When false, step-up asks for the password.' }) webMfaEnabled!: boolean;
 }
 
 export class MeResponse {

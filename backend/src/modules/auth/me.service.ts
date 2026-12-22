@@ -226,6 +226,7 @@ export class MeService {
           expiresAt: (session?.expiresAt ?? new Date()).toISOString(),
           stepUpUntil: stepUp.stepUpUntil ? stepUp.stepUpUntil.toISOString() : null,
           idleMinutes: settings.sessionIdleMinutes,
+          webMfaEnabled: config().WEB_MFA_ENABLED,
         },
         terms: { required: blocking.length > 0, pending: blocking.map((d) => ({ id: d.id, kind: d.kind, title: d.title, versionNo: d.versionNo })) },
         environment: environmentName(),

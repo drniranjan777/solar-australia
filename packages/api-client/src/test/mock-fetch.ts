@@ -85,7 +85,7 @@ export function makeMe(overrides: Partial<Me> = {}): Me {
       { code: 'jobs.create', scope: 'company' },
     ],
     companies: [],
-    session: { id: 'sess-1', expiresAt: '2030-01-01T00:00:00.000Z', stepUpUntil: null, idleMinutes: 30 },
+    session: { id: 'sess-1', expiresAt: '2030-01-01T00:00:00.000Z', stepUpUntil: null, idleMinutes: 30, webMfaEnabled: true },
     environment: 'development',
     timezone: 'Australia/Melbourne',
     terms: { required: false, pending: [] },

@@ -70,6 +70,7 @@ describe('Auth: invitations (e2e)', () => {
         loginAccess: expect.stringMatching(/^(web|web_and_mobile)$/),
         codeChannel: 'email',
         requiresMfa: true,
+        webMfaEnabled: true,
         existingAccount: false,
       });
       const raw = JSON.stringify(res.body);

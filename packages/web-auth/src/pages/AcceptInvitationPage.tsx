@@ -430,7 +430,7 @@ export function AcceptInvitationPage({ homePath = DEFAULT_HOME, environment }: A
               <Field label="Your Solara password" name="password" error={formState.errors.password?.message} required>
                 <PasswordInput {...register('password')} autoComplete="current-password" maxLength={128} disabled={accepting} />
               </Field>
-              {requiresMfa ? null : (
+              {requiresMfa || !invitation.webMfaEnabled ? null : (
                 <Field
                   label="Authenticator code"
                   name="authCode"

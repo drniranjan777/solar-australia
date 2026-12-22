@@ -118,6 +118,8 @@ export function AccountSecurityPage() {
   const data = security.data;
   const sessionList = sessions.data ?? [];
   const otherActive = sessionList.filter((session) => !session.current && session.status === 'active');
+  /** The portals use no second factor while the server has it switched off (WEB_MFA_ENABLED). */
+  const usesMfa = auth.me?.session.webMfaEnabled === true;
   const currentMethod = data?.mfa.method ?? null;
   const methodOptions = (['totp', 'sms'] as const)
     .filter((method) => method === 'totp' || data?.mfa.smsAvailable === true || currentMethod === 'sms')
@@ -146,20 +148,22 @@ export function AccountSecurityPage() {
                   <small style={{ display: 'block' }}>{data.user.email}</small>
                 </div>
               </div>
-              {!currentMethod ? (
+              {usesMfa && !currentMethod ? (
                 <Alert tone="y" title="Set up multi-factor verification">
                   Your account needs a second factor to sign in to the web portals. Choose a method below.
                 </Alert>
               ) : null}
               <div className="grid" style={{ ['--cols' as string]: 1 }}>
-                <Field label="Multi-factor verification" name="mfaMethod" hint={data.mfa.enrolledAt ? `Set up ${formatDateTime(data.mfa.enrolledAt, timeZone, { year: true })}` : undefined}>
-                  <Select
-                    value={currentMethod ?? ''}
-                    placeholder={currentMethod ? undefined : 'Choose a method'}
-                    options={methodOptions}
-                    onChange={onMethodChange}
-                  />
-                </Field>
+                {usesMfa ? (
+                  <Field label="Multi-factor verification" name="mfaMethod" hint={data.mfa.enrolledAt ? `Set up ${formatDateTime(data.mfa.enrolledAt, timeZone, { year: true })}` : undefined}>
+                    <Select
+                      value={currentMethod ?? ''}
+                      placeholder={currentMethod ? undefined : 'Choose a method'}
+                      options={methodOptions}
+                      onChange={onMethodChange}
+                    />
+                  </Field>
+                ) : null}
                 <Field label="Recovery address" name="recoveryEmail">
                   <RecoveryAddressButton value={data.recoveryEmailMasked} onClick={() => setRecoveryOpen(true)} />
                 </Field>

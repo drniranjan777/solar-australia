@@ -17,7 +17,7 @@ function invitation(overrides: Partial<InvitationSummary> = {}): InvitationSumma
     expiresAt: '2026-12-20T03:00:00Z',
     loginAccess: 'web_and_mobile',
     codeChannel: 'email',
-    requiresMfa: false,
+    requiresMfa: false, webMfaEnabled: true,
     existingAccount: false,
     ...overrides,
   };

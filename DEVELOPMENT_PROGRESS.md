@@ -1500,3 +1500,11 @@ The first Android APK builds: `flutter build apk --debug --dart-define=APP_ENV=d
 Still open: installing and testing it on a phone; a release build, which needs an HTTPS API and the upload key
 (`android/key.properties`); the camera plugin adds `RECORD_AUDIO`, which the app does not use and should be removed before
 store review; `workmanager_android` still uses the Kotlin Gradle plugin that future Flutter versions refuse.
+
+## Status note (password-only portal sign-in, 22 Dec 2026)
+
+User decision: the web portals sign in with email and password only. The authenticator code is gone from the login page (S01).
+The new server setting `WEB_MFA_ENABLED` (default `false`) also removes it from web invitations, account security and the Admin
+MFA field in platform settings, and sensitive actions ("Confirm it's you") ask for the password. This departs from the S01
+design and the BRD's MFA for administrators. With `WEB_MFA_ENABLED=true` the old rules apply again and the code is asked on a
+second step. The field app is unchanged. Test: `backend/test/auth-password-only.e2e-spec.ts`; the other suites run with it on.

@@ -3,7 +3,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ShieldCheck } from 'lucide-react';
-import { Alert, Button, Field, Modal, OtpInput } from '@solara/ui';
+import { Alert, Button, Field, Modal, OtpInput, PasswordInput } from '@solara/ui';
+import { useAuth } from '@solara/api-client/react';
 import { useAuthEndpoints } from '../api/authEndpoints';
 import { readError, type AuthError } from '../api/errors';
 import { MESSAGES, otpSchema } from '../lib/validation';
@@ -28,7 +29,7 @@ const StepUpContext = createContext<StepUpRunner | null>(null);
 
 /**
  * `useStepUp()(action)`: runs the action; when the API answers 403 `STEP_UP_REQUIRED` it asks for the current
- * authenticator code ("Confirm it's you"), calls `POST /auth/step-up`, then retries the action once.
+ * password, or the authenticator code while the server uses one ("Confirm it's you"), calls `POST /auth/step-up`, then retries the action once.
  */
 export function useStepUp(): StepUpRunner {
   const runner = useContext(StepUpContext);
@@ -41,10 +42,12 @@ interface Waiter {
   reject: (error: unknown) => void;
 }
 
-const schema = z.object({ otp: otpSchema(MESSAGES.otp) });
+const codeSchema = z.object({ value: otpSchema(MESSAGES.otp) });
+const passwordSchema = z.object({ value: z.string().min(1, MESSAGES.password).max(128, MESSAGES.passwordMax) });
 
 export function StepUpProvider({ children }: { children: ReactNode }) {
   const endpoints = useAuthEndpoints();
+  const byPassword = !useAuth().me?.session.webMfaEnabled;
   const [open, setOpen] = useState(false);
   const waiters = useRef<Waiter[]>([]);
   const prompt = useRef<Promise<void> | null>(null);
@@ -91,9 +94,11 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
       {/* BRD p2-52: the terms step replaces the portal while the session still has to accept the current terms. */}
       <TermsGate>{children}</TermsGate>
       <StepUpDialog
+        key={byPassword ? 'password' : 'code'}
         open={open}
-        onConfirm={async (otp) => {
-          await endpoints.stepUp(otp);
+        byPassword={byPassword}
+        onConfirm={async (value) => {
+          await endpoints.stepUp(byPassword ? { password: value } : { otp: value });
           settle({ ok: true });
         }}
         onCancel={() => settle({ ok: false, error: new StepUpCancelledError() })}
@@ -104,15 +109,17 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
 
 interface StepUpDialogProps {
   open: boolean;
-  onConfirm: (otp: string) => Promise<void>;
+  /** Asks for the account password instead of an authenticator code. */
+  byPassword: boolean;
+  onConfirm: (value: string) => Promise<void>;
   onCancel: () => void;
 }
 
-function StepUpDialog({ open, onConfirm, onCancel }: StepUpDialogProps) {
+function StepUpDialog({ open, byPassword, onConfirm, onCancel }: StepUpDialogProps) {
   const [formError, setFormError] = useState<AuthError | null>(null);
-  const { control, handleSubmit, setError, reset, formState } = useForm<{ otp: string }, unknown, { otp: string }>({
-    resolver: zodResolver(schema),
-    defaultValues: { otp: '' },
+  const { control, register, handleSubmit, setError, reset, formState } = useForm<{ value: string }, unknown, { value: string }>({
+    resolver: zodResolver(byPassword ? passwordSchema : codeSchema),
+    defaultValues: { value: '' },
   });
 
   const close = () => {
@@ -121,15 +128,15 @@ function StepUpDialog({ open, onConfirm, onCancel }: StepUpDialogProps) {
     onCancel();
   };
 
-  const submit = handleSubmit(async ({ otp }) => {
+  const submit = handleSubmit(async ({ value }) => {
     setFormError(null);
     try {
-      await onConfirm(otp);
+      await onConfirm(value);
       reset();
     } catch (error) {
       const info = readError(error);
       if (info.code === 'MFA_CODE_INVALID' || info.code === 'INVALID_CREDENTIALS') {
-        setError('otp', { type: 'server', message: MESSAGES.codeMismatch }, { shouldFocus: true });
+        setError('value', { type: 'server', message: byPassword ? 'That password is incorrect.' : MESSAGES.codeMismatch }, { shouldFocus: true });
       } else {
         setFormError(info);
       }
@@ -143,7 +150,7 @@ function StepUpDialog({ open, onConfirm, onCancel }: StepUpDialogProps) {
       open={open}
       onClose={close}
       title="Confirm it’s you"
-      description="Enter the 6-digit code from your authenticator app to continue."
+      description={byPassword ? 'Enter your password to continue.' : 'Enter the 6-digit code from your authenticator app to continue.'}
       size="sm"
       busy={formState.isSubmitting}
       formProps={{ onSubmit: submit }}
@@ -164,13 +171,19 @@ function StepUpDialog({ open, onConfirm, onCancel }: StepUpDialogProps) {
             {locked ? 'Try again in 15 minutes.' : formError.message}
           </Alert>
         ) : null}
-        <Field label="Authenticator code" name="stepUpOtp" error={formState.errors.otp?.message} required>
-          <Controller
-            control={control}
-            name="otp"
-            render={({ field }) => <OtpInput ref={field.ref} name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} autoFocus />}
-          />
-        </Field>
+        {byPassword ? (
+          <Field label="Password" name="stepUpPassword" error={formState.errors.value?.message} required>
+            <PasswordInput {...register('value')} autoComplete="current-password" maxLength={128} disabled={formState.isSubmitting} autoFocus />
+          </Field>
+        ) : (
+          <Field label="Authenticator code" name="stepUpOtp" error={formState.errors.value?.message} required>
+            <Controller
+              control={control}
+              name="value"
+              render={({ field }) => <OtpInput ref={field.ref} name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} autoFocus />}
+            />
+          </Field>
+        )}
       </div>
     </Modal>
   );

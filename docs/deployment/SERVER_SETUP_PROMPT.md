@@ -91,6 +91,7 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    DATABASE_APP_ROLE=solara_app
    JWT_ACCESS_SECRET=<node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))">
    ENCRYPTION_KEY=<node -e "console.log(require('crypto').randomBytes(32).toString('base64'))">
+   WEB_MFA_ENABLED=false                # portals sign in with a password only; true adds an authenticator code
    COOKIE_SECURE=true
    TRUST_PROXY=1
    CORS_ORIGINS=https://solar.tallygen.com,https://admin.solar.tallygen.com

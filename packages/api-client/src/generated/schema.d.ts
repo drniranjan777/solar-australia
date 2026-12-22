@@ -520,6 +520,40 @@ export interface paths {
         patch: operations["Customers_update"];
         trace?: never;
     };
+    "/api/v1/customers/{customerId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** C32 archive: hidden from the directory and pickers; jobs keep their customer (422 CUSTOMER_HAS_OPEN_JOBS) */
+        post: operations["Customers_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{customerId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** C32 restore an archived customer (422 CUSTOMER_DEIDENTIFIED when their identity was removed) */
+        post: operations["Customers_restore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sites/{siteId}/pin": {
         parameters: {
             query?: never;
@@ -1868,7 +1902,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Confirm an OTP for sensitive actions (valid security.stepUpMinutes) */
+        /** Confirm an OTP (or the password while web two-step verification is off) for sensitive actions (valid security.stepUpMinutes) */
         post: operations["Auth_stepUp"];
         delete?: never;
         options?: never;
@@ -3096,6 +3130,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{jobId}/checklist-migrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ChecklistMigrations_state"];
+        put?: never;
+        post: operations["ChecklistMigrations_propose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/checklist-migrations/preview/{templateVersionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Differences between the pinned version and a later published one, for this job */
+        get: operations["ChecklistMigrations_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/checklist-migrations/{migrationId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve and apply in one transaction; accepted evidence is kept */
+        post: operations["ChecklistMigrations_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/checklist-migrations/{migrationId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ChecklistMigrations_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/checklist-migrations/{migrationId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ChecklistMigrations_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/communications/settings": {
         parameters: {
             query?: never;
@@ -3300,6 +3416,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/messages/twilio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Twilio status callback (form encoded; X-Twilio-Signature verified; repeats are harmless) */
+        post: operations["MessageWebhooks_twilio"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/operations": {
         parameters: {
             query?: never;
@@ -3309,6 +3442,23 @@ export interface paths {
         };
         /** C27 KPIs, jobs created, reasons for return, crew breakdown and pilot measures for an installation-date range */
         get: operations["CompanyReports_operations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/operations/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** C27 drill-down: the jobs behind one figure, counted with the same definition */
+        get: operations["CompanyReports_operationsJobs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3600,6 +3750,104 @@ export interface paths {
         };
         /** Global search: jobs (jobs.read scope) and customers (customers.read); the text is never logged */
         get: operations["Search_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My background exports, newest first */
+        get: operations["DataExports_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-exports/{exportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DataExports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/data-exports/{exportId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Short-lived link to the file (audited; the export permission is checked again) */
+        get: operations["DataExports_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlatformDataExports_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-exports/{exportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlatformDataExports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/data-exports/{exportId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlatformDataExports_download"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4931,6 +5179,73 @@ export interface paths {
         get: operations["Field_latest"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/file-safety/quarantine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FileSafety_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/file-safety/documents/{documentId}/rescan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scan a blocked document again (its first check failed, or its signature was a false alarm) */
+        post: operations["FileSafety_rescanDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/file-safety/quarantine/{fileId}/rescan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scan a quarantined file again; a clean answer releases it */
+        post: operations["FileSafety_rescan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/file-safety/quarantine/{fileId}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete the quarantined object for good; the record and its reason stay */
+        post: operations["FileSafety_remove"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6456,6 +6771,232 @@ export interface paths {
         };
         /** Platform roles with their permissions (UI-03 role picker and permission matrix) */
         get: operations["PlatformUsers_roles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Privacy_list"];
+        put?: never;
+        post: operations["Privacy_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Privacy_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}/identity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Privacy_identity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Privacy_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Privacy_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Privacy_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Privacy_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Carry out an approved request: build the export, apply the correction, delete or de-identify */
+        post: operations["Privacy_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/requests/{requestId}/package-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Privacy_packageUrl"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/approvers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Privacy_approvers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/legal-holds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Privacy_holds"];
+        put?: never;
+        post: operations["Privacy_placeHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/legal-holds/{holdId}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Privacy_releaseHold"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/disclosures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Privacy_disclosures"];
+        put?: never;
+        /** Log a disclosure to an authority or another third party (append-only) */
+        post: operations["Privacy_recordDisclosure"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/privacy/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Privacy_retention"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9152,6 +9693,12 @@ export interface components {
         };
         CustomerUpdated: {
             customer: components["schemas"]["CustomerView"];
+        };
+        ArchiveCustomerDto: {
+            /** @description Kept in the audit history. */
+            reason: string;
+            /** @example 3 */
+            rowVersion: number;
         };
         ConfirmPinDto: {
             /** @example -37.9091 */
@@ -11873,7 +12420,7 @@ export interface components {
             name: string;
         };
         /** @enum {string} */
-        PermissionCode: "dashboard.read" | "jobs.read" | "jobs.create" | "jobs.edit" | "jobs.assign" | "jobs.cancel" | "jobs.template_migrate" | "schedule.read" | "customers.read" | "customers.manage" | "customers.contact_details" | "catalogue.read" | "catalogue.request" | "evidence.capture" | "evidence.correct" | "evidence.manual_serial" | "evidence.raise_issue" | "evidence.review" | "evidence.return" | "evidence.view_original" | "evidence.recover" | "compliance.assess" | "jobs.approve" | "signatures.read" | "signatures.request" | "signatures.sign_installer" | "signatures.sign_designer" | "signatures.sign_electrician" | "signatures.approve_exception" | "documents.read" | "documents.upload" | "documents.review" | "estimates.read" | "estimates.calculate" | "estimates.external_values" | "estimates.reconcile" | "reports.generate" | "reports.download" | "billing.read" | "billing.checkout" | "billing.invoices" | "billing.credits" | "team.read" | "team.invite" | "team.manage" | "team.verify_credentials" | "roles.read" | "roles.manage" | "operations.read" | "operations.export" | "activity.read" | "activity.export" | "settings.read" | "settings.manage" | "support.approve" | "platform.dashboard.read" | "platform.companies.read" | "platform.companies.manage" | "platform.users.manage" | "platform.plans.manage" | "platform.rules.read" | "platform.rules.manage" | "platform.rules.publish" | "platform.catalogue.read" | "platform.catalogue.manage" | "platform.templates.read" | "platform.templates.manage" | "platform.templates.publish" | "platform.declarations.manage" | "platform.declarations.publish" | "platform.ledger.read" | "platform.ledger.adjust" | "platform.ledger.approve" | "platform.payments.read" | "platform.payments.manage" | "platform.payments.refund" | "platform.payments.reconcile" | "platform.communications.manage" | "platform.integrations.manage" | "platform.audit.read" | "platform.reports.read" | "platform.support.request" | "platform.support.access" | "platform.settings.manage" | "platform.readiness.manage" | "platform.readiness.approve";
+        PermissionCode: "dashboard.read" | "jobs.read" | "jobs.create" | "jobs.edit" | "jobs.assign" | "jobs.cancel" | "jobs.template_migrate" | "schedule.read" | "customers.read" | "customers.manage" | "customers.contact_details" | "catalogue.read" | "catalogue.request" | "evidence.capture" | "evidence.correct" | "evidence.manual_serial" | "evidence.raise_issue" | "evidence.review" | "evidence.return" | "evidence.view_original" | "evidence.recover" | "compliance.assess" | "jobs.approve" | "signatures.read" | "signatures.request" | "signatures.sign_installer" | "signatures.sign_designer" | "signatures.sign_electrician" | "signatures.approve_exception" | "documents.read" | "documents.upload" | "documents.review" | "estimates.read" | "estimates.calculate" | "estimates.external_values" | "estimates.reconcile" | "reports.generate" | "reports.download" | "billing.read" | "billing.checkout" | "billing.invoices" | "billing.credits" | "team.read" | "team.invite" | "team.manage" | "team.verify_credentials" | "roles.read" | "roles.manage" | "operations.read" | "operations.export" | "activity.read" | "activity.export" | "privacy.read" | "privacy.manage" | "privacy.approve" | "settings.read" | "settings.manage" | "support.approve" | "platform.dashboard.read" | "platform.companies.read" | "platform.companies.manage" | "platform.users.manage" | "platform.plans.manage" | "platform.rules.read" | "platform.rules.manage" | "platform.rules.publish" | "platform.catalogue.read" | "platform.catalogue.manage" | "platform.templates.read" | "platform.templates.manage" | "platform.templates.publish" | "platform.declarations.manage" | "platform.declarations.publish" | "platform.ledger.read" | "platform.ledger.adjust" | "platform.ledger.approve" | "platform.payments.read" | "platform.payments.manage" | "platform.payments.refund" | "platform.payments.reconcile" | "platform.communications.manage" | "platform.integrations.manage" | "platform.audit.read" | "platform.reports.read" | "platform.support.request" | "platform.support.access" | "platform.settings.manage" | "platform.readiness.manage" | "platform.readiness.approve";
         MePermissionResponse: {
             code: components["schemas"]["PermissionCode"];
             /** @enum {string} */
@@ -11897,6 +12444,8 @@ export interface components {
             stepUpUntil: string | null;
             /** @example 30 */
             idleMinutes: number;
+            /** @description The web portals use authenticator codes. When false, step-up asks for the password. */
+            webMfaEnabled: boolean;
         };
         MeTermsDocumentRef: {
             /** Format: uuid */
@@ -12010,6 +12559,8 @@ export interface components {
         StepUpDto: {
             /** @description 6-digit code. Omit for an SMS factor to receive a code first. */
             otp?: string;
+            /** @description Account password: confirms a web portal session while two-step verification is off (session.webMfaEnabled false). */
+            password?: string;
         };
         StepUpResponse: {
             /** Format: date-time */
@@ -12279,6 +12830,8 @@ export interface components {
             /** @enum {string} */
             codeChannel: "email" | "sms";
             requiresMfa: boolean;
+            /** @description Accepting on this surface confirms a second factor the invitee already has. */
+            webMfaEnabled: boolean;
             /** @description The invitee already has a Solara password: accept with mode "accept". */
             existingAccount: boolean;
             /** @description BRD p2-52: present while published terms apply to the invitee; accept them with acceptTerms. */
@@ -13976,6 +14529,101 @@ export interface components {
             /** @example processed */
             status: string;
         };
+        ChecklistVersionRef: {
+            /** Format: uuid */
+            id: string;
+            /** @example 4 */
+            versionNo: number;
+            /** Format: date-time */
+            publishedAt: string | null;
+        };
+        ChecklistDifference: {
+            /** @example BAT-03 */
+            taskCode: string;
+            /** @enum {string} */
+            change: "added" | "removed" | "changed";
+            /**
+             * @example [
+             *       "requiredQuantity"
+             *     ]
+             */
+            fields: string[];
+            /** @example Battery serials: 6 required instead of 4. */
+            summary: string;
+        };
+        ChecklistMigrationItem: {
+            /** Format: uuid */
+            id: string;
+            from: components["schemas"]["ChecklistVersionRef"];
+            to: components["schemas"]["ChecklistVersionRef"];
+            /** @enum {string} */
+            status: "proposed" | "approved" | "rejected" | "withdrawn" | "applied";
+            reason: string;
+            differences: components["schemas"]["ChecklistDifference"][];
+            /** @example Liam Chen */
+            requestedBy: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            reviewedBy: string | null;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            reviewNote: string | null;
+            /** Format: date-time */
+            appliedAt: string | null;
+            /** @description The job changed after the proposal: withdraw it and propose again. */
+            stale: boolean;
+            /** @description This user may approve or reject it (never their own proposal). */
+            canReview: boolean;
+            canWithdraw: boolean;
+            rowVersion: number;
+        };
+        ChecklistMigrationState: {
+            /** @description Version pinned to the job; null for a draft. */
+            current: components["schemas"]["ChecklistVersionRef"] | null;
+            /** @description Later published versions of the same checklist. */
+            available: components["schemas"]["ChecklistVersionRef"][];
+            /** @example 2 */
+            materialVersion: number;
+            canPropose: boolean;
+            /** @description Why a change cannot be proposed. */
+            blockedReason: string | null;
+            /** @description Newest first. */
+            items: components["schemas"]["ChecklistMigrationItem"][];
+        };
+        ChecklistMigrationPreview: {
+            from: components["schemas"]["ChecklistVersionRef"];
+            to: components["schemas"]["ChecklistVersionRef"];
+            differences: components["schemas"]["ChecklistDifference"][];
+            /**
+             * @description Tasks that keep their accepted evidence.
+             * @example 12
+             */
+            tasksKept: number;
+            /**
+             * @description Tasks that reopen because their requirement rose.
+             * @example 1
+             */
+            tasksReopened: number;
+        };
+        ProposeChecklistMigrationDto: {
+            /**
+             * Format: uuid
+             * @description Published checklist version of the same job type, newer than the pinned one.
+             */
+            toTemplateVersionId: string;
+            reason: string;
+            /**
+             * @description Job revision the differences were shown for (409 STALE_VERSION).
+             * @example 2
+             */
+            materialVersion: number;
+        };
+        DecideChecklistMigrationDto: {
+            /** @description Required to reject. */
+            note?: string;
+            /** @example 1 */
+            rowVersion: number;
+        };
         ChannelTestResultView: {
             ok: boolean;
             /** @description Redacted outcome. */
@@ -14624,6 +15272,34 @@ export interface components {
             crew: components["schemas"]["CrewRow"][];
             pilotMeasures: components["schemas"]["PilotMeasures"];
         };
+        OperationsJobRow: {
+            /** Format: uuid */
+            jobId: string;
+            /** @example SL-1048 */
+            jobNumber: string;
+            /** @enum {string} */
+            status: "draft" | "assigned" | "in_progress" | "field_submitted" | "in_review" | "correction" | "approved" | "exported" | "on_hold" | "cancelled";
+            /** Format: date */
+            installationDate: string | null;
+            /** @example Leo Chen */
+            leadInstaller: string | null;
+            /**
+             * @description What puts the job in this figure.
+             * @example PV serials: 18 of 20
+             */
+            detail: string | null;
+            /** @description The user may open the job. */
+            canOpen: boolean;
+        };
+        OperationsJobPage: {
+            /** @example 1 */
+            page: number;
+            /** @example 25 */
+            pageSize: number;
+            /** @example 120 */
+            total: number;
+            items: components["schemas"]["OperationsJobRow"][];
+        };
         InstallationRow: {
             /** Format: uuid */
             jobId: string;
@@ -15225,6 +15901,47 @@ export interface components {
             jobs: components["schemas"]["SearchJobHit"][];
             /** @description Empty without customers.read. */
             customers: components["schemas"]["SearchCustomerHit"][];
+        };
+        DataExportItem: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "activity" | "operations_report" | "installations_report" | "audit_events" | "notification_messages" | "platform_report" | "billing_invoices" | "credit_ledger" | "jobs_list" | "location_access";
+            /** @example STC jobs */
+            name: string;
+            /** @enum {string} */
+            status: "queued" | "building" | "ready" | "failed" | "expired";
+            /** @example 12480 */
+            rowCount: number | null;
+            /** @example 1843200 */
+            byteSize: number | null;
+            /** @example stc-jobs-2026-12-21.csv */
+            fileName: string | null;
+            /** @description Plain reason of a failed export. */
+            failureMessage: string | null;
+            /** Format: date-time */
+            requestedAt: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** @description The file can be downloaded now by this user. */
+            canDownload: boolean;
+        };
+        DataExportPage: {
+            /** @example 1 */
+            page: number;
+            /** @example 25 */
+            pageSize: number;
+            /** @example 120 */
+            total: number;
+            items: components["schemas"]["DataExportItem"][];
+        };
+        DataExportDownload: {
+            /** @description Short-lived signed link (storage.signedUrlMinutes). */
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         DocumentJobSummary: {
             /** Format: uuid */
@@ -18470,6 +19187,60 @@ export interface components {
             rows: components["schemas"]["FieldHandoffRow"][];
             replayed: boolean;
         };
+        QuarantinedFileItem: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            sourceType: "job_document" | "credential_upload";
+            /** Format: uuid */
+            sourceId: string;
+            /** Format: uuid */
+            jobId: string | null;
+            /** @example SL-1048 */
+            jobNumber: string | null;
+            /** @example COES-1048.pdf */
+            fileName: string;
+            /** @example 482133 */
+            byteSize: number;
+            /** @description Signature the engine named. */
+            signatureName: string | null;
+            /** @enum {string} */
+            status: "quarantined" | "released" | "deleted";
+            /** Format: date-time */
+            quarantinedAt: string;
+            /** Format: date-time */
+            resolvedAt: string | null;
+            resolutionNote: string | null;
+            rowVersion: number;
+        };
+        QuarantinePage: {
+            /** @example 1 */
+            page: number;
+            /** @example 25 */
+            pageSize: number;
+            /** @example 120 */
+            total: number;
+            items: components["schemas"]["QuarantinedFileItem"][];
+            /** @description False = no malware engine is configured; only the built-in content checks run. */
+            engineConfigured: boolean;
+        };
+        RescanResult: {
+            /** @enum {string} */
+            verdict: "clean" | "infected" | "unavailable";
+            /** @enum {string} */
+            engine: "builtin" | "clamd";
+            engineVersion: string | null;
+            /** Format: date-time */
+            checkedAt: string;
+            /** @example The scan found nothing. The document can be opened again. */
+            message: string;
+        };
+        DeleteQuarantinedFileDto: {
+            /** @description Why the file is deleted (kept in the audit history). */
+            reason: string;
+            /** @example 1 */
+            rowVersion: number;
+        };
         NotificationItem: {
             /** Format: uuid */
             id: string;
@@ -21037,6 +21808,313 @@ export interface components {
              * @example 1
              */
             memberCount: number;
+        };
+        PrivacySubject: {
+            /** Format: uuid */
+            id: string;
+            /** @example Amelia Park */
+            name: string | null;
+        };
+        PrivacyRequestItem: {
+            /** Format: uuid */
+            id: string;
+            /** @example PRV-012 */
+            reference: string;
+            /** @enum {string} */
+            kind: "access" | "correction" | "deletion" | "deidentification";
+            /** @enum {string} */
+            source: "customer" | "representative" | "retention";
+            /** @enum {string} */
+            status: "received" | "awaiting_approval" | "approved" | "completed" | "rejected" | "withdrawn";
+            customer: components["schemas"]["PrivacySubject"];
+            /** Format: date-time */
+            receivedAt: string;
+            /**
+             * Format: date-time
+             * @description Null while privacy.responseDays is not configured.
+             */
+            dueAt: string | null;
+            overdue: boolean;
+            /** @description An active legal hold covers the customer or one of their jobs. */
+            onHold: boolean;
+            rowVersion: number;
+        };
+        PrivacyRequestPage: {
+            /** @example 1 */
+            page: number;
+            /** @example 25 */
+            pageSize: number;
+            /** @example 120 */
+            total: number;
+            items: components["schemas"]["PrivacyRequestItem"][];
+        };
+        PrivacyCorrectionDto: {
+            firstName?: string | null;
+            lastName?: string | null;
+            organisationName?: string | null;
+            abn?: string | null;
+            contactName?: string | null;
+            email?: string | null;
+            phone?: string | null;
+            mobile?: string | null;
+        };
+        CreatePrivacyRequestDto: {
+            /** @enum {string} */
+            kind: "access" | "correction" | "deletion" | "deidentification";
+            /** Format: uuid */
+            customerId: string;
+            /** @enum {string} */
+            source: "customer" | "representative";
+            /** @enum {string} */
+            receivedChannel: "email" | "phone" | "post" | "in_person";
+            /**
+             * Format: date-time
+             * @description Not in the future.
+             */
+            receivedAt: string;
+            details?: string;
+            /** @description Required for a correction, refused otherwise. */
+            correction?: components["schemas"]["PrivacyCorrectionDto"];
+        };
+        PrivacyOutcomeItem: {
+            /** @example Signed declarations */
+            recordClass: string;
+            /** @enum {string} */
+            action: "exported" | "corrected" | "deleted" | "deidentified" | "retained";
+            /** @example 2 */
+            count: number;
+            reason: string | null;
+        };
+        PrivacyPackage: {
+            available: boolean;
+            byteSize: number | null;
+            sha256: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+        };
+        PrivacyEventItem: {
+            /** @enum {string} */
+            type: "recorded" | "identity_verified" | "submitted" | "approved" | "rejected" | "withdrawn" | "completed" | "package_created" | "package_downloaded" | "package_expired" | "blocked_by_hold";
+            /** @description Null = the system. */
+            actor: string | null;
+            note: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        PrivacyActions: {
+            verifyIdentity: boolean;
+            submit: boolean;
+            approve: boolean;
+            reject: boolean;
+            withdraw: boolean;
+            complete: boolean;
+            download: boolean;
+        };
+        PrivacyRequestDetail: {
+            /** Format: uuid */
+            id: string;
+            /** @example PRV-012 */
+            reference: string;
+            /** @enum {string} */
+            kind: "access" | "correction" | "deletion" | "deidentification";
+            /** @enum {string} */
+            source: "customer" | "representative" | "retention";
+            /** @enum {string} */
+            status: "received" | "awaiting_approval" | "approved" | "completed" | "rejected" | "withdrawn";
+            customer: components["schemas"]["PrivacySubject"];
+            /** Format: date-time */
+            receivedAt: string;
+            /**
+             * Format: date-time
+             * @description Null while privacy.responseDays is not configured.
+             */
+            dueAt: string | null;
+            overdue: boolean;
+            /** @description An active legal hold covers the customer or one of their jobs. */
+            onHold: boolean;
+            rowVersion: number;
+            /** @enum {string} */
+            receivedChannel: "email" | "phone" | "post" | "in_person" | "system";
+            details: string | null;
+            /** @description Requested correction by field. */
+            correction: {
+                [key: string]: unknown;
+            } | null;
+            identityCheck: string | null;
+            /** Format: date-time */
+            identityVerifiedAt: string | null;
+            recordedBy: string | null;
+            approvedBy: string | null;
+            decisionNote: string | null;
+            /** @description Before completion: what would happen, per record class. After: what happened. */
+            outcome: components["schemas"]["PrivacyOutcomeItem"][];
+            package: components["schemas"]["PrivacyPackage"];
+            events: components["schemas"]["PrivacyEventItem"][];
+            actions: components["schemas"]["PrivacyActions"];
+        };
+        VerifyIdentityDto: {
+            /** @example 1 */
+            rowVersion: number;
+            /** @description How identity was checked. Never document numbers. */
+            identityCheck: string;
+        };
+        PrivacyVersionDto: {
+            /** @example 1 */
+            rowVersion: number;
+        };
+        DecidePrivacyRequestDto: {
+            /** @example 1 */
+            rowVersion: number;
+            /** @description Required to reject or withdraw. */
+            note?: string;
+        };
+        PrivacyDownload: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PrivacyApprover: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+        };
+        PrivacyApproverList: {
+            /** @description Active members holding privacy.approve, except the caller. */
+            items: components["schemas"]["PrivacyApprover"][];
+        };
+        LegalHoldItem: {
+            /** Format: uuid */
+            id: string;
+            /** @example HLD-003 */
+            reference: string;
+            customer: components["schemas"]["PrivacySubject"] | null;
+            /** Format: uuid */
+            jobId: string | null;
+            jobNumber: string | null;
+            reason: string;
+            externalReference: string | null;
+            placedBy: string | null;
+            /** Format: date-time */
+            placedAt: string;
+            releasedBy: string | null;
+            /** Format: date-time */
+            releasedAt: string | null;
+            releaseReason: string | null;
+            rowVersion: number;
+        };
+        LegalHoldPage: {
+            /** @example 1 */
+            page: number;
+            /** @example 25 */
+            pageSize: number;
+            /** @example 120 */
+            total: number;
+            items: components["schemas"]["LegalHoldItem"][];
+        };
+        PlaceLegalHoldDto: {
+            /**
+             * Format: uuid
+             * @description Exactly one of customerId and jobId.
+             */
+            customerId?: string;
+            /** Format: uuid */
+            jobId?: string;
+            reason: string;
+            /** @description Matter or case reference. */
+            externalReference?: string;
+        };
+        ReleaseLegalHoldDto: {
+            /** @example 1 */
+            rowVersion: number;
+            reason: string;
+        };
+        DisclosureItem: {
+            /** Format: uuid */
+            id: string;
+            /** @example LAW-002 */
+            reference: string;
+            customer: components["schemas"]["PrivacySubject"] | null;
+            /** Format: uuid */
+            jobId: string | null;
+            jobNumber: string | null;
+            recipientOrganisation: string;
+            statedAuthority: string;
+            categories: ("contact_details" | "site_address" | "location_data" | "photos" | "serials" | "signatures" | "documents" | "other")[];
+            purpose: string;
+            /** Format: date */
+            disclosedOn: string;
+            recordedBy: string | null;
+            authorisedBy: string | null;
+            /** @description Reference of the entry this one corrects. */
+            correctsReference: string | null;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        DisclosurePage: {
+            /** @example 1 */
+            page: number;
+            /** @example 25 */
+            pageSize: number;
+            /** @example 120 */
+            total: number;
+            items: components["schemas"]["DisclosureItem"][];
+        };
+        RecordDisclosureDto: {
+            /**
+             * Format: uuid
+             * @description customerId, jobId or both.
+             */
+            customerId?: string;
+            /** Format: uuid */
+            jobId?: string;
+            recipientOrganisation: string;
+            /** @description Authority as the requester stated it. Recorded, not assessed. */
+            statedAuthority: string;
+            categories: ("contact_details" | "site_address" | "location_data" | "photos" | "serials" | "signatures" | "documents" | "other")[];
+            purpose: string;
+            /**
+             * Format: date
+             * @description Not in the future.
+             */
+            disclosedOn: string;
+            /**
+             * Format: uuid
+             * @description User who authorised it: another member holding privacy.approve.
+             */
+            authorisedByUserId: string;
+            /**
+             * Format: uuid
+             * @description Entry this one corrects.
+             */
+            correctsEntryId?: string;
+        };
+        RetentionClassItem: {
+            /** @enum {string} */
+            recordClass: "customer_records" | "evidence" | "signed_records" | "financial_records" | "audit_records";
+            /** @example Customer records */
+            label: string;
+            /** @description Null = not configured by the platform operator. */
+            months: number | null;
+            /**
+             * @description Records past the period; 0 while it is not configured.
+             * @example 0
+             */
+            dueCount: number;
+            /**
+             * @description Of those, records under a legal hold.
+             * @example 0
+             */
+            heldCount: number;
+            /** @example A person approves each proposal before anything changes. */
+            handling: string;
+        };
+        RetentionSchedule: {
+            items: components["schemas"]["RetentionClassItem"][];
+            /**
+             * Format: date-time
+             * @description Last run of the daily retention check.
+             */
+            lastCheckAt: string | null;
         };
         ReportJobRef: {
             /** Format: uuid */
@@ -23963,6 +25041,7 @@ export interface operations {
                 suburbs?: string[];
                 /** @description Jobs created in the last N days; none = no jobs. */
                 recent?: "any" | "30" | "90" | "365" | "none";
+                archived?: "active" | "archived" | "all";
             };
             header?: never;
             path?: never;
@@ -24067,6 +25146,76 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CustomerUpdated"];
                 };
+            };
+        };
+    };
+    Customers_archive: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveCustomerDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerUpdated"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Customers_restore: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                customerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveCustomerDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerUpdated"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -26652,7 +27801,7 @@ export interface operations {
                 entityId?: string;
                 jobId?: string;
                 /** @description C30 "Event type" group. */
-                eventType?: "field_capture" | "corrections" | "reviews" | "signatures" | "documents" | "estimates" | "billing" | "exports" | "assignments" | "jobs" | "access";
+                eventType?: "field_capture" | "corrections" | "reviews" | "signatures" | "documents" | "estimates" | "billing" | "exports" | "assignments" | "jobs" | "access" | "privacy";
                 /** @description C30 "Team" filter: one person. */
                 actorId?: string;
                 /** @description C30 deep links (record ids matched against the event's entity). */
@@ -26698,7 +27847,7 @@ export interface operations {
                 entityId?: string;
                 jobId?: string;
                 /** @description C30 "Event type" group. */
-                eventType?: "field_capture" | "corrections" | "reviews" | "signatures" | "documents" | "estimates" | "billing" | "exports" | "assignments" | "jobs" | "access";
+                eventType?: "field_capture" | "corrections" | "reviews" | "signatures" | "documents" | "estimates" | "billing" | "exports" | "assignments" | "jobs" | "access" | "privacy";
                 /** @description C30 "Team" filter: one person. */
                 actorId?: string;
                 /** @description C30 deep links (record ids matched against the event's entity). */
@@ -29001,6 +30150,238 @@ export interface operations {
             };
         };
     };
+    ChecklistMigrations_state: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistMigrationState"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChecklistMigrations_propose: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposeChecklistMigrationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistMigrationItem"];
+                };
+            };
+            /**
+             * @description STALE_VERSION, MIGRATION_OPEN (one open proposal per job).
+             *
+             *     IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description MIGRATION_NOT_ALLOWED (draft, approved or closed job, version not newer). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChecklistMigrations_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+                templateVersionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistMigrationPreview"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChecklistMigrations_approve: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                jobId: string;
+                migrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideChecklistMigrationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistMigrationItem"];
+                };
+            };
+            /**
+             * @description STEP_UP_REQUIRED, OWN_REQUEST.
+             *
+             *     STEP_UP_REQUIRED: confirm an OTP with POST /auth/step-up and retry.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description STALE_VERSION, MIGRATION_STALE (the job changed after the proposal).
+             *
+             *     IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChecklistMigrations_reject: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                jobId: string;
+                migrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideChecklistMigrationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistMigrationItem"];
+                };
+            };
+            /** @description OWN_REQUEST. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChecklistMigrations_withdraw: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                jobId: string;
+                migrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideChecklistMigrationDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistMigrationItem"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     Communications_getSettings: {
         parameters: {
             query?: never;
@@ -29478,6 +30859,33 @@ export interface operations {
             };
         };
     };
+    MessageWebhooks_twilio: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-twilio-signature": string;
+                "X-Twilio-Signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description WEBHOOK_SIGNATURE_INVALID. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CompanyReports_operations: {
         parameters: {
             query?: {
@@ -29496,6 +30904,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OperationsReport"];
+                };
+            };
+        };
+    };
+    CompanyReports_operationsJobs: {
+        parameters: {
+            query: {
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+                measure: "submitted" | "first_pass" | "returned" | "exported" | "estimate_unavailable" | "incomplete_serials" | "upload_retries" | "jobs";
+                /** @description Return reason group; with measure=returned only. */
+                reason?: string;
+                /** @description Lead installer membership id, or "none" for jobs without one. */
+                leadInstallerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationsJobPage"];
                 };
             };
         };
@@ -29970,6 +31407,178 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SearchResults"];
                 };
+            };
+        };
+    };
+    DataExports_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+                status?: "queued" | "building" | "ready" | "failed" | "expired";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportPage"];
+                };
+            };
+        };
+    };
+    DataExports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportItem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DataExports_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportDownload"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EXPORT_NOT_READY, EXPORT_EXPIRED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformDataExports_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+                status?: "queued" | "building" | "ready" | "failed" | "expired";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportPage"];
+                };
+            };
+        };
+    };
+    PlatformDataExports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportItem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformDataExports_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataExportDownload"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EXPORT_NOT_READY, EXPORT_EXPIRED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -33064,6 +34673,164 @@ export interface operations {
             };
         };
     };
+    FileSafety_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+                status?: "quarantined" | "released" | "deleted";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuarantinePage"];
+                };
+            };
+        };
+    };
+    FileSafety_rescanDocument: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RescanResult"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RESCAN_NOT_NEEDED: the document is clean or still being checked. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FileSafety_rescan: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RescanResult"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FileSafety_remove: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteQuarantinedFileDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuarantinedFileItem"];
+                };
+            };
+            /** @description STEP_UP_REQUIRED: confirm an OTP with POST /auth/step-up and retry. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description STALE_VERSION.
+             *
+             *     IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PlatformNotifications_list: {
         parameters: {
             query?: {
@@ -36146,6 +37913,620 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlatformRoleResponse"][];
+                };
+            };
+        };
+    };
+    Privacy_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+                status?: "received" | "awaiting_approval" | "approved" | "completed" | "rejected" | "withdrawn";
+                kind?: "access" | "correction" | "deletion" | "deidentification";
+                customerId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestPage"];
+                };
+            };
+        };
+    };
+    Privacy_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePrivacyRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            /** @description The customer belongs to another company or does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /**
+             * @description REQUEST_OPEN: an open request of this kind exists for the customer.
+             *
+             *     IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS.
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_identity: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyIdentityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_submit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDENTITY_NOT_VERIFIED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_approve: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecidePrivacyRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            /**
+             * @description STEP_UP_REQUIRED, OWN_REQUEST.
+             *
+             *     STEP_UP_REQUIRED: confirm an OTP with POST /auth/step-up and retry.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description LEGAL_HOLD. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_reject: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecidePrivacyRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_withdraw: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecidePrivacyRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_complete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyRequestDetail"];
+                };
+            };
+            /**
+             * @description STEP_UP_REQUIRED.
+             *
+             *     STEP_UP_REQUIRED: confirm an OTP with POST /auth/step-up and retry.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description LEGAL_HOLD, OPEN_JOBS (a customer with open jobs cannot be deleted or de-identified). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_packageUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyDownload"];
+                };
+            };
+            /** @description STEP_UP_REQUIRED: confirm an OTP with POST /auth/step-up and retry. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description EXPORT_EXPIRED. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_approvers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyApproverList"];
+                };
+            };
+        };
+    };
+    Privacy_holds: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+                state?: "active" | "released" | "all";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalHoldPage"];
+                };
+            };
+        };
+    };
+    Privacy_placeHold: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceLegalHoldDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalHoldItem"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_releaseHold: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                holdId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseLegalHoldDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalHoldItem"];
+                };
+            };
+            /**
+             * @description STEP_UP_REQUIRED, OWN_REQUEST (the person who placed a hold cannot release it).
+             *
+             *     STEP_UP_REQUIRED: confirm an OTP with POST /auth/step-up and retry.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_disclosures: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisclosurePage"];
+                };
+            };
+        };
+    };
+    Privacy_recordDisclosure: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description UUID generated once per user intent and reused on retry. A repeat returns the first response. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordDisclosureDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisclosureItem"];
+                };
+            };
+            /**
+             * @description STEP_UP_REQUIRED.
+             *
+             *     STEP_UP_REQUIRED: confirm an OTP with POST /auth/step-up and retry.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description IDEMPOTENCY_KEY_REUSED (same key, different request) or IDEMPOTENCY_IN_PROGRESS. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Privacy_retention: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetentionSchedule"];
                 };
             };
         };

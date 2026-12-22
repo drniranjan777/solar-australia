@@ -16,7 +16,7 @@ export function createAuthEndpoints(client: ApiClient) {
     verifyRecoveryEmail: (token: string) => auth.verifyRecoveryEmail({ token }),
     getInvitation: (token: string): Promise<InvitationSummary> => auth.getInvitation(token),
     startInvitationMfa: async (token: string): Promise<MfaEnrolment> => ({ method: 'totp', ...(await auth.createInvitationMfa(token)) }),
-    stepUp: (otp: string) => auth.stepUp({ otp }),
+    stepUp: (proof: { otp: string } | { password: string }) => auth.stepUp(proof),
     getSecurity: (): Promise<SecurityOverview> => auth.getSecurity(),
     listSessions: (): Promise<AccountSession[]> => auth.listSessions(),
     revokeSession: (sessionId: string) => auth.revokeSession(sessionId),

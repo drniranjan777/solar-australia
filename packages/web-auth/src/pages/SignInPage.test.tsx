@@ -10,10 +10,9 @@ function renderSignIn(app: 'company-admin' | 'super-admin' = 'company-admin', in
   return renderRoute(<SignInPage app={app} environment={environment} />, { path: '/sign-in', initialEntry });
 }
 
-async function fillForm(user: ReturnType<typeof renderSignIn>['user'], values = { email: 'nina@example.test', password: 'correct horse battery', otp: '184 062' }) {
+async function fillForm(user: ReturnType<typeof renderSignIn>['user'], values = { email: 'nina@example.test', password: 'correct horse battery' }) {
   if (values.email) await user.type(screen.getByLabelText(/Work email/), values.email);
   if (values.password) await user.type(screen.getByLabelText(/^Password/), values.password);
-  if (values.otp) await user.type(screen.getByLabelText(/Authenticator code/), values.otp);
 }
 
 describe('SignInPage (S01)', () => {
@@ -42,29 +41,27 @@ describe('SignInPage (S01)', () => {
   it('validates every field before calling the API', async () => {
     const { user } = renderSignIn();
     await user.click(screen.getByRole('button', { name: /Open Company Admin/ }));
-    expect(await screen.findByText('Fix 3 fields before continuing')).toBeInTheDocument();
+    expect(await screen.findByText('Fix 2 fields before continuing')).toBeInTheDocument();
     expect(screen.getAllByText('Enter your work email.').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Enter your password.').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Enter the 6-digit code from your authenticator app.').length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Work email/)).toHaveAttribute('aria-invalid', 'true');
     expect(state.auth.signIn).not.toHaveBeenCalled();
   });
 
-  it('rejects an invalid email and a short code', async () => {
+  it('rejects an invalid email', async () => {
     const { user } = renderSignIn();
-    await fillForm(user, { email: 'nina@', password: 'secret', otp: '184' });
+    await fillForm(user, { email: 'nina@', password: 'secret' });
     await user.click(screen.getByRole('button', { name: /Open Company Admin/ }));
     expect((await screen.findAllByText('Enter a valid email address.')).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Enter the 6-digit code from your authenticator app.').length).toBeGreaterThan(0);
     expect(state.auth.signIn).not.toHaveBeenCalled();
   });
 
-  it('Enter submits the company workspace in company-admin and ignores spaces in the code', async () => {
+  it('Enter submits the company workspace in company-admin', async () => {
     state.auth.signIn.mockResolvedValue({ kind: 'authenticated', me: makeMe() });
     const { user, router } = renderSignIn('company-admin', '/sign-in?next=%2Fjobs');
     await fillForm(user);
     await user.keyboard('{Enter}');
-    await waitFor(() => expect(state.auth.signIn).toHaveBeenCalledWith({ email: 'nina@example.test', password: 'correct horse battery', otp: '184062', surface: 'company' }));
+    await waitFor(() => expect(state.auth.signIn).toHaveBeenCalledWith({ email: 'nina@example.test', password: 'correct horse battery', surface: 'company' }));
     await waitFor(() => expect(currentLocation(router)).toBe('/jobs'));
   });
 
@@ -87,6 +84,27 @@ describe('SignInPage (S01)', () => {
     expect(state.auth.signIn).toHaveBeenCalledWith(expect.objectContaining({ surface: 'platform' }));
   });
 
+  it('asks for email and password only', () => {
+    renderSignIn();
+    expect(screen.queryByLabelText(/Authenticator code/)).not.toBeInTheDocument();
+  });
+
+  it('asks for a code on a second step when the server uses one', async () => {
+    state.auth.signIn.mockResolvedValue({ kind: 'mfa_required', challengeToken: 'ct_1' });
+    state.auth.verifyMfa.mockRejectedValueOnce(apiError(401, 'MFA_CODE_INVALID')).mockResolvedValueOnce({ kind: 'authenticated', me: makeMe() });
+    const { user, router } = renderSignIn();
+    await fillForm(user);
+    await user.keyboard('{Enter}');
+    await user.type(await screen.findByLabelText(/Authenticator code/), '111111');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect((await screen.findAllByText('That code didn’t match. Try again.')).length).toBeGreaterThan(0);
+    await user.clear(screen.getByLabelText(/Authenticator code/));
+    await user.type(screen.getByLabelText(/Authenticator code/), '184062');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(state.auth.verifyMfa).toHaveBeenLastCalledWith({ challengeToken: 'ct_1', code: '184062' }));
+    await waitFor(() => expect(currentLocation(router)).toBe('/'));
+  });
+
   it('ignores an external next parameter', async () => {
     state.auth.signIn.mockResolvedValue({ kind: 'authenticated', me: makeMe() });
     const { user, router } = renderSignIn('company-admin', '/sign-in?next=%2F%2Fevil.example');
@@ -107,14 +125,14 @@ describe('SignInPage (S01)', () => {
   });
 
   const errorCases: Array<[string, number, string, string, 'company-admin' | 'super-admin']> = [
-    ['INVALID_CREDENTIALS', 401, 'Sign-in failed', 'The email, password or authenticator code is incorrect.', 'company-admin'],
+    ['INVALID_CREDENTIALS', 401, 'Sign-in failed', 'The email or password is incorrect.', 'company-admin'],
     ['ACCOUNT_LOCKED', 423, 'Account temporarily locked', 'Too many attempts. Try again in 15 minutes or recover access.', 'company-admin'],
     ['WORKSPACE_DENIED', 403, 'No access to this workspace', "Your account can’t open Company Admin.", 'company-admin'],
     ['WORKSPACE_DENIED', 403, 'No access to this workspace', "Your account can’t open Super Admin.", 'super-admin'],
     ['USER_SUSPENDED', 403, 'Access suspended', 'Contact your administrator.', 'company-admin'],
     ['ACCOUNT_DEACTIVATED', 403, 'Access suspended', 'Contact your administrator.', 'company-admin'],
     ['COMPANY_ARCHIVED', 403, 'Access suspended', "Your company’s access is suspended. Contact Solara support.", 'company-admin'],
-    ['MFA_ENROLMENT_REQUIRED', 409, 'Finish setting up your account', 'Use the link in your invitation email to set a password and multi-factor authentication.', 'company-admin'],
+    ['MFA_ENROLMENT_REQUIRED', 409, 'Finish setting up your account', 'Use the link in your invitation email to finish setting up your account.', 'company-admin'],
     ['INVITATION_PENDING', 403, 'Finish setting up your account', 'Use the link in your invitation email', 'company-admin'],
     ['NO_WEB_ACCESS', 403, 'No access to this workspace', 'mobile app only', 'company-admin'],
     ['RATE_LIMITED', 429, 'Too many attempts', 'Wait a minute and try again.', 'company-admin'],
@@ -132,7 +150,7 @@ describe('SignInPage (S01)', () => {
     if (status === 503) expect(banner).toHaveTextContent('Reference req-42');
   });
 
-  it('keeps the email but clears password and code after a failed sign-in', async () => {
+  it('keeps the email but clears the password after a failed sign-in', async () => {
     state.auth.signIn.mockRejectedValue(apiError(401, 'INVALID_CREDENTIALS'));
     const { user } = renderSignIn();
     await fillForm(user);
@@ -140,7 +158,6 @@ describe('SignInPage (S01)', () => {
     await screen.findByText('Sign-in failed');
     expect(screen.getByLabelText(/Work email/)).toHaveValue('nina@example.test');
     expect(screen.getByLabelText(/^Password/)).toHaveValue('');
-    expect(screen.getByLabelText(/Authenticator code/)).toHaveValue('');
     expect(screen.getByLabelText(/^Password/)).toHaveFocus();
   });
 
@@ -175,16 +192,6 @@ describe('SignInPage (S01)', () => {
     state.auth.me = makeMe();
     const { router } = renderSignIn('company-admin', '/sign-in?next=%2Fteam');
     await waitFor(() => expect(currentLocation(router)).toBe('/team'));
-  });
-
-  it('completes an MFA challenge with the entered code', async () => {
-    state.auth.signIn.mockResolvedValue({ kind: 'mfa_required', challengeToken: 'ct_1' });
-    state.auth.verifyMfa.mockResolvedValue({ kind: 'authenticated', me: makeMe() });
-    const { user, router } = renderSignIn();
-    await fillForm(user);
-    await user.keyboard('{Enter}');
-    await waitFor(() => expect(state.auth.verifyMfa).toHaveBeenCalledWith({ challengeToken: 'ct_1', code: '184062' }));
-    await waitFor(() => expect(currentLocation(router)).toBe('/'));
   });
 
   describe('select company', () => {

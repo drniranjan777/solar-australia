@@ -11,7 +11,7 @@ export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
 export interface SignInInput {
   email: string;
   password: string;
-  otp: string;
+  otp?: string;
   surface: Surface;
 }
 
@@ -137,7 +137,7 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
 
   const signIn = useCallback<AuthContextValue['signIn']>(
     async ({ email, password, otp, surface }) => {
-      const trimmedOtp = otp.trim();
+      const trimmedOtp = otp?.trim();
       const result = await client.auth.login({
         login: email.trim(),
         password,

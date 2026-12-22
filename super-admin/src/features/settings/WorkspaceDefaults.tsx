@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Info, Save } from 'lucide-react';
 import { isApiError } from '@solara/api-client';
+import { useAuth } from '@solara/api-client/react';
 import { isStepUpCancelled, useStepUp } from '@solara/web-auth';
 import { Alert, Button, ConfirmDialog, Field, FormErrorSummary, Panel, Select, StaleDataAlert, TextInput, useToast } from '@solara/ui';
 import { useSettingsActions, type PlatformSettingItem, type PlatformSettingsResponse } from './api';
@@ -198,6 +199,8 @@ export function WorkspaceDefaultsPanel({
   };
 
   const [submitCount, setSubmitCount] = useState(0);
+  // Hidden while the server signs portal users in with a password only (WEB_MFA_ENABLED).
+  const usesMfa = useAuth().me?.session.webMfaEnabled === true;
   const summary = Object.entries(errors).map(([name, message]) => ({ name, message }));
 
   return (
@@ -228,17 +231,19 @@ export function WorkspaceDefaultsPanel({
           <Field label="Session timeout" name="sessionTimeout" error={errors.sessionTimeout} required hint="Applies at the next token refresh.">
             <Select value={draft.sessionTimeout} onChange={(e) => set('sessionTimeout', e.target.value)} options={sessionOptions} disabled={!canManage} />
           </Field>
-          <Field label="Admin MFA" name="adminMfa" required hint="Applies to other administrators at their next sign-in.">
-            <Select
-              value={draft.adminMfa}
-              onChange={(e) => set('adminMfa', e.target.value as WorkspaceDraft['adminMfa'])}
-              options={[
-                { value: 'required', label: 'Required' },
-                { value: 'phishing_resistant', label: 'Required — passkey or security key only' },
-              ]}
-              disabled={!canManage}
-            />
-          </Field>
+          {usesMfa ? (
+            <Field label="Admin MFA" name="adminMfa" required hint="Applies to other administrators at their next sign-in.">
+              <Select
+                value={draft.adminMfa}
+                onChange={(e) => set('adminMfa', e.target.value as WorkspaceDraft['adminMfa'])}
+                options={[
+                  { value: 'required', label: 'Required' },
+                  { value: 'phishing_resistant', label: 'Required — passkey or security key only' },
+                ]}
+                disabled={!canManage}
+              />
+            </Field>
+          ) : null}
         </div>
         {restricted ? (
           <Alert tone="b" icon={Info} title="Restricted modules">

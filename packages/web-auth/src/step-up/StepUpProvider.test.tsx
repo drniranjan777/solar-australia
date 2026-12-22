@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button } from '@solara/ui';
-import { apiError, renderRoute, resetState, state } from '../test/harness';
+import { apiError, makeMe, renderRoute, resetState, state } from '../test/harness';
 import { isStepUpCancelled, StepUpProvider, useStepUp } from './StepUpProvider';
 
 vi.mock('@solara/api-client/react', async () => (await import('../test/harness')).apiClientReactMock);
@@ -37,6 +37,7 @@ function renderHarness(action: () => Promise<string>) {
 describe('StepUpProvider / useStepUp', () => {
   beforeEach(() => {
     resetState();
+    state.auth.me = makeMe();
   });
 
   it('runs the action directly when no step-up is needed', async () => {
@@ -72,6 +73,25 @@ describe('StepUpProvider / useStepUp', () => {
     expect(state.authApi.stepUp).toHaveBeenLastCalledWith({ otp: '222222' });
     expect(action).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('asks for the password while the portals use no authenticator codes', async () => {
+    const me = makeMe();
+    state.auth.me = { ...me, session: { ...me.session, webMfaEnabled: false } };
+    const action = vi.fn<() => Promise<string>>().mockRejectedValueOnce(apiError(403, 'STEP_UP_REQUIRED')).mockResolvedValueOnce('published');
+    state.authApi.stepUp.mockRejectedValueOnce(apiError(401, 'INVALID_CREDENTIALS'));
+    const { user } = renderHarness(action);
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+    const dialog = await screen.findByRole('dialog', { name: "Confirm it’s you" });
+    expect(within(dialog).queryByLabelText(/Authenticator code/)).not.toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText(/^Password/), 'wrong');
+    await user.click(within(dialog).getByRole('button', { name: /^Confirm/ }));
+    expect(await within(dialog).findByText('That password is incorrect.')).toBeInTheDocument();
+    await user.clear(within(dialog).getByLabelText(/^Password/));
+    await user.type(within(dialog).getByLabelText(/^Password/), 'correct horse battery');
+    await user.click(within(dialog).getByRole('button', { name: /^Confirm/ }));
+    await waitFor(() => expect(screen.getByTestId('result')).toHaveTextContent('done:published'));
+    expect(state.authApi.stepUp).toHaveBeenLastCalledWith({ password: 'correct horse battery' });
   });
 
   it('rejects with StepUpCancelledError when the person cancels', async () => {

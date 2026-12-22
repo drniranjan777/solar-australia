@@ -23,6 +23,10 @@ Base path `/api/v1/auth`. All bodies are JSON. Errors use the standard body
     `Secure` outside development. Refresh/logout calls must send header `X-Requested-With: solara` (CSRF guard).
   - Field: returned in the JSON body, stored by the app in secure storage. `rememberMe=false` → 12 h session,
     `true` → `MOBILE_REFRESH_TTL_DAYS` rolling.
+- **Web portals use a password only** (user decision, 22 Dec 2026). `WEB_MFA_ENABLED=false` is the default: web sign-in and
+  web invitations never ask for a code, even when the user has an authenticator, and `POST /auth/step-up` takes
+  `{ password }` instead of `{ otp }`. `me.session.webMfaEnabled` tells the client which one applies. The field app is not
+  affected. The MFA rules below apply to the portals only with `WEB_MFA_ENABLED=true`.
 - **MFA**: TOTP (6 digits, 30 s, ±1 step), recovery codes (10 × `xxxx-xxxx`, single use). Required for every web
   portal user (platform and company surfaces) while platform setting `security.adminMfaRequired` is true (default);
   optional for field-only users. Step-up: sensitive platform/company actions require an OTP confirmed within the last

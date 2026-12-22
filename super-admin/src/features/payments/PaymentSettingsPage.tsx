@@ -483,7 +483,7 @@ function LiveModePanel({ health, timeZone }: { health: PaymentHealth; timeZone: 
         title={enabling ? 'Enable live payments?' : 'Return to sandbox?'}
         description={
           enabling
-            ? 'Every new checkout will charge real cards through the live provider. You will confirm with your authenticator code.'
+            ? 'Every new checkout will charge real cards through the live provider. You will be asked to confirm it’s you.'
             : 'New checkouts will use the sandbox and no real money will be taken. Checkouts already open finish on the live provider.'
         }
         confirmLabel={enabling ? 'Enable live payments' : 'Return to sandbox'}

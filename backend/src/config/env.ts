@@ -50,6 +50,12 @@ export const envSchema = z.object({
   /** base64 encoded 32 byte key for AES-256-GCM encryption of MFA secrets and similar values. */
   ENCRYPTION_KEY: z.string().default('ZGV2LW9ubHktZW5jcnlwdGlvbi1rZXktMzItYnl0ZXM='),
   MFA_ISSUER: z.string().default('Solara'),
+  /**
+   * Second factor on the web portals (product decision, December 2026: off, password only). While off, web
+   * sign-in and web invitations never ask for a code and step-up confirms the password instead. The field
+   * app is not affected. The settings below apply only while this is on.
+   */
+  WEB_MFA_ENABLED: bool.default(false),
   /** Require TOTP for platform administrators (BRD p13: MFA for administrators). */
   PLATFORM_MFA_REQUIRED: bool.default(true),
   COOKIE_SECURE: bool.default(false),

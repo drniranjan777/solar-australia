@@ -149,9 +149,9 @@ export class AuthController {
   @Post('step-up')
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Confirm an OTP for sensitive actions (valid security.stepUpMinutes)' })
+  @ApiOperation({ summary: 'Confirm an OTP (or the password while web two-step verification is off) for sensitive actions (valid security.stepUpMinutes)' })
   @ApiOkResponse({ type: StepUpResponse })
   async stepUp(@CurrentActor() actor: Actor, @Body() dto: StepUpDto): Promise<StepUpResponse> {
-    return this.signIn.stepUp(actor, dto.otp);
+    return this.signIn.stepUp(actor, dto);
   }
 }

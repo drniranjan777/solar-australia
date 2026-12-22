@@ -64,6 +64,7 @@ export class InvitationSummaryResponse {
   @ApiProperty({ enum: ['web', 'mobile', 'web_and_mobile'] }) loginAccess!: 'web' | 'mobile' | 'web_and_mobile';
   @ApiProperty({ enum: ['email', 'sms'] }) codeChannel!: 'email' | 'sms';
   @ApiProperty() requiresMfa!: boolean;
+  @ApiProperty({ description: 'Accepting on this surface confirms a second factor the invitee already has.' }) webMfaEnabled!: boolean;
   @ApiProperty({ description: 'The invitee already has a Solara password: accept with mode "accept".' }) existingAccount!: boolean;
   @ApiPropertyOptional({ type: InvitationTermsResponse, description: 'BRD p2-52: present while published terms apply to the invitee; accept them with acceptTerms.' })
   terms?: InvitationTermsResponse;

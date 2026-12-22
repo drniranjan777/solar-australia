@@ -179,7 +179,7 @@ export function PilotMeasuresPanel({ from, to, companyId }: { from?: string; to?
         open={!!deciding}
         onClose={() => setDeciding(null)}
         title={deciding?.action === 'approve' ? `Approve the ${deciding.baseline.measureLabel.toLowerCase()} baseline?` : 'Reject this baseline?'}
-        description={deciding?.action === 'approve' ? 'It replaces the current approved baseline for this measure. You will confirm with your authenticator code.' : undefined}
+        description={deciding?.action === 'approve' ? 'It replaces the current approved baseline for this measure. You will be asked to confirm it’s you.' : undefined}
         confirmLabel={deciding?.action === 'approve' ? 'Approve' : 'Reject'}
         tone={deciding?.action === 'reject' ? 'danger' : 'default'}
         requireReason={deciding?.action === 'reject'}

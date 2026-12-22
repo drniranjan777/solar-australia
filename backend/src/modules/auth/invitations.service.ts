@@ -484,6 +484,7 @@ export class InvitationsService {
         loginAccess: ctx.webAccess && ctx.appAccess ? 'web_and_mobile' : ctx.appAccess ? 'mobile' : 'web',
         codeChannel: row.channel === 'sms' ? 'sms' : 'email',
         requiresMfa,
+        webMfaEnabled: this.flow.usesMfa('company'),
         existingAccount: !!ctx.user.passwordHash,
         // Present only while there are terms to accept (additive; older clients ignore it).
         ...(termsDocs.length
@@ -619,10 +620,11 @@ export class InvitationsService {
         }
       }
 
-      // Second factor: an existing factor is always confirmed; web access enrols one when policy requires.
+      // Second factor (field app, and the web portals while WEB_MFA_ENABLED): an existing factor is always
+      // confirmed; web access enrols one when policy requires.
       let mfaVerifiedAt: Date | null = null;
       let recoveryCodes: string[] | undefined;
-      const factor = await this.mfa.activeFactor(tx, user.id);
+      const factor = this.flow.usesMfa(input.surface) ? await this.mfa.activeFactor(tx, user.id) : null;
       if (factor) {
         if (!input.mfa?.code) return { failure: ValidationFailedError.field('mfa.code', 'Enter the 6-digit code from your authenticator app.') };
         if (!(await this.mfa.checkTotp(tx, factor, input.mfa.code.trim()))) {

@@ -129,7 +129,7 @@ export function MemberActions({ member }: { member: TeamMemberDetail }) {
         open={dialog === 'mfa'}
         onClose={() => setDialog(null)}
         title={`Reset ${name}’s authenticator?`}
-        description="Their two-step verification is removed and they are signed out. They set up a new authenticator at their next sign-in."
+        description="Their two-step verification is removed and they are signed out. If sign-in codes are in use, they set up a new authenticator at their next sign-in."
         confirmLabel="Reset authenticator"
         confirmIcon={KeyRound}
         tone="danger"

@@ -63,6 +63,8 @@ export interface InvitationSummary {
   loginAccess: LoginAccess;
   codeChannel: 'email' | 'sms';
   requiresMfa: boolean;
+  /** The web portals use authenticator codes; false hides the optional code of an existing account. */
+  webMfaEnabled: boolean;
   existingAccount: boolean;
   /** BRD p2-52: present while published terms apply to the invitee (accept them with the invitation). */
   terms?: { documents: TermsDocument[]; required: boolean };

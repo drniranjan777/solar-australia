@@ -24,7 +24,7 @@ export function makeMe(overrides: Partial<Me> = {}): Me {
     platformRole: null,
     permissions: [],
     companies: [],
-    session: { id: 's1', expiresAt: '2026-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30 },
+    session: { id: 's1', expiresAt: '2026-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30, webMfaEnabled: true },
     environment: 'development',
     timezone: 'Australia/Melbourne',
     ...overrides,

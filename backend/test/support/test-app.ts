@@ -64,6 +64,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
     SMS_DRIVER: 'console',
     PAYMENTS_PROVIDER: 'sandbox',
     GEOCODER: 'mock',
+    // The suites sign in with a second factor; auth-password-only.e2e-spec.ts covers the default (off).
+    WEB_MFA_ENABLED: 'true',
     LOG_LEVEL: 'error',
     ...options.env,
   });

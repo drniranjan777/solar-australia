@@ -138,7 +138,7 @@ export function InviteAdministratorModal({ open, onClose, roles }: { open: boole
           <Textarea rows={3} maxLength={300} showCount {...register('message')} />
         </Field>
         <Alert tone="b" icon={Info} title="One-time invitation">
-          The new administrator sets a password and enrols in multi-factor authentication.
+          The new administrator sets a password from the invitation.
         </Alert>
       </div>
     </Modal>
@@ -166,7 +166,7 @@ function ConfirmAction({
     const name = detail.fullName;
     switch (pending?.kind) {
       case 'mfa':
-        return { title: `Reset MFA for ${name}?`, description: 'Their authenticator stops working and they are signed out. They enrol again at their next sign-in.', label: 'Reset MFA', danger: true };
+        return { title: `Reset MFA for ${name}?`, description: 'Their authenticator stops working and they are signed out. If sign-in codes are in use, they enrol again at their next sign-in.', label: 'Reset MFA', danger: true };
       case 'sessions':
         return { title: `Revoke sessions for ${name}?`, description: 'They are signed out on every device straight away.', label: 'Revoke sessions', danger: true };
       case 'suspend':
@@ -174,7 +174,7 @@ function ConfirmAction({
           ? { title: `Suspend ${name}?`, description: 'Use this only for a compromised account. The company’s other administrators are notified.', label: 'Suspend user', danger: true }
           : { title: `Suspend ${name}’s access?`, description: 'They are signed out and cannot sign in to Super Admin until reactivated.', label: 'Suspend access', danger: true };
       case 'reactivate':
-        return { title: `Reactivate ${name}?`, description: 'They can sign in again with their existing password and authenticator.', label: 'Reactivate', danger: false };
+        return { title: `Reactivate ${name}?`, description: 'They can sign in again with their existing password.', label: 'Reactivate', danger: false };
       default:
         return { title: '', description: '', label: '', danger: false };
     }

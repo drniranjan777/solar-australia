@@ -37,7 +37,7 @@ const me = () => ({
   platformRole: null,
   permissions: ['settings.read', ...(state.canManage ? ['settings.manage'] : [])].map((code) => ({ code, scope: 'company' })),
   companies: [],
-  session: { id: 's1', expiresAt: '2099-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30 },
+  session: { id: 's1', expiresAt: '2099-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30, webMfaEnabled: true },
   environment: 'staging',
   timezone: 'Australia/Melbourne',
 });

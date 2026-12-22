@@ -17,8 +17,9 @@ import { APP_SURFACE, SURFACE_LABEL, type ClientApp, type CompanyChoiceView, typ
 const schema = z.object({
   email: emailSchema,
   password: z.string().min(1, MESSAGES.password).max(128, 'Use 128 characters or fewer.'),
-  otp: otpSchema(MESSAGES.otp),
 });
+
+const codeSchema = z.object({ otp: otpSchema(MESSAGES.otp) });
 
 type FormInput = z.input<typeof schema>;
 type FormOutput = z.output<typeof schema>;
@@ -45,8 +46,7 @@ export function signInErrorBanner(error: AuthError, surface: Surface): Banner {
   if (error.status === 429) return { tone: 'r', icon: AlertCircle, title: 'Too many attempts', text: 'Wait a minute and try again.' };
   switch (error.code) {
     case 'INVALID_CREDENTIALS':
-    case 'MFA_CODE_INVALID':
-      return { tone: 'r', icon: AlertCircle, title: 'Sign-in failed', text: 'The email, password or authenticator code is incorrect.' };
+      return { tone: 'r', icon: AlertCircle, title: 'Sign-in failed', text: 'The email or password is incorrect.' };
     case 'ACCOUNT_LOCKED':
       return { tone: 'r', icon: AlertCircle, title: 'Account temporarily locked', text: 'Too many attempts. Try again in 15 minutes or recover access.' };
     case 'WORKSPACE_DENIED':
@@ -64,7 +64,7 @@ export function signInErrorBanner(error: AuthError, surface: Surface): Banner {
         tone: 'b',
         icon: Info,
         title: 'Finish setting up your account',
-        text: 'Use the link in your invitation email to set a password and multi-factor authentication.',
+        text: 'Use the link in your invitation email to finish setting up your account.',
       };
     case 'SELECTION_EXPIRED':
     case 'CHALLENGE_EXPIRED':
@@ -93,12 +93,14 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
   const [submitting, setSubmitting] = useState<Surface | null>(null);
   const [banner, setBanner] = useState<Banner | null>(null);
   const [selection, setSelection] = useState<{ token: string; companies: CompanyChoiceView[]; surface: Surface } | null>(null);
+  /** Only while the server uses a second factor (WEB_MFA_ENABLED): the password was right, a code is still needed. */
+  const [challenge, setChallenge] = useState<{ token: string; surface: Surface } | null>(null);
   const [selectionError, setSelectionError] = useState<string | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
 
-  const { register, control, handleSubmit, setError, setValue, formState } = useForm<FormInput, unknown, FormOutput>({
+  const { register, handleSubmit, setError, setValue, formState } = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(schema),
-    defaultValues: { email: '', password: '', otp: '' },
+    defaultValues: { email: '', password: '' },
   });
 
   const reasonBanner = useMemo(() => (reason ? (REASON_BANNERS[reason] ?? null) : null), [reason]);
@@ -112,7 +114,7 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
     return <Navigate to={next} replace />;
   }
 
-  const finish = async (outcome: SignInOutcome, surface: Surface, otp: string): Promise<void> => {
+  const finish = async (outcome: SignInOutcome, surface: Surface): Promise<void> => {
     switch (outcome.kind) {
       case 'authenticated':
         setSelection(null);
@@ -126,8 +128,7 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
         setSelection({ token: outcome.selectionToken, companies: outcome.companies as CompanyChoiceView[], surface });
         return;
       case 'mfa_required':
-        // The code was entered with the password, so complete the challenge with it.
-        await finish(await auth.verifyMfa({ challengeToken: outcome.challengeToken, code: otp }), surface, otp);
+        setChallenge({ token: outcome.challengeToken, surface });
         return;
     }
   };
@@ -137,17 +138,14 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
     if (info.code === 'VALIDATION_FAILED' || info.status === 400) {
       const emailError = fieldMessage(info, 'email', 'login');
       const passwordError = fieldMessage(info, 'password');
-      const otpError = fieldMessage(info, 'otp');
       if (emailError) setError('email', { type: 'server', message: emailError });
       if (passwordError) setError('password', { type: 'server', message: passwordError });
-      if (otpError) setError('otp', { type: 'server', message: otpError });
-      if (emailError || passwordError || otpError) return;
+      if (emailError || passwordError) return;
     }
     setBanner(signInErrorBanner(info, surface));
-    if (info.code === 'INVALID_CREDENTIALS' || info.code === 'MFA_CODE_INVALID' || info.code === 'ACCOUNT_LOCKED') {
-      // Keep the email; clear the secrets (S01 states).
+    if (info.code === 'INVALID_CREDENTIALS' || info.code === 'ACCOUNT_LOCKED') {
+      // Keep the email; clear the password (S01 states).
       setValue('password', '');
-      setValue('otp', '');
       setFocusPasswordRequest((n) => n + 1);
     }
   };
@@ -157,8 +155,8 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
       setSubmitting(surface);
       setBanner(null);
       try {
-        const outcome = await auth.signIn({ email: values.email, password: values.password, otp: values.otp, surface });
-        await finish(outcome, surface, values.otp);
+        const outcome = await auth.signIn({ email: values.email, password: values.password, surface });
+        await finish(outcome, surface);
       } catch (error) {
         fail(error, surface);
       } finally {
@@ -178,18 +176,34 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
     if (!selection) return;
     try {
       const outcome = await auth.selectCompany(selection.token, companyId);
-      await finish(outcome, selection.surface, '');
+      await finish(outcome, selection.surface);
     } catch (error) {
       const info = readError(error);
       if (info.code === 'SELECTION_EXPIRED') {
         setSelection(null);
         setBanner(signInErrorBanner(info, selection.surface));
         setValue('password', '');
-        setValue('otp', '');
         return;
       }
       setSelectionError(info.message);
       throw error;
+    }
+  };
+
+  /** Returns a message for the code field when the code was wrong. */
+  const verifyCode = async (code: string): Promise<string | null> => {
+    if (!challenge) return null;
+    try {
+      const outcome = await auth.verifyMfa({ challengeToken: challenge.token, code });
+      setChallenge(null);
+      await finish(outcome, challenge.surface);
+      return null;
+    } catch (error) {
+      const info = readError(error);
+      if (info.code === 'MFA_CODE_INVALID') return MESSAGES.codeMismatch;
+      setChallenge(null);
+      fail(error, challenge.surface);
+      return null;
     }
   };
 
@@ -214,6 +228,14 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
       </Button>
     );
   };
+
+  if (challenge) {
+    return (
+      <AuthPage eyebrow="Secure workspace" title="Enter your code" description="Enter the 6-digit code from your authenticator app." environment={environment}>
+        <CodeForm onVerify={verifyCode} onBack={() => setChallenge(null)} />
+      </AuthPage>
+    );
+  }
 
   return (
     <AuthPage eyebrow="Secure workspace" title="Welcome back" description="Choose an administrator workspace to continue." environment={environment}>
@@ -241,13 +263,6 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
               disabled={busy}
             />
           </Field>
-          <Field label="Authenticator code" name="otp" error={formState.errors.otp?.message} required>
-            <Controller
-              control={control}
-              name="otp"
-              render={({ field }) => <OtpInput ref={field.ref} name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} disabled={busy} />}
-            />
-          </Field>
         </div>
         {workspaceButton('company')}
         {workspaceButton('platform')}
@@ -266,5 +281,34 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
         }}
       />
     </AuthPage>
+  );
+}
+
+/** Second sign-in step, shown only when the server asks for an authenticator code. */
+function CodeForm({ onVerify, onBack }: { onVerify: (code: string) => Promise<string | null>; onBack: () => void }) {
+  const { control, handleSubmit, setError, formState } = useForm<{ otp: string }, unknown, { otp: string }>({
+    resolver: zodResolver(codeSchema),
+    defaultValues: { otp: '' },
+  });
+  const submit = handleSubmit(async ({ otp }) => {
+    const message = await onVerify(otp);
+    if (message) setError('otp', { type: 'server', message }, { shouldFocus: true });
+  });
+  return (
+    <form className="stack" noValidate onSubmit={submit} aria-label="Enter your code">
+      <Field label="Authenticator code" name="otp" error={formState.errors.otp?.message} required>
+        <Controller
+          control={control}
+          name="otp"
+          render={({ field }) => <OtpInput ref={field.ref} name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} disabled={formState.isSubmitting} autoFocus />}
+        />
+      </Field>
+      <Button type="submit" variant="primary" icon={ShieldCheck} block pending={formState.isSubmitting} pendingLabel="Signing in…">
+        Sign in
+      </Button>
+      <Button variant="link" onClick={onBack} disabled={formState.isSubmitting}>
+        Back to sign in
+      </Button>
+    </form>
   );
 }

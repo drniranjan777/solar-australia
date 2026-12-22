@@ -46,7 +46,7 @@ export class ActorResolverService implements ActorResolver {
           .where(and(eq(platformMemberships.userId, user.id), eq(platformMemberships.status, 'active')))
           .limit(1);
         if (!pm) return null;
-        if (pm.mfaRequired && config().PLATFORM_MFA_REQUIRED && !session.mfaVerifiedAt) return null;
+        if (pm.mfaRequired && config().WEB_MFA_ENABLED && config().PLATFORM_MFA_REQUIRED && !session.mfaVerifiedAt) return null;
         const [role] = await tx.select().from(roles).where(and(eq(roles.id, pm.roleId), isNull(roles.archivedAt))).limit(1);
         if (!role || role.scope !== 'platform') return null;
         const grants = await tx.select().from(rolePermissions).where(eq(rolePermissions.roleId, role.id));

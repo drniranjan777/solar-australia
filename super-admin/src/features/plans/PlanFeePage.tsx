@@ -804,7 +804,7 @@ function ScheduleModal({
         </Field>
         <p className="mut flex items-center gap-2">
           <Mark icon={Lock} tone="n" size="sm" />
-          You'll confirm with your authenticator code. The version can't be edited once scheduled.
+          You'll be asked to confirm it's you. The version can't be edited once scheduled.
         </p>
       </div>
     </Modal>

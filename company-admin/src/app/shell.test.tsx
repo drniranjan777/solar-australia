@@ -60,7 +60,7 @@ function me() {
       tradingName: membership.tradingName,
       status: membership.status,
     })),
-    session: { id: 's1', expiresAt: '2099-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30 },
+    session: { id: 's1', expiresAt: '2099-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30, webMfaEnabled: true },
     environment: 'staging',
     timezone: 'Australia/Melbourne',
   };

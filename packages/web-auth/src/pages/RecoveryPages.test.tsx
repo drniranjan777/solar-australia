@@ -18,7 +18,7 @@ describe('RecoverAccessPage (S01-R)', () => {
     await user.click(screen.getByRole('button', { name: /Send recovery link/ }));
     expect(await screen.findByTestId('recover-sent')).toHaveTextContent("If an account exists for this email, we’ve sent recovery instructions.");
     expect(state.authApi.forgotPassword).toHaveBeenCalledWith({ login: 'Nina@Example.test', delivery: 'link' });
-    expect(screen.getByText(/Lost your authenticator\?/)).toBeInTheDocument();
+    expect(screen.getByText(/Can’t get into your email\?/)).toBeInTheDocument();
   });
 
   it('validates the email', async () => {

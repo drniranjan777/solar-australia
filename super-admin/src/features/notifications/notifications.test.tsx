@@ -37,7 +37,7 @@ const me = () => ({
   platformRole: { code: 'platform_owner', name: 'Platform owner' },
   permissions: state.permissions.map((code) => ({ code, scope: 'platform' })),
   companies: [],
-  session: { id: 's1', expiresAt: '2099-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30 },
+  session: { id: 's1', expiresAt: '2099-12-18T10:00:00Z', stepUpUntil: null, idleMinutes: 30, webMfaEnabled: true },
   environment: 'staging',
   timezone: 'Australia/Melbourne',
 });

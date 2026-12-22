@@ -288,7 +288,7 @@ export default function CreateCompanyPage() {
               )}
             </Panel>
             <Alert tone="b" icon={Info} title="One-time invitation">
-              The administrator receives a one-time link and code to set a password and enrol in multi-factor authentication. The company stays Invited until they activate.
+              The administrator receives a one-time link and code to set a password. The company stays Invited until they activate.
             </Alert>
           </div>
         </div>

@@ -148,6 +148,7 @@ export class SignInService {
   }
 
   private async isMfaRequired(tx: Tx, user: UserRow, surface: SessionSurface, settings: SecuritySettings): Promise<boolean> {
+    if (!this.flow.usesMfa(surface)) return false;
     if (await this.flow.webMfaRequired(tx, user.id, surface, settings)) return true;
     // Optional for field-only users, but once enrolled the factor is always asked for.
     return !!(await this.mfa.activeFactor(tx, user.id));
@@ -382,18 +383,25 @@ export class SignInService {
   }
 
   // ------------------------------------------------------------------ step-up
-  async stepUp(actor: Actor, otp?: string): Promise<{ stepUpUntil: string | null; codeSent?: boolean; maskedMobile?: string }> {
+  /** Confirms a code or, on the web portals while WEB_MFA_ENABLED is off, the account password. */
+  async stepUp(actor: Actor, input: { otp?: string; password?: string }): Promise<{ stepUpUntil: string | null; codeSent?: boolean; maskedMobile?: string }> {
     const settings = await this.settings.load();
     const lockedFor = await this.throttle.lockedFor('step_up', [actor.userId]);
     if (lockedFor > 0) throw AuthErrors.tooManyRequests(lockedFor);
+    const byPassword = !this.flow.usesMfa(actor.surface);
+    const otp = input.otp;
+    if (byPassword && !input.password) throw ValidationFailedError.field('password', 'Enter your password.');
     // A request without a code sends a new SMS code for an SMS factor: limit the sends (SMS pumping and cost).
-    if (!otp) await this.limitSmsSends(actor.userId);
+    if (!byPassword && !otp) await this.limitSmsSends(actor.userId);
     const result = await this.db.tx(async (tx): Promise<Deferred<{ stepUpUntil: string | null; codeSent?: boolean; maskedMobile?: string }>> => {
-      const factor = await this.mfa.activeFactor(tx, actor.userId);
-      if (!factor) return { failure: AuthErrors.mfaEnrolmentRequired() };
+      const factor = byPassword ? null : await this.mfa.activeFactor(tx, actor.userId);
+      if (!byPassword && !factor) return { failure: AuthErrors.mfaEnrolmentRequired() };
       const now = new Date();
       let ok = false;
-      if (factor.method === 'sms') {
+      if (!factor) {
+        const [user] = await tx.select().from(users).where(eq(users.id, actor.userId)).limit(1);
+        ok = !!user?.passwordHash && (await verifyPassword(input.password!, user.passwordHash));
+      } else if (factor.method === 'sms') {
         const [user] = await tx.select().from(users).where(eq(users.id, actor.userId)).limit(1);
         if (!otp) {
           await tx
@@ -425,7 +433,10 @@ export class SignInService {
         if (!otp) return { failure: ValidationFailedError.field('otp', 'Enter the 6-digit code.') };
         ok = await this.mfa.checkTotp(tx, factor, otp.trim());
       }
-      if (!ok) return { failure: AuthErrors.mfaCodeInvalid(), signInFailure: { userId: actor.userId, reason: 'step_up' } };
+      if (!ok) {
+        const failure = byPassword ? AuthErrors.invalidCredentials() : AuthErrors.mfaCodeInvalid();
+        return { failure, signInFailure: { userId: actor.userId, reason: 'step_up' } };
+      }
       await tx.update(sessions).set({ stepUpAt: now }).where(eq(sessions.id, actor.sessionId));
       await this.audit.record({ action: 'auth.step_up', entityType: 'session', entityId: actor.sessionId, summary: 'Confirmed identity for a sensitive action.' }, tx);
       return { value: { stepUpUntil: addMinutes(now, settings.stepUpMinutes).toISOString() } };

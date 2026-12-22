@@ -63,7 +63,6 @@ export class AuthFlowService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Web portal users need MFA while security.adminMfaRequired is on (platform staff also per PLATFORM_MFA_REQUIRED). */
   /**
    * Whether the identity can sign in to a web portal (platform membership, or a company membership with
    * web access). Run in system or platform scope: tenant scope sees only its own company's memberships.
@@ -83,8 +82,17 @@ export class AuthFlowService {
     return !!m;
   }
 
+  /** Whether the surface uses a second factor at all: the web portals only while WEB_MFA_ENABLED is on. */
+  usesMfa(surface: SessionSurface): boolean {
+    return surface === 'field' || config().WEB_MFA_ENABLED;
+  }
+
+  /**
+   * Web portal users need MFA while WEB_MFA_ENABLED and security.adminMfaRequired are on (platform staff
+   * also per PLATFORM_MFA_REQUIRED).
+   */
   async webMfaRequired(tx: Tx, userId: string, surface: SessionSurface, settings: SecuritySettings): Promise<boolean> {
-    if (surface === 'field') return false;
+    if (surface === 'field' || !this.usesMfa(surface)) return false;
     if (settings.adminMfaRequired) return true;
     if (surface === 'platform' && config().PLATFORM_MFA_REQUIRED) {
       const [pm] = await tx.select({ mfaRequired: platformMemberships.mfaRequired }).from(platformMemberships).where(eq(platformMemberships.userId, userId)).limit(1);

@@ -117,4 +117,10 @@ export class StepUpDto {
   @IsString()
   @Matches(/^\s*\d{6}\s*$/, { message: 'Enter the 6-digit code.' })
   otp?: string;
+
+  @ApiPropertyOptional({ description: 'Account password: confirms a web portal session while two-step verification is off (session.webMfaEnabled false).', maxLength: 128 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  password?: string;
 }

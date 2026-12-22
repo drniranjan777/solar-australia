@@ -63,8 +63,7 @@ export function RecoverAccessPage({ environment }: RecoverAccessPageProps) {
         </Button>
       </form>
       <p className="mut" style={{ margin: 0 }}>
-        Lost your authenticator? Ask your company administrator to reset multi-factor authentication. Platform administrators contact another
-        platform administrator.
+        Can’t get into your email? Ask your company administrator for help. Platform administrators contact another platform administrator.
       </p>
       <Link to="/sign-in" className={buttonClassName('link')}>
         <Icon icon={ArrowLeft} />
