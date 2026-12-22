@@ -85,6 +85,56 @@ const AUTH_TEMPLATES: MessageTemplateSeed[] = [
     ctaLabel: 'Reset password',
   },
   {
+    key: 'auth.sign_in_link',
+    name: 'Sign-in link',
+    description: 'One-time sign-in link requested on the website.',
+    audience: 'company_staff',
+    allowedVariables: ['firstName', 'signInUrl', 'expiresInMinutes'],
+    sampleValues: { firstName: 'Nina', signInUrl: 'http://localhost:5175/login/link?token=sample', expiresInMinutes: '15' },
+    title: 'Your Solara sign-in link',
+    body:
+      'Hi {{firstName}},\n\nUse this link within {{expiresInMinutes}} minutes to sign in. It works once: {{signInUrl}}\n\n' +
+      'If you did not ask for it, you can ignore this email. Do not forward it to anyone.',
+    ctaLabel: 'Sign in',
+  },
+  {
+    key: 'website.signup_confirm',
+    name: 'Confirm company sign-up',
+    description: 'Link that turns on a company account created on the website.',
+    audience: 'company_staff',
+    allowedVariables: ['firstName', 'companyName', 'confirmUrl', 'expiresInHours'],
+    sampleValues: { firstName: 'Nina', companyName: 'Bayline Solar', confirmUrl: 'http://localhost:5175/sign-up/confirm?token=sample', expiresInHours: '24' },
+    title: 'Confirm your email to turn on your account',
+    body:
+      'Hi {{firstName}},\n\nOpen this link within {{expiresInHours}} hours and enter your password to turn on the account for {{companyName}}: {{confirmUrl}}\n\n' +
+      'If you did not create this account, ignore this email and nothing will be set up.',
+    ctaLabel: 'Confirm email',
+  },
+  {
+    key: 'website.signup_existing',
+    name: 'Sign-up with a known email',
+    description: 'Sent instead of the confirmation link when the email address already has an account.',
+    audience: 'company_staff',
+    allowedVariables: ['firstName', 'signInUrl'],
+    sampleValues: { firstName: 'Nina', signInUrl: 'http://localhost:5175/login' },
+    title: 'You already have a Solara account',
+    body:
+      'Hi {{firstName}},\n\nSomeone tried to create a company account with this email address, which already has an account. Sign in, or reset your password there: {{signInUrl}}\n\n' +
+      'If this was not you, you can ignore this email.',
+    ctaLabel: 'Sign in',
+  },
+  {
+    key: 'website.enquiry_received',
+    name: 'Website request received',
+    description: 'Tells the support address that a demo request or message arrived. Contact details stay in Super Admin.',
+    audience: 'platform_staff',
+    allowedVariables: ['enquiryType', 'adminUrl'],
+    sampleValues: { enquiryType: 'Demo request', adminUrl: 'http://localhost:5174/website' },
+    title: '{{enquiryType}} from the website',
+    body: 'A new request arrived on the website. Open it in Super Admin: {{adminUrl}}',
+    ctaLabel: 'Open request',
+  },
+  {
     key: 'auth.password_reset_code',
     name: 'Password reset code',
     description: 'Six-digit password reset code (auth contract, delivery "code").',

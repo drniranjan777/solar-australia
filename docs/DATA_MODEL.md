@@ -171,7 +171,7 @@ company scope by the guards.
 | stc_estimates / stc_estimate_components | STC estimate snapshots with rule provenance | status current/invalidated/superseded/unavailable/pending_review/rejected. Manual reconciliation (basis manual_reconciliation, BRD p11-18, permission `estimates.reconcile`): job only, reason (10–1,000) and `reconciliation_source` (≤200) required; created pending_review; an independent second reviewer (≠ `calculated_by`) approves (→ current, `second_reviewed_at`) or rejects (→ rejected, `rejection_reason`) | snapshot_no per job; one live snapshot per job (pending_review/rejected/superseded excluded); one pending_review per job | Tenant; inputs/results and reconciliation reason/source immutable; `stc_estimates_review_guard`: pending_review only on insert, review recorded once, rejected final; components append-only |
 | report_exports | Generated reports and versioned evidence packs (BRD p10, T11) | status queued/generating/ready/failed/superseded; `sha256` of the PDF, `manifest_sha256` of the frozen inputs | | Tenant private; `report_exports_guard`: ready packs frozen, only superseded, never deleted |
 
-## Platform (21)
+## Platform (23)
 
 | Table | Purpose | Key columns / statuses | Uniqueness | RLS |
 |---|---|---|---|---|
@@ -195,6 +195,8 @@ company scope by the guards.
 | terms_documents | Versioned terms of use and privacy notice (BRD p2) | kind terms_of_use/privacy_notice; audience all/platform_staff/company_users/field_users/customers (customers only for privacy_notice: shown on the signing page, recorded on the customer's signature, never accepted by users); status draft/published/superseded/retired; body_sha256 | (kind, audience, version_no); one draft and one published per (kind, audience) | Master (drafts hidden); `terms_documents_immutable`: text and hash frozen once published, only draft rows deleted |
 | terms_acceptances | A user's acceptance of one terms version: hash accepted, surface, company/membership, device, time | surface platform/company/field | (user, terms document); (user, client_request_id) | Nullable tenant + owner user, append-only; `terms_acceptances_version_guard`: only the published version, with its hash |
 | pilot_measure_baselines | Baseline values of the BRD p2 pilot measures, platform-wide or per company (S19, C27) | measure; unit; status proposed/approved/rejected/superseded; value numeric(14,4) | one approved per (measure, dimension, company) | Tenant read (company_id NULL = platform-wide, platform scope only), no delete; approver never the recorder; `pilot_measure_baselines_guard`: fixed once decided, approved rows only superseded |
+| company_signups | Company sign-ups from the website, until the emailed link and the password confirm them | sha256 `token_hash`, `password_hash` (cleared once used), confirmed_at with created_company_id | token_hash | Platform only; abandoned rows are purged |
+| website_enquiries | Demo requests and messages from the website | kind demo/contact; status new/handled; note; `row_version` | | Platform only |
 
 ## Job status transitions
 

@@ -124,7 +124,7 @@ export class MessageDeliveryService {
   linkPolicy(): LinkPolicy {
     const cfg = config() as ReturnType<typeof config> & Record<string, unknown>;
     const extra = ['MOBILE_APP_LINK_BASE', 'APP_URL'].map((k) => (typeof cfg[k] === 'string' ? (cfg[k] as string) : null));
-    return new LinkPolicy([cfg.COMPANY_ADMIN_URL, cfg.SUPER_ADMIN_URL, cfg.SIGNING_BASE_URL, cfg.PUBLIC_API_URL, cfg.APP_LINK_SCHEME, ...extra]);
+    return new LinkPolicy([cfg.COMPANY_ADMIN_URL, cfg.SUPER_ADMIN_URL, cfg.WEBSITE_URL, cfg.SIGNING_BASE_URL, cfg.PUBLIC_API_URL, cfg.APP_LINK_SCHEME, ...extra]);
   }
 
   /** Outbox handler for MESSAGE_SEND_TOPIC. */

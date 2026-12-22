@@ -69,7 +69,7 @@ class MapPanel extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(color: const Color(0xE6FFFFFF), borderRadius: BorderRadius.circular(7)),
-                  child: Text(caption, style: const TextStyle(fontSize: 10.5, color: Color(0xFF46606A))),
+                  child: Text(caption, style: const TextStyle(fontSize: 10.5, color: Color(0xFF3F4D66))),
                 ),
               ),
             ),
@@ -106,7 +106,7 @@ class _MapPainter extends CustomPainter {
 
     final radius = (radiusM ?? 0) * scale;
     if (radius > 0) {
-      canvas.drawCircle(pin, radius, Paint()..color = const Color(0x17229F85));
+      canvas.drawCircle(pin, radius, Paint()..color = const Color(0x172A5AA8));
       _dashedCircle(canvas, pin, radius);
     }
     _pin(canvas, pin);
@@ -129,8 +129,8 @@ class _MapPainter extends CustomPainter {
     final w = size.width, h = size.height;
     Rect at(double x, double y, double width, double height) =>
         Rect.fromLTWH(w * x, h * y, w * width, h * height);
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFECF0F0));
-    final lot = Paint()..color = const Color(0xFFDDE4E4);
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFFEDF0F5));
+    final lot = Paint()..color = const Color(0xFFDDE3EC);
     for (final r in [at(.04, .06, .26, .3), at(.38, .06, .27, .3), at(.04, .64, .26, .3), at(.73, .64, .23, .3)]) {
       canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(4)), lot);
     }
@@ -155,7 +155,7 @@ class _MapPainter extends CustomPainter {
 
   void _dashedCircle(Canvas canvas, Offset centre, double radius) {
     final paint = Paint()
-      ..color = const Color(0xFF238E77)
+      ..color = const Color(0xFF2A5AA8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     final rect = Rect.fromCircle(center: centre, radius: radius);
@@ -166,7 +166,7 @@ class _MapPainter extends CustomPainter {
 
   void _dashedLine(Canvas canvas, Offset from, Offset to) {
     final paint = Paint()
-      ..color = const Color(0xFF123543)
+      ..color = const Color(0xFF01193D)
       ..strokeWidth = 1.5;
     final length = (to - from).distance;
     final unit = (to - from) / length;
@@ -176,7 +176,7 @@ class _MapPainter extends CustomPainter {
   }
 
   void _pin(Canvas canvas, Offset tip) {
-    final paint = Paint()..color = const Color(0xFF006E61);
+    final paint = Paint()..color = const Color(0xFF01193D);
     final head = tip - const Offset(0, 17);
     canvas
       ..drawPath(
@@ -188,7 +188,7 @@ class _MapPainter extends CustomPainter {
         paint,
       )
       ..drawCircle(head, 11, paint)
-      ..drawCircle(head, 4, Paint()..color = Colors.white);
+      ..drawCircle(head, 4, Paint()..color = const Color(0xFFFE9110));
   }
 
   @override

@@ -108,7 +108,7 @@ export default function SchedulePage() {
         },
         ...(view === 'day'
           ? data.slots.map((s, i) => ({ id: `slot-${i}`, header: `${s.start}–${s.end}`, cell: (r: ScheduleRowView) => <Cell cell={r.cells[i]} week={false} /> }))
-          : data.days.map((d, i) => ({ id: `day-${i}`, header: d.isToday ? <span className="teal">{d.label}</span> : d.label, cell: (r: ScheduleRowView) => <Cell cell={r.cells[i]} week /> }))),
+          : data.days.map((d, i) => ({ id: `day-${i}`, header: d.isToday ? <span className="brand-text">{d.label}</span> : d.label, cell: (r: ScheduleRowView) => <Cell cell={r.cells[i]} week /> }))),
       ]
     : [];
 

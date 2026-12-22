@@ -15,6 +15,7 @@ import reports from '../features/reports';
 import activity from '../features/activity';
 import notifications from '../features/notifications';
 import supportAccess from '../features/support-access';
+import website from '../features/website';
 import settings from '../features/settings';
 
 /**
@@ -41,6 +42,7 @@ import settings from '../features/settings';
  * | 130   | Operations    | Reports         | /reports            | platform.reports.read          |
  * | 140   | Operations    | Activity        | /activity           | platform.audit.read            |
  * | 150   | Operations    | Notifications   | /notifications      | (any platform user)            |
+ * | 155   | Operations    | Website         | /website            | platform.companies.read        |
  * | 160   | Operations    | Support access  | /support-access     | platform.support.request       |
  * | 170   | Operations    | Settings        | /settings           | settings.manage, readiness.*, declarations.* |
  */
@@ -60,6 +62,7 @@ export const features: FeatureModule[] = [
   reports,
   activity,
   notifications,
+  website,
   supportAccess,
   settings,
 ];

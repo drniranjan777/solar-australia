@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/solara_tokens.dart';
 
 /// Labelled text field (`.mob .field` + `.cell`): bold label above the cell,
-/// teal focus outline and an error message below. Obscured fields get a 48 px
+/// blue focus outline and an error message below. Obscured fields get a 48 px
 /// show/hide toggle.
 class FieldInput extends StatefulWidget {
   const FieldInput({

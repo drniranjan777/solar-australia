@@ -60,7 +60,7 @@ class EvidenceSlotRow extends StatelessWidget {
       container: true,
       label: '$label, ${value ?? placeholder}, $statusLabel',
       child: Material(
-        color: const Color(0xFFF8FAFB),
+        color: const Color(0xFFF8F9FC),
         borderRadius: BorderRadius.circular(9),
         child: InkWell(
           onTap: onTap,

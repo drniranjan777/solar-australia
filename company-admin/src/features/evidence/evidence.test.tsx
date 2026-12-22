@@ -31,7 +31,7 @@ vi.mock("./CaptureMap", () => ({
   default: ({ label }: { label: string }) => (
     <div role="img" aria-label={label} />
   ),
-  SITE_COLOUR: "#006e61",
+  SITE_COLOUR: "#fe9110",
   CAMERA_COLOUR: "#326af1",
 }));
 

@@ -52,6 +52,7 @@ export const AuthErrors = {
   selectionExpired: () => new AuthError(HttpStatus.UNAUTHORIZED, 'SELECTION_EXPIRED', 'This sign-in step has expired. Please sign in again.'),
   challengeExpired: () => new AuthError(HttpStatus.UNAUTHORIZED, 'CHALLENGE_EXPIRED', 'This sign-in step has expired. Please sign in again.'),
   handoffInvalid: () => new AuthError(HttpStatus.UNAUTHORIZED, 'HANDOFF_INVALID', 'This sign-in link has expired. Please sign in again.'),
+  signInLinkInvalid: () => new AuthError(HttpStatus.GONE, 'SIGN_IN_LINK_INVALID', 'This sign-in link has expired or was already used. Ask for a new one.'),
   csrf: () => new AuthError(HttpStatus.FORBIDDEN, 'CSRF_CHECK_FAILED', 'This request was blocked for your security. Reload the page and try again.'),
   tooManyRequests: (retryAfterSeconds?: number) =>
     new AuthError(HttpStatus.TOO_MANY_REQUESTS, 'TOO_MANY_REQUESTS', 'Too many attempts. Please wait and try again.', retryAfterSeconds ? { retryAfterSeconds } : undefined),

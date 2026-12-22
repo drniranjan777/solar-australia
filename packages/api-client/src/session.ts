@@ -112,6 +112,7 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
     refresh() {
       if (inflight) return inflight;
       const run = async (): Promise<boolean> => {
+        const before = token;
         let response: Response;
         try {
           response = await options.fetch(
@@ -126,6 +127,8 @@ export function createSessionManager(options: SessionManagerOptions): SessionMan
           // Offline: keep the session; the caller's own request reports the network failure.
           return false;
         }
+        // A sign-in, handoff or sign-out finished while this was in flight: the answer is about the old session.
+        if (token !== before) return token !== null;
         if (response.ok) {
           try {
             const body = (await response.json()) as { accessToken?: unknown; expiresIn?: unknown };

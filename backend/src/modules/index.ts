@@ -36,6 +36,7 @@ import { SignaturesModule } from './signatures/signatures.module';
 import { StcRulesModule } from './stc-rules/stc-rules.module';
 import { SupportAccessModule } from './support-access/support-access.module';
 import { TeamModule } from './team/team.module';
+import { WebsiteModule } from './website/website.module';
 
 /**
  * Feature modules (vertical slices). Each lives in src/modules/<name>/ and owns
@@ -79,4 +80,5 @@ export const FEATURE_MODULES: Type<unknown>[] = [
   StcRulesModule,
   SupportAccessModule,
   TeamModule,
+  WebsiteModule,
 ];

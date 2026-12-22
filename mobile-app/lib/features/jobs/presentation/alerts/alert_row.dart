@@ -24,7 +24,7 @@ class AlertRow extends StatelessWidget {
       leading: Badge(
         isLabelVisible: !item.isRead,
         smallSize: 9,
-        backgroundColor: SolaraTokens.of(context).teal,
+        backgroundColor: SolaraTokens.of(context).brand,
         child: Mark(icon: _iconOf(item), tone: toneFromWire(item.severity)),
       ),
       title: item.title,

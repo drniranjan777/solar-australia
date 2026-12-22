@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /login/link
+Disallow: /reset-password
+Disallow: /sign-up/confirm

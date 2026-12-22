@@ -5,7 +5,7 @@ import type { Tone } from './tone';
 
 export interface MarkProps extends HTMLAttributes<HTMLSpanElement> {
   icon: IconComponent;
-  /** Tone class; omit for the default pale-green tile. */
+  /** Tone class; omit for the default pale blue-grey tile. */
   tone?: Tone;
   size?: 'sm' | 'md' | 'lg';
   /** Accessible name when the mark carries meaning on its own; decorative otherwise. */

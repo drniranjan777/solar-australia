@@ -24,6 +24,7 @@ export interface SecuritySettings {
   invitationAttemptsPerHour: number;
   passwordMinLength: number;
   passwordResetLinkMinutes: number;
+  signInLinkMinutes: number;
   passwordResetCodeMinutes: number;
   passwordResetCodeAttempts: number;
   mfaEnrolmentMinutes: number;
@@ -50,6 +51,7 @@ const KEYS: Record<keyof SecuritySettings, string> = {
   invitationAttemptsPerHour: 'security.invitationAttemptsPerHour',
   passwordMinLength: 'security.passwordMinLength',
   passwordResetLinkMinutes: 'security.passwordResetLinkMinutes',
+  signInLinkMinutes: 'security.signInLinkMinutes',
   passwordResetCodeMinutes: 'security.passwordResetCodeMinutes',
   passwordResetCodeAttempts: 'security.passwordResetCodeAttempts',
   mfaEnrolmentMinutes: 'security.mfaEnrolmentMinutes',

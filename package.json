@@ -7,7 +7,8 @@
     "backend",
     "packages/*",
     "super-admin",
-    "company-admin"
+    "company-admin",
+    "website"
   ],
   "engines": {
     "node": ">=22.12"
@@ -16,13 +17,14 @@
     "dev:api": "npm run start:dev -w backend",
     "dev:super-admin": "npm run dev -w super-admin",
     "dev:company-admin": "npm run dev -w company-admin",
+    "dev:website": "npm run dev -w website",
     "db:migrate": "npm run db:migrate -w backend",
     "db:seed": "npm run db:seed -w backend",
     "db:reset": "npm run db:reset -w backend",
     "api:generate": "npm run openapi:export -w backend && npm run generate -w @solara/api-client",
-    "build": "npm run build -w backend && npm run build -w super-admin && npm run build -w company-admin",
-    "typecheck": "npm run typecheck -w backend && npm run typecheck -w @solara/ui && npm run typecheck -w @solara/api-client && npm run typecheck -w @solara/web-auth && npm run typecheck -w super-admin && npm run typecheck -w company-admin",
-    "test": "npm run test -w backend && npm run test -w @solara/ui --if-present && npm run test -w @solara/api-client --if-present && npm run test -w @solara/web-auth --if-present && npm run test -w super-admin --if-present && npm run test -w company-admin --if-present",
+    "build": "npm run build -w backend && npm run build -w super-admin && npm run build -w company-admin && npm run build -w website",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w @solara/ui && npm run typecheck -w @solara/api-client && npm run typecheck -w @solara/web-auth && npm run typecheck -w super-admin && npm run typecheck -w company-admin && npm run typecheck -w website",
+    "test": "npm run test -w backend && npm run test -w @solara/ui --if-present && npm run test -w @solara/api-client --if-present && npm run test -w @solara/web-auth --if-present && npm run test -w super-admin --if-present && npm run test -w company-admin --if-present && npm run test -w website",
     "test:e2e": "npm run test:e2e -w backend",
     "lint": "npm run lint --workspaces --if-present"
   }

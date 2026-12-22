@@ -30,7 +30,7 @@ const TILE_ATTRIBUTION = import.meta.env.VITE_MAP_TILE_ATTRIBUTION || '&copy; Op
 // Leaflet's default marker images are resolved by URL; a CSS-only div icon avoids bundling them.
 const pinIcon = L.divIcon({
   className: '',
-  html: '<span style="display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;background:#006e61;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:rotate(-45deg)"></span>',
+  html: '<span style="display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;background:#fe9110;border:3px solid #01193d;box-shadow:0 1px 4px rgba(0,0,0,.4);transform:rotate(-45deg)"></span>',
   iconSize: [22, 22],
   iconAnchor: [11, 22],
 });
@@ -62,7 +62,7 @@ export default function PinMap({ address, pin, onPinChange, readOnly, label, hei
       <MapContainer center={[centre.latitude, centre.longitude]} zoom={zoom} style={{ height: '100%', width: '100%' }} scrollWheelZoom={false}>
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={20} maxNativeZoom={19} />
         {address ? (
-          <CircleMarker center={[address.latitude, address.longitude]} radius={9} pathOptions={{ color: '#59707a', weight: 2, fillOpacity: 0.15 }}>
+          <CircleMarker center={[address.latitude, address.longitude]} radius={9} pathOptions={{ color: '#4c5a72', weight: 2, fillOpacity: 0.15 }}>
             <Tooltip>Address point</Tooltip>
           </CircleMarker>
         ) : null}

@@ -1,0 +1,94 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/inter';
+
+/* Tokens from the SolaraBridge website designs. */
+@theme {
+  --font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-navy: #01193d; /* logo navy */
+  --color-navy-soft: #12305c;
+  --color-navy-line: #17386a;
+  --color-orange: #fe9110; /* logo orange */
+  --color-orange-dark: #ec8400;
+  --color-peach: #ffefdb;
+  --color-body: #4c5a72;
+  --color-line: #d5dbe5;
+  --color-panel: #f3f5f9;
+  --color-mist: #e6eaf2;
+  --color-on-navy: #c3ccdb;
+  --color-pass: #0b7650;
+  --color-pass-bg: #dff5eb;
+  --color-fail: #b3261e;
+  --color-fail-bg: #fde8e5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-base leading-[26px] text-body antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold text-navy;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 2px;
+  }
+  .on-navy :focus-visible {
+    outline-color: var(--color-orange);
+  }
+  [id] {
+    scroll-margin-top: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@utility page-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1328px;
+  padding-inline: 20px;
+  @media (width >= 48rem) {
+    padding-inline: 24px;
+  }
+}
+@utility text-h2 {
+  font-size: 30px;
+  line-height: 37px;
+  letter-spacing: -0.4px;
+  @media (width >= 48rem) {
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -0.6px;
+  }
+}
+@utility text-lead {
+  font-size: 16px;
+  line-height: 25px;
+  @media (width >= 48rem) {
+    font-size: 19px;
+    line-height: 30px;
+  }
+}

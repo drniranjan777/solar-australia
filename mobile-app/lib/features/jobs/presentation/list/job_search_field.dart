@@ -34,7 +34,7 @@ class JobSearchField extends StatelessWidget {
         style: TextStyle(fontSize: 13, color: tokens.ink),
         decoration: InputDecoration(
           hint: ExcludeSemantics(child: Text(_label, style: TextStyle(fontSize: 13, color: tokens.muted))),
-          fillColor: const Color(0xFFF8FAFB),
+          fillColor: const Color(0xFFF8F9FC),
           prefixIcon: Icon(LucideIcons.search, size: 18, color: tokens.muted),
           prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 48),
           contentPadding: const EdgeInsets.fromLTRB(0, 12, 14, 12),

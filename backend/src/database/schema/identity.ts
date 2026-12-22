@@ -734,7 +734,8 @@ export const SESSION_CLIENTS = ['web', 'ios', 'android'] as const;
 export type SessionClient = (typeof SESSION_CLIENTS)[number];
 
 /** Web portal a sign-in step or handoff code targets (auth contract `clientApp`). */
-export const CLIENT_APPS = ['super-admin', 'company-admin'] as const;
+/** website: the public site; it never holds a session, so a sign-in there always answers `handoff`. */
+export const CLIENT_APPS = ['super-admin', 'company-admin', 'website'] as const;
 export type ClientApp = (typeof CLIENT_APPS)[number];
 
 export const SESSION_REVOKE_REASONS = [
@@ -858,6 +859,8 @@ export const AUTH_TOKEN_PURPOSES = [
   'platform_invitation',
   /** password/forgot link or code, and the C37 recovery link (same token type). */
   'password_reset',
+  /** Emailed single-use sign-in link (website "Email me a sign-in link"). */
+  'sign_in_link',
   /** Second sign-in step (challengeToken), or an SMS step-up code bound to sessionId. */
   'mfa_challenge',
   /** select_company step (selectionToken, single use, 5 minutes). */
@@ -1134,6 +1137,10 @@ export const AUTH_THROTTLE_SCOPES = [
   'sms_send',
   /** Wrong current passwords or codes on authenticated checks (password change, MFA disable, invitation accept). */
   'password_check',
+  /** Emailed sign-in links per address. */
+  'sign_in_link',
+  /** Public website forms (sign-up, demo, contact, ABN lookup) per IP. */
+  'website_form',
 ] as const;
 export type AuthThrottleScope = (typeof AUTH_THROTTLE_SCOPES)[number];
 

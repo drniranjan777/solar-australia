@@ -60,7 +60,7 @@ class _Rule extends StatelessWidget {
             child: Icon(
               met ? LucideIcons.check : LucideIcons.dot,
               size: 14,
-              color: met ? tokens.teal : tokens.muted,
+              color: met ? tokens.tone(Tone.green).foreground : tokens.muted,
               semanticLabel: met ? 'Met' : null,
             ),
           ),

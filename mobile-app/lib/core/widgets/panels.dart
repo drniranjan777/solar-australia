@@ -92,15 +92,19 @@ class Panel extends StatelessWidget {
 
 /// Rounded-square status icon (`.mob .mark`: 35 px, radius 11, 18 px icon).
 class Mark extends StatelessWidget {
-  const Mark({super.key, required this.icon, this.tone = Tone.green, this.size = 35});
+  const Mark({super.key, required this.icon, this.tone, this.size = 35});
 
   final IconData icon;
-  final Tone tone;
+
+  /// Status colour; the pale brand tile when null.
+  final Tone? tone;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final colours = SolaraTokens.of(context).tone(tone);
+    final tokens = SolaraTokens.of(context);
+    final tone = this.tone;
+    final colours = tone == null ? ToneColors(tokens.soft, tokens.brand) : tokens.tone(tone);
     return ExcludeSemantics(
       child: Container(
         width: size,
@@ -255,7 +259,7 @@ class KeyValueRow extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: TextStyle(fontSize: 13, color: dark ? const Color(0xFFC4DADC) : tokens.muted)),
+            Text(label, style: TextStyle(fontSize: 13, color: dark ? const Color(0xFFC3CCDB) : tokens.muted)),
             const SizedBox(width: 15),
             Expanded(
               child: Text(
@@ -312,7 +316,7 @@ class UserAvatar extends StatelessWidget {
         decoration: BoxDecoration(color: tokens.avatarBackground, shape: BoxShape.circle),
         child: Text(
           initials,
-          style: TextStyle(fontSize: size * 13 / 35, fontWeight: FontWeight.w700, color: tokens.teal),
+          style: TextStyle(fontSize: size * 13 / 35, fontWeight: FontWeight.w700, color: tokens.brand),
         ),
       ),
     );
@@ -346,7 +350,7 @@ class ProgressBar extends StatelessWidget {
               FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: clamped,
-                child: ColoredBox(color: dark ? tokens.yellow : tokens.progressFill),
+                child: ColoredBox(color: dark ? tokens.action : tokens.progressFill),
               ),
             ],
           ),
@@ -372,7 +376,7 @@ class Eyebrow extends StatelessWidget {
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.35,
-        color: onDark ? tokens.darkEyebrow : tokens.teal,
+        color: onDark ? tokens.darkEyebrow : tokens.brand,
       ),
     );
   }

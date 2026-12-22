@@ -349,8 +349,9 @@ export class SessionService implements SessionStateProbe {
     };
   }
 
-  setRefreshCookie(res: Response, surface: WebSurface, refreshToken: string, expires: Date): void {
-    res.cookie(REFRESH_COOKIE[surface], refreshToken, this.cookieOptions(expires));
+  /** The cookie lasts as long as the session, or only until the browser closes when it is not remembered. */
+  setRefreshCookie(res: Response, surface: WebSurface, refreshToken: string, session: Pick<SessionRow, 'expiresAt' | 'rememberMe'>): void {
+    res.cookie(REFRESH_COOKIE[surface], refreshToken, this.cookieOptions(session.rememberMe ? session.expiresAt : undefined));
   }
 
   clearRefreshCookie(res: Response, surface: WebSurface): void {

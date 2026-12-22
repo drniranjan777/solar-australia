@@ -466,9 +466,9 @@ class Renderer {
         doc.restore();
       }
 
-      // Header: brand word in teal, then the title; right-aligned reference; hairline below.
+      // Header: brand word in navy, then the title; right-aligned reference; hairline below.
       const hy = PDF_PAGE.headerY;
-      doc.font(this.fonts.bold).fontSize(PDF_TYPE.h3).fillColor(PDF_COLOURS.teal).fillOpacity(1);
+      doc.font(this.fonts.bold).fontSize(PDF_TYPE.h3).fillColor(PDF_COLOURS.brand).fillOpacity(1);
       doc.text(brand, PDF_PAGE.marginX, hy - 1, { lineBreak: false });
       const brandWidth = doc.widthOfString(brand);
       if (spec.header?.title) {

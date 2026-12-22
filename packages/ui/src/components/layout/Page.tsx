@@ -19,7 +19,7 @@ export function Page({ className, children, ...rest }: PageProps) {
 
 export interface PageHeadingProps {
   title: ReactNode;
-  /** Teal uppercase line above the title. */
+  /** Navy uppercase line above the title. */
   eyebrow?: ReactNode;
   description?: ReactNode;
   /** Buttons on the right ("Create company"). */

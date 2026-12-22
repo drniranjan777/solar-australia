@@ -83,7 +83,7 @@ function GroupLink({ jobId, group: g, focused }: { jobId: string; group: Require
   return (
     <Link
       to={to}
-      className={`between gap-3 border-b border-border py-2 ${muted ? 'text-muted' : ''} ${g.state === 'attention' ? 'red' : g.state === 'complete' ? 'teal' : ''} ${focused ? 'font-bold' : ''}`}
+      className={`between gap-3 border-b border-border py-2 ${muted ? 'text-muted' : ''} ${g.state === 'attention' ? 'red' : g.state === 'complete' ? 'brand-text' : ''} ${focused ? 'font-bold' : ''}`}
       aria-current={focused ? 'true' : undefined}
       aria-label={`${g.label}: ${REQUIREMENT_LABELS[g.state]}${g.state === 'not_required' ? '' : `, ${g.received} of ${g.required}`}`}
     >

@@ -38,7 +38,7 @@ class TaskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = SolaraTokens.of(context);
     final colour = switch (tone) {
-      Tone.green => tokens.teal,
+      Tone.green => tokens.tone(Tone.green).foreground,
       Tone.neutral => tokens.muted,
       _ => tokens.tone(tone).foreground,
     };

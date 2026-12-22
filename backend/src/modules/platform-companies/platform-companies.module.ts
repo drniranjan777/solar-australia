@@ -15,7 +15,7 @@ import { COMPANY_REVIEW_DUE_TOPIC, CompanyLifecycleService } from './company-lif
   imports: [AuthModule],
   controllers: [CompaniesController],
   providers: [CompaniesService, CompanyLifecycleService],
-  exports: [CompaniesService],
+  exports: [CompaniesService, CompanyLifecycleService],
 })
 export class PlatformCompaniesModule implements OnModuleInit {
   constructor(

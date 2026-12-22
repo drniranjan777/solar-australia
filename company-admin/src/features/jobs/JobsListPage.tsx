@@ -324,7 +324,7 @@ export default function JobsListPage() {
           </p>
         ) : null}
         {selected.length > 0 ? (
-          <div className="between flex-wrap gap-3 border-y border-border bg-soft-green px-4 py-3" role="region" aria-label="Selected jobs" aria-live="polite">
+          <div className="between flex-wrap gap-3 border-y border-border bg-soft px-4 py-3" role="region" aria-label="Selected jobs" aria-live="polite">
             <div className="row flex-wrap gap-4">
               <strong>
                 {selected.length} {selected.length === 1 ? 'job' : 'jobs'} selected

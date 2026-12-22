@@ -61,7 +61,7 @@ export function FullPageLoader({ label = 'Loading Solara…' }: { label?: string
         justifyContent: 'center',
         gap: 14,
         background: 'var(--bg, #f2f6f7)',
-        color: 'var(--mut, #59707a)',
+        color: 'var(--mut, #4c5a72)',
         fontFamily: 'Inter, system-ui, sans-serif',
         fontSize: 14,
       }}

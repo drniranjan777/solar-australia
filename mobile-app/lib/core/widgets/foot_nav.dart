@@ -15,7 +15,7 @@ class FootNavItem {
 }
 
 /// Bottom navigation of the field app (`.mob .footnav`, M03): five
-/// destinations, teal when active, 48 px minimum targets.
+/// destinations, navy when active, 48 px minimum targets.
 class FootNav extends StatelessWidget {
   const FootNav({super.key, required this.items, required this.currentIndex, required this.onSelected});
 
@@ -75,7 +75,7 @@ class _FootNavButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = SolaraTokens.of(context);
-    final colour = selected ? tokens.teal : tokens.navInactive;
+    final colour = selected ? tokens.brand : tokens.navInactive;
     return Semantics(
       button: true,
       selected: selected,

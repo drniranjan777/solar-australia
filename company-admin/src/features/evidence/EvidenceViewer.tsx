@@ -178,7 +178,7 @@ function ViewerBody({ data, jobId }: { data: EvidenceViewerResponse; jobId: stri
             </div>
             {data.reviewStatus === 'accepted' && data.reviewedByName ? (
               <p className="text-caption">
-                <Check aria-hidden className="mr-1 inline size-4 text-teal" />
+                <Check aria-hidden className="mr-1 inline size-4 text-brand" />
                 {`Accepted by ${data.reviewedByName}${acceptedAt ? ` • ${acceptedAt}` : ''}`}
               </p>
             ) : null}

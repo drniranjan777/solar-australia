@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength, ValidateNested } from 'class-validator';
 import { IsAuMobile } from '../../../common/validation/au';
-import { CLIENT_APPS, SESSION_SURFACES } from '../../../database/schema';
+import { CLIENT_APPS, SESSION_SURFACES, type ClientApp } from '../../../database/schema';
 import { PASSWORD_INPUT_MAX_LENGTH } from '../password-policy';
 import { DeviceInfoDto } from './sign-in.dto';
 import { AcceptTermsItemDto } from './terms.dto';
@@ -51,7 +51,7 @@ export class AcceptInvitationDto {
   mfa?: InvitationMfaDto;
 
   @ApiProperty({ enum: SESSION_SURFACES }) @IsIn(SESSION_SURFACES) surface!: 'platform' | 'company' | 'field';
-  @ApiPropertyOptional({ enum: CLIENT_APPS }) @IsOptional() @IsIn(CLIENT_APPS) clientApp?: 'super-admin' | 'company-admin';
+  @ApiPropertyOptional({ enum: CLIENT_APPS }) @IsOptional() @IsIn(CLIENT_APPS) clientApp?: ClientApp;
 
   @ApiPropertyOptional({ type: DeviceInfoDto, description: 'Required for the field surface.' })
   @IsOptional()

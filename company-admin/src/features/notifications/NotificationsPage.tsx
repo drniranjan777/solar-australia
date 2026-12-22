@@ -46,7 +46,7 @@ function NotificationRow({ item, timeZone, onOpen, onMarkRead }: { item: Notific
               {unread ? (
                 <span
                   aria-hidden="true"
-                  style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: 'var(--teal, #0f766e)', marginRight: 6, verticalAlign: 'middle' }}
+                  style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 999, background: 'var(--brand)', marginRight: 6, verticalAlign: 'middle' }}
                 />
               ) : null}
               {unread ? <span className="sr-only">Unread: </span> : null}

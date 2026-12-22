@@ -25,6 +25,8 @@ import {
   users,
   type CompanyStatus,
 } from '../../database/schema';
+import type { AuState } from '../../common/validation/au';
+import { STATE_DEFAULT_TIMEZONES } from '../company-settings/company-settings.constants';
 import { InvitationsService } from '../auth/invitations.service';
 import { CompaniesService } from './companies.service';
 import {
@@ -185,6 +187,106 @@ export class CompanyLifecycleService {
     });
   }
 
+  /**
+   * Creates an active company and its first administrator from a confirmed website sign-up. No plan is
+   * assigned: billing reports "no active plan" until a Super Admin sets one (S04). System scope only.
+   */
+  async createFromSignup(
+    tx: Tx,
+    input: {
+      id: string;
+      legalName: string;
+      tradingName: string;
+      abn: string;
+      addressLine: string;
+      suburb: string;
+      state: string;
+      postcode: string;
+      firstName: string;
+      lastName: string;
+      email: string;
+      mobile: string;
+      passwordHash: string;
+    },
+  ): Promise<{ companyId: string; userId: string; membershipId: string; code: string }> {
+    const [role] = await tx
+      .select({ id: roles.id, appAccess: roles.appAccess })
+      .from(roles)
+      .where(and(eq(roles.code, 'company_admin'), isNull(roles.companyId), eq(roles.scope, 'company')))
+      .limit(1);
+    if (!role) throw new Error('The company_admin system role is not seeded');
+    const now = new Date();
+    const companyId = randomUUID();
+    const userId = randomUUID();
+    const membershipId = randomUUID();
+    const code = await this.nextCode(tx);
+    const state = input.state as AuState;
+    await tx.insert(companies).values({
+      id: companyId,
+      code,
+      legalName: input.legalName,
+      tradingName: input.tradingName,
+      abn: input.abn,
+      status: 'active',
+      activatedAt: now,
+      timezone: STATE_DEFAULT_TIMEZONES[state],
+      state,
+      addressLine: input.addressLine,
+      suburb: input.suburb,
+      postcode: input.postcode,
+      contactName: `${input.firstName} ${input.lastName}`.trim(),
+      contactEmail: input.email,
+      contactPhone: input.mobile,
+    });
+    await tx.insert(users).values({
+      id: userId,
+      email: input.email,
+      emailVerifiedAt: now,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      passwordHash: input.passwordHash,
+      passwordChangedAt: now,
+      status: 'active',
+      activatedAt: now,
+    });
+    await tx.insert(memberships).values({
+      id: membershipId,
+      companyId,
+      userId,
+      status: 'active',
+      webAccess: true,
+      appAccess: role.appAccess,
+      activatedAt: now,
+    });
+    await tx.insert(membershipRoles).values({ companyId, membershipId, roleId: role.id });
+    await tx.update(companies).set({ primaryAdminUserId: userId }).where(eq(companies.id, companyId));
+    await tx.insert(companyStatusHistory).values({
+      companyId,
+      fromStatus: null,
+      toStatus: 'active',
+      reasonCode: 'new_company',
+      reason: 'The company signed up on the website and confirmed its email.',
+      actorType: 'user',
+      actorUserId: userId,
+      correlationId: RequestContext.requestId() ?? null,
+    });
+    await this.audit.record(
+      {
+        action: 'company.created',
+        entityType: 'company',
+        entityId: companyId,
+        companyId,
+        actorType: 'user',
+        actorUserId: userId,
+        actorLabel: `${input.firstName} ${input.lastName}`.trim(),
+        summary: `${code} ${input.tradingName} signed up on the website`,
+        after: { code, legalName: input.legalName, tradingName: input.tradingName, state, source: 'website', signupId: input.id },
+      },
+      tx,
+    );
+    return { companyId, userId, membershipId, code };
+  }
+
   private async userIdByEmail(tx: Tx, email: string): Promise<string | null> {
     const [row] = rowsOf<{ id: string | null }>(await tx.execute(sql`select find_user_id_by_email(${email.toLowerCase()}) as id`));
     return row?.id ?? null;
@@ -251,7 +353,7 @@ export class CompanyLifecycleService {
   }
 
   /** 409 ABN_IN_USE / TRADING_NAME_IN_USE among non-archived companies. */
-  private async assertUniqueIdentity(tx: Tx, input: { abn?: string | null; tradingName: string }, exceptId?: string): Promise<void> {
+  async assertUniqueIdentity(tx: Tx, input: { abn?: string | null; tradingName: string }, exceptId?: string): Promise<void> {
     const notSelf = exceptId ? ne(companies.id, exceptId) : undefined;
     if (input.abn) {
       const [holder] = await tx

@@ -695,7 +695,7 @@ export class InvitationsService {
       if (ctx.kind === 'company' && !eligible.length) return { failure: AuthErrors.workspaceDenied() };
       const outcome = await this.flow.complete(tx, {
         user: activated as UserRow,
-        target: { surface: input.surface, clientApp: input.surface === 'field' ? null : (input.clientApp ?? null), rememberMe: false, device: input.device ?? null },
+        target: { surface: input.surface, clientApp: input.surface === 'field' ? null : (input.clientApp ?? null), device: input.device ?? null },
         eligible,
         settings,
         mfaVerifiedAt,

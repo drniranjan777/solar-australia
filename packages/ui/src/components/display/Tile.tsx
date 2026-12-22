@@ -10,7 +10,7 @@ export interface TileProps {
   icon?: IconComponent;
   title: ReactNode;
   description?: ReactNode;
-  /** Selected state: green mark, teal outline and a trailing check (prototype `.tile.active`). */
+  /** Selected state: green mark, navy outline and a trailing check (prototype `.tile.active`). */
   selected?: boolean;
   /** Makes the tile a toggle button (aria-pressed). */
   onSelect?: MouseEventHandler<HTMLButtonElement>;

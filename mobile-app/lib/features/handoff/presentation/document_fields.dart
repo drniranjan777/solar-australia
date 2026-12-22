@@ -39,7 +39,7 @@ class DocumentDropZone extends StatelessWidget {
       child: CustomPaint(
         foregroundPainter: const _DashedOutline(),
         child: Material(
-          color: const Color(0xFFF4FAF8),
+          color: const Color(0xFFF7F9FC),
           borderRadius: BorderRadius.circular(12),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -52,7 +52,7 @@ class DocumentDropZone extends StatelessWidget {
                   if (busy)
                     const SizedBox.square(dimension: 29, child: CircularProgressIndicator(strokeWidth: 2.5))
                   else
-                    Icon(LucideIcons.cloudUpload, size: 29, color: SolaraTokens.of(context).teal),
+                    Icon(LucideIcons.cloudUpload, size: 29, color: SolaraTokens.of(context).brand),
                   const SizedBox(height: 9),
                   Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
                   for (final line in [detail, ?hint]) ...[
@@ -75,7 +75,7 @@ class _DashedOutline extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = const Color(0xFF84A8A6)
+      ..color = const Color(0xFF8FA0BA)
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
     final outline = Path()

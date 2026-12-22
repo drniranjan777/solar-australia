@@ -18,12 +18,12 @@ import {
 import { formatNumber } from '../../format';
 import { ChartFrame, ChartLegend } from './ChartFrame';
 
-/** Prototype chart palette (S02 "Companies by plan"): teal, yellow, blue, red, violet. */
-export const CHART_COLORS = ['#08796a', '#fdc85c', '#6e94cc', '#de6b6b', '#8a6cc4'] as const;
-const LINE_COLOR = '#00796a';
-const AREA_COLOR = '#42baa2';
-const GRID_COLOR = '#d8e3e4';
-const TICK_STYLE = { fontSize: 11.5, fill: '#59707a' };
+/** Chart palette from the logo colours: blue, orange, teal, violet, pink. Checked for colour-blind separation in this order. */
+export const CHART_COLORS = ['#2a5aa8', '#e8830c', '#179c94', '#8a63c9', '#cf4a80'] as const;
+const LINE_COLOR = '#174080';
+const AREA_COLOR = '#5b86c9';
+const GRID_COLOR = '#dde3ec';
+const TICK_STYLE = { fontSize: 11.5, fill: '#4c5a72' };
 
 export interface ChartSeries<T> {
   /** Numeric field in each data row. */
@@ -134,7 +134,7 @@ export function BarChart<T extends object>(props: BarChartProps<T>) {
             <YAxis tickFormatter={(value: number) => formatValue(value)} tick={TICK_STYLE} axisLine={false} tickLine={false} width={48} />
           </>
         )}
-        <Tooltip cursor={{ fill: 'rgba(8, 121, 106, 0.06)' }} content={renderTooltip(formatValue, formatCategory)} />
+        <Tooltip cursor={{ fill: 'rgba(1, 25, 61, 0.05)' }} content={renderTooltip(formatValue, formatCategory)} />
         {series.map((item, index) => (
           <Bar
             key={item.key}
@@ -153,13 +153,13 @@ export function BarChart<T extends object>(props: BarChartProps<T>) {
 }
 
 export interface LineChartProps<T extends object> extends CartesianBaseProps<T> {
-  /** Fill under the first series with the teal gradient (prototype dashboard). */
+  /** Fill under the first series with the navy gradient (prototype dashboard). */
   area?: boolean;
   /** Mark the last point of the first series (prototype dashboard). Default true. */
   markLast?: boolean;
 }
 
-/** Line chart (recharts): 3.3 px teal line, dashed grid, optional gradient area. */
+/** Line chart (recharts): 3.3 px navy line, dashed grid, optional gradient area. */
 export function LineChart<T extends object>(props: LineChartProps<T>) {
   const { data, xKey, series, summary, height = 230, area = false, markLast = true, showLegend, caption, className } = props;
   const gradientId = `solara-area-${useId().replace(/:/g, '')}`;
@@ -250,7 +250,7 @@ export function LineChart<T extends object>(props: LineChartProps<T>) {
   );
 }
 
-/** Line chart with the teal gradient area under the first series. */
+/** Line chart with the navy gradient area under the first series. */
 export function AreaChart<T extends object>(props: Omit<LineChartProps<T>, 'area'>) {
   return <LineChart {...props} area />;
 }

@@ -178,12 +178,12 @@ function FoundationsSection() {
   return (
     <Section id="foundations" title="Foundations" description="Colour tokens, tones and type scale from the prototype.">
       <div className="grid" style={{ ['--cols' as string]: 6 }}>
-        <Swatch name="Ink" value="#102d37" />
-        <Swatch name="Teal" value="#08796a" />
-        <Swatch name="Navigation" value="#173842" />
-        <Swatch name="Muted" value="#59707a" />
-        <Swatch name="Border" value="#d9e4e7" />
-        <Swatch name="Accent" value="#fdc85c" />
+        <Swatch name="Ink" value="#01193d" />
+        <Swatch name="Brand" value="#174080" />
+        <Swatch name="Navigation" value="#01193d" />
+        <Swatch name="Muted" value="#4c5a72" />
+        <Swatch name="Border" value="#dde3ec" />
+        <Swatch name="Action" value="#fe9110" />
       </div>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         {TONES.map((tone) => (

@@ -6,7 +6,6 @@ import 'package:solara_field/core/routing/routes.dart';
 import 'package:solara_field/core/sync/queue_kinds.dart';
 import 'package:solara_field/core/sync/sync_controller.dart';
 import 'package:solara_field/core/sync/sync_queue.dart';
-import 'package:solara_field/core/theme/solara_tokens.dart';
 import 'package:solara_field/core/widgets/widgets.dart';
 import 'package:solara_field/features/capture/presentation/review/evidence_review_screen.dart';
 import 'package:solara_field/features/jobs/presentation/alerts/alerts_screen.dart';
@@ -51,7 +50,7 @@ void main() {
       expect(find.text('0400 000 001'), findsOneWidget);
       expect(find.text('Leo Chen'), findsNothing, reason: 'you do not call yourself');
       for (final id in ['user-2', 'user-9']) {
-        expect(marksIn(tester, find.byKey(Key('contact.$id'))).single.tone, Tone.green, reason: id);
+        expect(marksIn(tester, find.byKey(Key('contact.$id'))).single.tone, isNull, reason: id);
       }
       await saveScreenshot(tester, 'M33');
       await tapAndSettle(tester, env, find.byKey(const Key('contacts.customer')));
@@ -352,7 +351,7 @@ void main() {
         ('stage', LucideIcons.shieldAlert),
       ]) {
         final mark = marksIn(tester, find.byKey(Key('help.$key'))).single;
-        expect((mark.tone, mark.icon), (Tone.green, icon), reason: key);
+        expect((mark.tone, mark.icon), (null, icon), reason: key);
       }
       await tapAndSettle(tester, env, find.byKey(const Key('help.gps')));
       expect(find.textContaining('25 m'), findsOneWidget);
