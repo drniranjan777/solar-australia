@@ -1508,3 +1508,11 @@ The new server setting `WEB_MFA_ENABLED` (default `false`) also removes it from 
 MFA field in platform settings, and sensitive actions ("Confirm it's you") ask for the password. This departs from the S01
 design and the BRD's MFA for administrators. With `WEB_MFA_ENABLED=true` the old rules apply again and the code is asked on a
 second step. The field app is unchanged. Test: `backend/test/auth-password-only.e2e-spec.ts`; the other suites run with it on.
+
+## Status note (field app on the hosted server, 22 Dec 2026)
+
+The field app uses `https://solar.tallygen.com/api/v1` unless a build passes `API_BASE_URL` (`AppConfig.defaultApiBaseUrl`).
+First release APK: `flutter build apk --release --dart-define=APP_ENV=staging`, 96 MB, signed with the debug key because there is
+no upload key yet. On an Android 17 emulator it installed, opened, and the hosted API rejected a made-up sign-in as expected.
+Still open: a signed-in run against the hosted server and a test on a real phone (camera, GPS, barcode, biometrics, background
+sync).

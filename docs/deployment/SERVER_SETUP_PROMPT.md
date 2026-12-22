@@ -167,5 +167,5 @@ Verify and show me the result of each:
 Finish with: the server's IP and versions installed, where each file and secret lives, how to deploy, roll
 back and restore, what is still not live (Stripe, SMS, push, S3, map tiles, antivirus, real email), and the
 field app build command:
-`flutter build apk --release --dart-define=APP_ENV=staging --dart-define=API_BASE_URL=https://solar.tallygen.com/api/v1`
+`flutter build apk --release --dart-define=APP_ENV=staging` (the app uses `https://solar.tallygen.com/api/v1` by default)
 (production store builds also need the upload key in `mobile-app/android/key.properties`).

@@ -12,14 +12,14 @@ capture pipeline and the sync queue live in `lib/core`; screens build on them in
 ```sh
 flutter pub get
 dart run build_runner build --delete-conflicting-outputs   # drift code generation
-flutter run --dart-define=APP_ENV=development
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1   # local backend, Android emulator
 ```
 
 ### Build-time configuration (`--dart-define`)
 
 | Define | Default | Purpose |
 | --- | --- | --- |
-| `API_BASE_URL` | development only: `http://10.0.2.2:3000/api/v1` on Android, `http://localhost:3000/api/v1` on iOS | REST base URL including `/api/v1`. Required for staging and production. |
+| `API_BASE_URL` | `https://solar.tallygen.com/api/v1` | REST base URL including `/api/v1`. Pass a local address to work against a local backend. |
 | `APP_ENV` | `development` | `development`, `staging` or `production`. Non-production builds show the environment on M01 and M24. |
 | `OFFLINE_SESSION_MAX_HOURS` | `72` | Offline allowance until the office value (`field.offlineSessionMaxHours`, from `GET /field/me`) is known. |
 | `APP_LINK_SCHEME` | `solara` | Custom scheme for invitation (`solara://activate?token=…`) and reset (`solara://reset-password?…`) links. |
@@ -27,16 +27,16 @@ flutter run --dart-define=APP_ENV=development
 Staging, production and every release build must use an `https://` base URL;
 the app refuses to start otherwise.
 
-- **Android emulator**: `10.0.2.2` reaches the host machine, so the default works
-  with the backend running locally on port 3000.
-- **iOS simulator**: shares the host network; `localhost` works.
-- **Physical device**: pass the host's LAN address, for example
-  `--dart-define=API_BASE_URL=http://192.168.1.20:3000/api/v1` (development only).
+Without `API_BASE_URL` every build talks to the hosted server. For a backend on this computer (port 3000):
+
+- **Android emulator**: `--dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1`.
+- **iOS simulator**: `--dart-define=API_BASE_URL=http://localhost:3000/api/v1`.
+- **Android phone by USB**: run `adb reverse tcp:3000 tcp:3000` and use `http://localhost:3000/api/v1` (debug builds only).
 
 Example staging run:
 
 ```sh
-flutter run --dart-define=APP_ENV=staging --dart-define=API_BASE_URL=https://staging-api.example.com/api/v1
+flutter build apk --release --dart-define=APP_ENV=staging
 ```
 
 ### Verification

@@ -45,7 +45,8 @@ class AppConfigException implements Exception {
 /// Build-time configuration for the field app.
 ///
 /// Values come from `--dart-define` (see README):
-/// * `API_BASE_URL` — REST base including the `/api/v1` prefix.
+/// * `API_BASE_URL` — REST base including the `/api/v1` prefix (default
+///   [defaultApiBaseUrl], the hosted server).
 /// * `APP_ENV` — `development` (default), `staging` or `production`.
 /// * `OFFLINE_SESSION_MAX_HOURS` — how long the app keeps working on a cached
 ///   session without a successful refresh (spec Q5, default 72).
@@ -76,25 +77,16 @@ class AppConfig {
     defaultValue: 'solara',
   );
 
-  /// Android emulators reach the host machine through 10.0.2.2; the iOS
-  /// simulator shares the host network, so `localhost` works there.
-  static String defaultDevelopmentBaseUrl(TargetPlatform platform) =>
-      platform == TargetPlatform.android
-          ? 'http://10.0.2.2:3000/api/v1'
-          : 'http://localhost:3000/api/v1';
+  /// The hosted API, used by every build that does not pass `API_BASE_URL`.
+  static const String defaultApiBaseUrl = 'https://solar.tallygen.com/api/v1';
 
   /// Reads the `--dart-define` values and validates them.
-  factory AppConfig.fromEnvironment({TargetPlatform? platform}) {
+  factory AppConfig.fromEnvironment() {
     final environment = AppEnvironment.parse(_environmentDefine);
     final explicitUrl = _apiBaseUrlDefine.trim();
-    final url = explicitUrl.isNotEmpty
-        ? explicitUrl
-        : environment == AppEnvironment.development
-            ? defaultDevelopmentBaseUrl(platform ?? defaultTargetPlatform)
-            : '';
     return AppConfig.validated(
       environment: environment,
-      apiBaseUrl: url,
+      apiBaseUrl: explicitUrl.isNotEmpty ? explicitUrl : defaultApiBaseUrl,
       offlineSessionMaxHours: _offlineHoursDefine,
       appLinkScheme: _appLinkSchemeDefine,
       requireHttps: environment != AppEnvironment.development || kReleaseMode,
