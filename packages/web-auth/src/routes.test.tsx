@@ -10,4 +10,10 @@ describe('authRoutes', () => {
       expect((route.handle as { title: string }).title).toBeTruthy();
     }
   });
+
+  it('leaves sign-in and password reset to a portal that has its own pages', () => {
+    const own = <p>own</p>;
+    const replaced = authRoutes({ app: 'company-admin', accountPage: own }).filter((route) => route.element === own);
+    expect(replaced.map((route) => route.path)).toEqual(['/sign-in', '/recover-access', '/reset-password']);
+  });
 });

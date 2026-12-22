@@ -32,7 +32,7 @@ export default function LoginLinkPage() {
   return (
     <AuthLayout>
       {step ? (
-        <SignInSteps step={step} accept={accept} restart={() => window.location.assign('/login')} />
+        <SignInSteps step={step} accept={accept} restart={() => window.location.assign('/sign-in')} />
       ) : (
         <>
           <HexIcon icon={LogIn} />
@@ -45,7 +45,7 @@ export default function LoginLinkPage() {
               </Button>
             )}
             {(!token || error !== null) && (
-              <ButtonLink to="/login" size="lg" className="w-full">
+              <ButtonLink to="/sign-in" size="lg" className="w-full">
                 Go to sign in
               </ButtonLink>
             )}

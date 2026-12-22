@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
+import { AccountApp } from '../account/AccountApp';
 import { App } from '../app/App';
 import type { WebsiteConfig } from '../app/api';
 
@@ -17,6 +19,7 @@ export const CONFIG: WebsiteConfig = {
   abnLookup: true,
   supportEmail: 'help@example.test',
   companyAppUrl: 'https://app.example.test',
+  websiteUrl: 'https://www.example.test',
   passwordMinLength: 12,
   passwordResetLinkMinutes: 30,
   signInLinkMinutes: 15,
@@ -24,8 +27,11 @@ export const CONFIG: WebsiteConfig = {
   plans: null,
 };
 
+/** Renders the company account pages the way Company Admin's host serves them. */
+export const renderAccount = (path: string, handlers: Record<string, Handler> = {}, config: Partial<WebsiteConfig> = {}) => renderSite(path, handlers, config, AccountApp);
+
 /** Renders the whole site at a path against canned API answers, keyed "METHOD /path". */
-export function renderSite(path: string, handlers: Record<string, Handler> = {}, config: Partial<WebsiteConfig> = {}) {
+export function renderSite(path: string, handlers: Record<string, Handler> = {}, config: Partial<WebsiteConfig> = {}, Root: () => ReactNode = App) {
   const calls: Call[] = [];
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
     const call: Call = { method: init.method ?? 'GET', path: url.replace(/^.*\/api\/v1/, ''), body: init.body ? JSON.parse(init.body as string) : undefined };
@@ -38,7 +44,7 @@ export function renderSite(path: string, handlers: Record<string, Handler> = {},
   window.history.replaceState(null, '', path);
   render(
     <MemoryRouter initialEntries={[path]}>
-      <App />
+      <Root />
     </MemoryRouter>,
   );
   return { calls, sent: (path: string) => calls.filter((c) => c.path === path).map((c) => c.body) };

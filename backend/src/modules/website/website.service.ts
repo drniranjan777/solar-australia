@@ -13,6 +13,7 @@ import { rowsOf } from '../../database/rows';
 import { companies, companySignups, planVersions, plans, termsAcceptances, termsDocuments, users, websiteEnquiries, type TermsDocumentKind } from '../../database/schema';
 import { AuthError, AuthErrors } from '../auth/auth.errors';
 import { AuthSettingsService } from '../auth/auth-settings.service';
+import { config } from '../../config/env';
 import { addHours, hashToken, portalUrl, prefixedToken } from '../auth/auth.util';
 import { assertPasswordPolicy } from '../auth/password-policy';
 import { ThrottleService } from '../auth/throttle.service';
@@ -72,6 +73,7 @@ export class WebsiteService {
         abnLookup: this.abn.configured,
         supportEmail: (await readSetting<string>(tx, 'platform.supportEmail')) || null,
         companyAppUrl: portalUrl('company-admin'),
+        websiteUrl: config().WEBSITE_URL.replace(/\/+$/, ''),
         passwordMinLength: security.passwordMinLength,
         passwordResetLinkMinutes: security.passwordResetLinkMinutes,
         signInLinkMinutes: security.signInLinkMinutes,
@@ -146,7 +148,7 @@ export class WebsiteService {
             channel: 'email',
             to: { email: dto.email, name: dto.firstName },
             templateKey: 'website.signup_existing',
-            variables: { firstName: dto.firstName, signInUrl: `${portalUrl('website')}/login` },
+            variables: { firstName: dto.firstName, signInUrl: `${portalUrl('website')}/sign-in` },
           },
           tx,
         );

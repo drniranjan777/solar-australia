@@ -2,7 +2,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowRight, BatteryCharging, Check, Droplet, Sun, type LucideIcon } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link } from 'react-router';
 import { z } from 'zod';
 import { api, type AbnLookup, type SignupInput } from '../app/api';
 import { useWebsiteConfig } from '../app/config';
@@ -11,7 +10,7 @@ import { CheckEmail, plural } from '../components/CheckEmail';
 import { CheckField, PasswordField, SelectField, TextField } from '../components/fields';
 import { PasswordChecks } from '../components/PasswordChecks';
 import { SignUpFrame } from '../components/SignUpFrame';
-import { Button, ButtonLink, Eyebrow, Notice } from '../components/ui';
+import { Button, ButtonAnchor, Eyebrow, Notice, SiteLink } from '../components/ui';
 import { digitsOf, formatAbn, isAuMobile, isEmail, isValidAbn } from '../lib/au';
 import { applyServerErrors, errorOf } from '../lib/errors';
 import { passwordChecks } from '../lib/password';
@@ -125,9 +124,9 @@ function NextSteps() {
       <div className="mt-8 rounded-2xl bg-navy-soft p-5">
         <h3 className="text-[15px] leading-6 text-white">Need a hand?</h3>
         <p className="mt-0.5">Our team can set up the account with you over a call.</p>
-        <Link to="/contact" className="mt-2 inline-flex min-h-8 items-center gap-2 font-medium text-orange underline-offset-4 hover:underline">
+        <SiteLink to="/contact" className="mt-2 inline-flex min-h-8 items-center gap-2 font-medium text-orange underline-offset-4 hover:underline">
           Contact support <ArrowRight size={16} strokeWidth={1.8} aria-hidden />
-        </Link>
+        </SiteLink>
       </div>
       <img src={homeLine} alt="" width={446} height={220} className="mt-10 w-full" />
     </aside>
@@ -168,9 +167,9 @@ export default function SignUpPage() {
           ) : config ? (
             <div className="mt-4 max-w-[560px]">
               <p>We’re setting up new accounts with each company at the moment. Book a demo and we’ll get you started.</p>
-              <ButtonLink to="/#book-a-demo" className="mt-6">
+              <ButtonAnchor href={`${config?.websiteUrl ?? ''}/#book-a-demo`} className="mt-6">
                 Book a demo
-              </ButtonLink>
+              </ButtonAnchor>
             </div>
           ) : failed ? (
             <div className="mt-6 max-w-[560px] space-y-4">
@@ -341,13 +340,13 @@ function SignUpForm({ abnLookup, minLength, onSent }: { abnLookup: boolean; minL
         </CheckField>
         <CheckField error={errors.acceptTerms?.message} {...register('acceptTerms')}>
           I agree to the{' '}
-          <a href="/terms" target="_blank" rel="noreferrer" className="underline underline-offset-4">
+          <SiteLink to="/terms" target="_blank" rel="noreferrer" className="underline underline-offset-4">
             Terms
-          </a>{' '}
+          </SiteLink>{' '}
           and the{' '}
-          <a href="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-4">
+          <SiteLink to="/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-4">
             Privacy Policy
-          </a>
+          </SiteLink>
           .
         </CheckField>
         {formError && <Notice>{formError}</Notice>}

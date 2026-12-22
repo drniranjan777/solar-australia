@@ -1511,7 +1511,7 @@ second step. The field app is unchanged. Test: `backend/test/auth-password-only.
 
 ## Status note (field app on the hosted server, 22 Dec 2026)
 
-The field app uses `https://solar.tallygen.com/api/v1` unless a build passes `API_BASE_URL` (`AppConfig.defaultApiBaseUrl`).
+The field app used `https://solar.tallygen.com/api/v1` (since moved, see "new domains" below) unless a build passes `API_BASE_URL` (`AppConfig.defaultApiBaseUrl`).
 First release APK: `flutter build apk --release --dart-define=APP_ENV=staging`, 96 MB, signed with the debug key because there is
 no upload key yet. On an Android 17 emulator it installed, opened, and the hosted API rejected a made-up sign-in as expected.
 Still open: a signed-in run against the hosted server and a test on a real phone (camera, GPS, barcode, biometrics, background
@@ -1545,7 +1545,7 @@ a session that a handoff had just started (`packages/api-client`), and message l
 
 Pending: the website advertises features the product does not have (AI photo, serial and certificate checks, the assistant, rule
 alerts, water heaters), so the wording or the features need a decision before it goes public; `ABR_GUID`; `platform.supportEmail`;
-published terms and privacy notice; the website's host name.
+published terms and privacy notice.
 
 ## Status note (portals in the logo colours, 22 Dec 2026)
 
@@ -1559,3 +1559,23 @@ Emails (`communications/rendering/template-renderer.ts`) and the field app follo
 tokens are in `mobile-app/lib/core/theme/solara_tokens.dart` (`teal` is now `brand`, `yellow` is `action`, `softGreen` is `soft`);
 keep them in step with the portals. Icon tiles without a status are pale blue-grey instead of green. Installed apps show the new
 colours only after a new build.
+
+## Status note (new domains, 22 Dec 2026)
+
+User decision: the public website is `solarabridge.com`, Company Admin `company.solarabridge.com` and Super Admin
+`superadmin.solarabridge.com`. The field app now defaults to `https://company.solarabridge.com/api/v1`
+(`AppConfig.defaultApiBaseUrl`), and `docs/deployment/SERVER_SETUP_PROMPT.md` uses the new hosts. Older app builds still call
+`solar.tallygen.com`, so that host must keep serving `/api/` until every phone has a new build.
+The three hosts answer over HTTPS and the old host still serves `/api/` (checked 22 Dec 2026). Still open: the new APK.
+
+## Status note (separate sign-ins and blank scroll space, 22 Dec 2026)
+
+User decision: Super Admin and Company Admin sign in separately. Super Admin's S01 page has one Sign in button for its own
+workspace; "Open Company Admin" and "Recover access" are gone (departs from S01). `/recover-access` still works by address.
+Company sign-in, sign-up, password reset and the emailed links open on Company Admin's host (`COMPANY_ADMIN_URL`), in the
+website's design: `website/src/account`, loaded by `company-admin/src/main.tsx` for the paths in `account/paths.ts`, apart from
+the portal's styles. The website's Sign in opens Company Admin and its old account addresses forward there. The config endpoint
+gained `websiteUrl`. No migration and no new setting.
+
+The dashboard scrolled into blank space because each chart's hidden data table kept its full height (a `<table>` ignores a 1px
+height). `ChartFrame` now hides a wrapper instead. Headings of `flush` panels have their side spacing back.

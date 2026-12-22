@@ -3,14 +3,10 @@ import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { SiteLayout } from '../components/SiteLayout';
 import { HomePage } from '../pages/HomePage';
+import { ACCOUNT_PATHS } from '../account/paths';
 import { ConfigProvider } from './config';
+import { ToAccount } from './ToAccount';
 
-const LoginPage = lazy(() => import('../pages/LoginPage'));
-const LoginLinkPage = lazy(() => import('../pages/LoginLinkPage'));
-const ForgotPasswordPage = lazy(() => import('../pages/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('../pages/ResetPasswordPage'));
-const SignUpPage = lazy(() => import('../pages/SignUpPage'));
-const ConfirmSignUpPage = lazy(() => import('../pages/ConfirmSignUpPage'));
 const PricingPage = lazy(() => import('../pages/PricingPage'));
 const HelpPage = lazy(() => import('../pages/HelpPage'));
 const ContactPage = lazy(() => import('../pages/ContactPage'));
@@ -49,12 +45,9 @@ export function App() {
             <Route path="security" element={<SecurityPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
-          <Route path="login" element={<LoginPage />} />
-          <Route path="login/link" element={<LoginLinkPage />} />
-          <Route path="forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="reset-password" element={<ResetPasswordPage />} />
-          <Route path="sign-up" element={<SignUpPage />} />
-          <Route path="sign-up/confirm" element={<ConfirmSignUpPage />} />
+          {ACCOUNT_PATHS.map((path) => (
+            <Route key={path} path={path} element={<ToAccount />} />
+          ))}
         </Routes>
       </Suspense>
       </ErrorBoundary>

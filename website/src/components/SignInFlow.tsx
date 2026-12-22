@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Building2, ChevronRight, KeyRound } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { api, type AuthResult } from '../app/api';
 import { useWebsiteConfig } from '../app/config';
@@ -19,10 +20,12 @@ type Step = { kind: 'company'; token: string; companies: NonNullable<AuthResult[
  */
 export function useSignInFlow() {
   const [step, setStep] = useState<Step | null>(null);
+  // The page someone asked for before signing in. The handoff page accepts only paths inside the portal.
+  const next = useSearchParams()[0].get('next');
   const accept = useCallback((result: AuthResult) => {
     if (result.status === 'handoff' && result.redirectUrl) {
       setStep({ kind: 'leaving' });
-      goTo(result.redirectUrl);
+      goTo(next ? `${result.redirectUrl}&next=${encodeURIComponent(next)}` : result.redirectUrl);
       return;
     }
     if (result.status === 'select_company' && result.selectionToken) {
@@ -34,7 +37,7 @@ export function useSignInFlow() {
       return;
     }
     throw new Error('Unexpected sign-in answer.');
-  }, []);
+  }, [next]);
   return { step, accept, restart: useCallback(() => setStep(null), []) };
 }
 

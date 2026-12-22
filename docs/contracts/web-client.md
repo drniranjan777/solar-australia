@@ -122,7 +122,7 @@ Shared public and account pages for both portals, built only from `@solara/ui` c
 
 ```ts
 authRoutes(opts: { app: ClientApp }): RouteObject[];
-// /sign-in            SignInPage (S01; Enter submits this app's own workspace; workspace buttons; reason banners)
+// /sign-in            SignInPage (S01; this app's own workspace only; reason banners)
 // /recover-access     RecoverAccessPage (S01-R)
 // /reset-password     ResetPasswordPage (?token=)
 // /invitations/:token AcceptInvitationPage (summary, code, names, password, MFA enrolment when requiresMfa)

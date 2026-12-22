@@ -30,7 +30,7 @@ router, as in the app shells (contract §3).
 
 | Route | Page | Notes |
 |---|---|---|
-| `/sign-in` | `SignInPage` (S01) | Enter submits this app's workspace; "Open Company Admin" / "Open Super Admin"; `?next=` (same-app paths only) and `?reason=expired\|revoked\|signed_out\|password_reset` banners; Choose a company dialog; cross-portal handoff via `window.location.assign` |
+| `/sign-in` | `SignInPage` (S01) | One Sign in button for this app's own workspace (Company Admin replaces the page with its account pages, `accountPage`); `?next=` (same-app paths only) and `?reason=expired\|revoked\|signed_out\|password_reset` banners; Choose a company dialog; cross-portal handoff via `window.location.assign` |
 | `/recover-access` | `RecoverAccessPage` (S01-R) | `POST /auth/password/forgot { login, delivery: 'link' }`, always the same confirmation |
 | `/reset-password?token=` | `ResetPasswordPage` | `POST /auth/password/reset`; then `/sign-in?reason=password_reset` |
 | `/invitations/:token` | `AcceptInvitationPage` | M32 content model: summary, code, names, password + policy hints + confirmation (or current password for `existingAccount`, `mode: 'accept'`), MFA enrolment step (QR from `otpauthUri` + manual key) when `requiresMfa`; expired / revoked / locked / used, already-active and mobile-only states |

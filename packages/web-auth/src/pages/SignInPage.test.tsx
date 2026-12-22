@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiError, currentLocation, makeMe, renderRoute, resetState, state } from '../test/harness';
-import { browser } from '../lib/navigation';
 import { SignInPage } from './SignInPage';
 
 vi.mock('@solara/api-client/react', async () => (await import('../test/harness')).apiClientReactMock);
@@ -20,14 +19,13 @@ describe('SignInPage (S01)', () => {
     resetState();
   });
 
-  it('renders the S01 copy and both workspace buttons', () => {
-    renderSignIn();
+  it('signs in to its own workspace only', () => {
+    renderSignIn('super-admin');
     expect(screen.getByText('Secure workspace')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();
-    expect(screen.getByText('Choose an administrator workspace to continue.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Open Company Admin/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Open Super Admin/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Recover access' })).toHaveAttribute('href', '/recover-access');
+    expect(screen.getByText('Sign in to Super Admin.')).toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent || button.getAttribute('aria-label'))).toEqual(['Show password', 'Sign in']);
+    expect(screen.queryByRole('link', { name: /Recover access|Company Admin/ })).not.toBeInTheDocument();
     expect(screen.queryByTestId('environment-alert')).not.toBeInTheDocument();
   });
 
@@ -40,7 +38,7 @@ describe('SignInPage (S01)', () => {
 
   it('validates every field before calling the API', async () => {
     const { user } = renderSignIn();
-    await user.click(screen.getByRole('button', { name: /Open Company Admin/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Fix 2 fields before continuing')).toBeInTheDocument();
     expect(screen.getAllByText('Enter your work email.').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Enter your password.').length).toBeGreaterThan(0);
@@ -51,7 +49,7 @@ describe('SignInPage (S01)', () => {
   it('rejects an invalid email', async () => {
     const { user } = renderSignIn();
     await fillForm(user, { email: 'nina@', password: 'secret' });
-    await user.click(screen.getByRole('button', { name: /Open Company Admin/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect((await screen.findAllByText('Enter a valid email address.')).length).toBeGreaterThan(0);
     expect(state.auth.signIn).not.toHaveBeenCalled();
   });
@@ -72,16 +70,6 @@ describe('SignInPage (S01)', () => {
     await user.keyboard('{Enter}');
     await waitFor(() => expect(state.auth.signIn).toHaveBeenCalledWith(expect.objectContaining({ surface: 'platform' })));
     await waitFor(() => expect(currentLocation(router)).toBe('/'));
-  });
-
-  it('the Super Admin button opens the platform workspace and hands off to the other portal', async () => {
-    const assign = vi.spyOn(browser, 'assign').mockImplementation(() => undefined);
-    state.auth.signIn.mockResolvedValue({ kind: 'handoff', redirectUrl: 'http://localhost:5174/auth/handoff?code=abc' });
-    const { user } = renderSignIn('company-admin');
-    await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /Open Super Admin/ }));
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('http://localhost:5174/auth/handoff?code=abc'));
-    expect(state.auth.signIn).toHaveBeenCalledWith(expect.objectContaining({ surface: 'platform' }));
   });
 
   it('asks for email and password only', () => {
@@ -109,24 +97,23 @@ describe('SignInPage (S01)', () => {
     state.auth.signIn.mockResolvedValue({ kind: 'authenticated', me: makeMe() });
     const { user, router } = renderSignIn('company-admin', '/sign-in?next=%2F%2Fevil.example');
     await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /Open Company Admin/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await waitFor(() => expect(currentLocation(router)).toBe('/'));
   });
 
-  it('shows "Signing in…" on the clicked button and disables the other one', async () => {
+  it('shows "Signing in…" while the request runs', async () => {
     let resolve: (value: unknown) => void = () => undefined;
     state.auth.signIn.mockReturnValue(new Promise((r) => (resolve = r)));
     const { user } = renderSignIn();
     await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /Open Company Admin/ }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('button', { name: /Signing in…/ })).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('button', { name: /Open Super Admin/ })).toBeDisabled();
     resolve({ kind: 'authenticated', me: makeMe() });
   });
 
   const errorCases: Array<[string, number, string, string, 'company-admin' | 'super-admin']> = [
     ['INVALID_CREDENTIALS', 401, 'Sign-in failed', 'The email or password is incorrect.', 'company-admin'],
-    ['ACCOUNT_LOCKED', 423, 'Account temporarily locked', 'Too many attempts. Try again in 15 minutes or recover access.', 'company-admin'],
+    ['ACCOUNT_LOCKED', 423, 'Account temporarily locked', 'Too many attempts. Try again in 15 minutes.', 'company-admin'],
     ['WORKSPACE_DENIED', 403, 'No access to this workspace', "Your account can’t open Company Admin.", 'company-admin'],
     ['WORKSPACE_DENIED', 403, 'No access to this workspace', "Your account can’t open Super Admin.", 'super-admin'],
     ['USER_SUSPENDED', 403, 'Access suspended', 'Contact your administrator.', 'company-admin'],

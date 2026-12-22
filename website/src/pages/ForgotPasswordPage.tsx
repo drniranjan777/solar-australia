@@ -2,14 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { LockKeyhole } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link, useLocation } from 'react-router';
+import { useLocation } from 'react-router';
 import { z } from 'zod';
 import { api } from '../app/api';
 import { useWebsiteConfig } from '../app/config';
 import { AuthHeading, AuthLayout } from '../components/AuthLayout';
 import { BackToSignIn, CheckEmail, plural } from '../components/CheckEmail';
 import { TextField } from '../components/fields';
-import { Button, HexIcon, Notice } from '../components/ui';
+import { Button, HexIcon, Notice, SiteLink } from '../components/ui';
 import { isEmail } from '../lib/au';
 import { errorOf } from '../lib/errors';
 import { usePage } from '../lib/usePage';
@@ -61,9 +61,9 @@ export default function ForgotPasswordPage() {
             <p className="font-medium text-navy">Can’t get into your email?</p>
             <p className="mt-1">
               Ask your account owner to update it, or{' '}
-              <Link to="/contact" className="underline underline-offset-4 hover:text-navy">
+              <SiteLink to="/contact" className="underline underline-offset-4 hover:text-navy">
                 contact support
-              </Link>
+              </SiteLink>
               .
             </p>
           </div>

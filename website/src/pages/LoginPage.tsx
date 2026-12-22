@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { api } from '../app/api';
 import { useWebsiteConfig } from '../app/config';
@@ -19,10 +19,20 @@ const schema = z.object({
   remember: z.boolean(),
 });
 
+/** `?reason=` from the portal: why the session ended. */
+const REASONS: Record<string, string> = {
+  expired: 'Your session ended. Sign in again.',
+  revoked: 'You were signed out on another device or by an administrator. Sign in again.',
+  signed_out: 'You’ve signed out.',
+  password_reset: 'Your new password is saved. Sign in with it.',
+};
+
 export default function LoginPage() {
   usePage('Sign in');
   const { config } = useWebsiteConfig();
   const { state } = useLocation() as { state: { email?: string; notice?: string } | null };
+  const reason = REASONS[useSearchParams()[0].get('reason') ?? ''];
+  const notice = state?.notice ?? reason;
   const { step, accept, restart } = useSignInFlow();
   const [error, setError] = useState<unknown>(null);
   const [linkBusy, setLinkBusy] = useState(false);
@@ -87,7 +97,7 @@ export default function LoginPage() {
         <Eyebrow>Sign in</Eyebrow>
         <AuthHeading title="Welcome back">Sign in to manage jobs, evidence and claims.</AuthHeading>
         <div className="space-y-5">
-          {state?.notice && !error && <Notice tone="pass">{state.notice}</Notice>}
+          {notice && !error && <Notice tone={state?.notice ? 'pass' : 'info'}>{notice}</Notice>}
           {error !== null && <SignInError error={error} />}
           <TextField label="Work email" type="email" autoComplete="username" valid={isEmail(email)} error={errors.email?.message} {...register('email')} />
           <PasswordField

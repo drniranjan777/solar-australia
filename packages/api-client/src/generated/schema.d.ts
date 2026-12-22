@@ -24362,8 +24362,10 @@ export interface components {
             /** @description The Australian Business Register is connected, so "Find company" can fill in details. */
             abnLookup: boolean;
             supportEmail: string | null;
-            /** @description Company Admin portal, for steps the website cannot do itself. */
+            /** @description Company Admin portal: company sign-in, sign-up and password reset live here. */
             companyAppUrl: string;
+            /** @description Public website, for links from the account pages. */
+            websiteUrl: string;
             passwordMinLength: number;
             passwordResetLinkMinutes: number;
             signInLinkMinutes: number;

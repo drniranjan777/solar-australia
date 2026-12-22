@@ -40,14 +40,14 @@ export default function ConfirmSignUpPage() {
     try {
       accept(await api.login(email, password, true));
     } catch {
-      void navigate('/login', { replace: true, state: { email, notice: 'Your account is ready. Sign in to get started.' } });
+      void navigate('/sign-in', { replace: true, state: { email, notice: 'Your account is ready. Sign in to get started.' } });
     }
   });
 
   if (step) {
     return (
       <AuthLayout>
-        <SignInSteps step={step} accept={accept} restart={() => void navigate('/login', { replace: true })} />
+        <SignInSteps step={step} accept={accept} restart={() => void navigate('/sign-in', { replace: true })} />
       </AuthLayout>
     );
   }

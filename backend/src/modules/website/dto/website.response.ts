@@ -27,7 +27,8 @@ export class WebsiteConfigResponse {
   @ApiProperty() signupEnabled!: boolean;
   @ApiProperty({ description: 'The Australian Business Register is connected, so "Find company" can fill in details.' }) abnLookup!: boolean;
   @ApiProperty({ type: String, nullable: true }) supportEmail!: string | null;
-  @ApiProperty({ description: 'Company Admin portal, for steps the website cannot do itself.' }) companyAppUrl!: string;
+  @ApiProperty({ description: 'Company Admin portal: company sign-in, sign-up and password reset live here.' }) companyAppUrl!: string;
+  @ApiProperty({ description: 'Public website, for links from the account pages.' }) websiteUrl!: string;
   @ApiProperty() passwordMinLength!: number;
   @ApiProperty() passwordResetLinkMinutes!: number;
   @ApiProperty() signInLinkMinutes!: number;

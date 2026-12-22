@@ -6,6 +6,7 @@ import { collectNav } from './navigation';
 import type { FeatureModule, RouteHandle } from './types';
 import { DocumentTitleRoot } from './layout/DocumentTitle';
 import { HomeRedirect } from './layout/HomeRedirect';
+import { OpenAccountPage } from './layout/OpenAccountPage';
 import { NotFoundPage, RouteErrorElement } from './layout/PageStates';
 import { ProtectedLayout } from './layout/ProtectedLayout';
 
@@ -31,14 +32,14 @@ export interface AppRouteOptions {
 
 /**
  * Route tree of the Company Admin portal (docs/contracts/web-client.md §3):
- * public auth pages, feature public routes (the customer signing page `/sign/:token`), the dev
+ * public auth pages (sign-in, sign-up and password reset are the separate account pages, see main.tsx), feature public routes (the customer signing page `/sign/:token`), the dev
  * gallery, and the protected shell with `/` → first visible nav entry, every feature's routes and the
  * 404 page.
  */
 export function createAppRoutes(features: readonly FeatureModule[], options: AppRouteOptions = {}): RouteObject[] {
   const navEntries = collectNav(features);
   const publicRoutes: RouteObject[] = [
-    ...authRoutes({ app: 'company-admin' }),
+    ...authRoutes({ app: 'company-admin', accountPage: <OpenAccountPage /> }),
     ...features.flatMap((feature) => feature.publicRoutes ?? []),
   ];
   if (options.includeGallery && Gallery) {

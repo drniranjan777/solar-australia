@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Company Admin builds the account pages too, from its own folder. */
+@source '..';
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/inter';
 

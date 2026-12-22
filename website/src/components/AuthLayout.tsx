@@ -1,10 +1,8 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
 import hexNavy from '../assets/hex-navy.svg';
 import suburb from '../assets/suburb.svg';
 import { PhotoCheck } from './PhotoCheck';
-import { SkipLink } from './SiteLayout';
-import { Logo, TickRow } from './ui';
+import { Logo, SiteLink, SkipLink, TickRow } from './ui';
 
 /** Split screen for sign-in and password pages: the form on the left, the navy brand panel on the right. */
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -21,9 +19,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <footer className="flex flex-wrap justify-between gap-x-8 gap-y-2 text-[13px] leading-5">
           <p>© {new Date().getFullYear()} SolaraBridge</p>
           <nav aria-label="Footer" className="flex gap-7">
-            <Link to="/privacy" className="hover:underline">Privacy</Link>
-            <Link to="/terms" className="hover:underline">Terms</Link>
-            <Link to="/help" className="hover:underline">Help centre</Link>
+            <SiteLink to="/privacy" className="hover:underline">Privacy</SiteLink>
+            <SiteLink to="/terms" className="hover:underline">Terms</SiteLink>
+            <SiteLink to="/help" className="hover:underline">Help centre</SiteLink>
           </nav>
         </footer>
       </div>

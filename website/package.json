@@ -3,6 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./account": "./src/account/index.tsx",
+    "./account/paths": "./src/account/paths.ts"
+  },
   "scripts": {
     "dev": "vite --port 5175 --strictPort",
     "build": "tsc --noEmit -p tsconfig.json && vite build",

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
-import { SkipLink } from './SiteLayout';
-import { ButtonLink, Logo } from './ui';
+import { ButtonLink, Logo, SiteLink, SkipLink } from './ui';
 
 /** Header and footer of the sign-up pages: no site navigation, so nothing leads away from the form. */
 export function SignUpFrame({ children }: { children: ReactNode }) {
@@ -13,7 +11,7 @@ export function SignUpFrame({ children }: { children: ReactNode }) {
           <Logo />
           <div className="flex items-center gap-5 text-sm">
             <span className="hidden sm:inline">Already have an account?</span>
-            <ButtonLink to="/login" variant="secondary">
+            <ButtonLink to="/sign-in" variant="secondary">
               Sign in
             </ButtonLink>
           </div>
@@ -26,9 +24,9 @@ export function SignUpFrame({ children }: { children: ReactNode }) {
         <div className="page-wrap flex flex-wrap justify-between gap-x-8 gap-y-2 py-6">
           <p>© {new Date().getFullYear()} SolaraBridge. All rights reserved.</p>
           <nav aria-label="Footer" className="flex gap-7">
-            <Link to="/privacy" className="hover:underline">Privacy</Link>
-            <Link to="/terms" className="hover:underline">Terms</Link>
-            <Link to="/help" className="hover:underline">Help centre</Link>
+            <SiteLink to="/privacy" className="hover:underline">Privacy</SiteLink>
+            <SiteLink to="/terms" className="hover:underline">Terms</SiteLink>
+            <SiteLink to="/help" className="hover:underline">Help centre</SiteLink>
           </nav>
         </div>
       </footer>

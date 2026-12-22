@@ -69,7 +69,7 @@ export function CheckEmail({ email, intro, lifetime, onChange, onResend, showBac
 
 export function BackToSignIn() {
   return (
-    <Link to="/login" className={`mx-auto mt-6 flex min-h-11 w-fit items-center gap-2 text-sm ${textLink}`}>
+    <Link to="/sign-in" className={`mx-auto mt-6 flex min-h-11 w-fit items-center gap-2 text-sm ${textLink}`}>
       <ArrowLeft size={18} strokeWidth={1.8} aria-hidden />
       Back to sign in
     </Link>
