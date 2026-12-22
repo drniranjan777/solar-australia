@@ -4,13 +4,14 @@ import { Actor, RequestContext } from '../../common/context/request-context';
 import { ValidationFailedError } from '../../common/errors/app-errors';
 import { hashPassword, safeEqual, sha256Hex, verifyPassword } from '../../common/utils/crypto';
 import { AuditService } from '../../core/audit/audit.service';
+import { NotifierService } from '../../core/notifications/notifier.service';
 import { DbService } from '../../database/db.service';
 import type { Tx } from '../../database/db.types';
 import { authTokens, devices, platformMemberships, sessions, users, type SessionSurface } from '../../database/schema';
 import { AuthErrors } from './auth.errors';
 import { AuthFlowService, ClientApp, FieldDevice, SignInOutcome, SignInTarget, UserRow } from './auth-flow.service';
 import { AuthSettingsService, SecuritySettings } from './auth-settings.service';
-import { addMinutes, CHALLENGE_TTL_SECONDS, hashCode, hashToken, maskMobile, normaliseLogin, RECOVERY_CODE_PATTERN } from './auth.util';
+import { addMinutes, CHALLENGE_TTL_SECONDS, hashCode, hashToken, maskMobile, normaliseLogin, portalUrl, RECOVERY_CODE_PATTERN } from './auth.util';
 import { EligibleMembership, MeService, workspaceError } from './me.service';
 import { MfaService } from './mfa.service';
 import { SessionService } from './session.service';
@@ -57,6 +58,7 @@ export class SignInService {
     private readonly me: MeService,
     private readonly sessions: SessionService,
     private readonly audit: AuditService,
+    private readonly notifier: NotifierService,
   ) {}
 
   /** Credential endpoints: security.signInAttemptsPerMinute requests per client IP. */
@@ -209,10 +211,85 @@ export class SignInService {
 
   private challengeMetadata(target: SignInTarget, eligible: EligibleMembership[]) {
     return {
-      rememberMe: target.rememberMe ?? false,
+      ...(target.rememberMe === undefined ? {} : { rememberMe: target.rememberMe }),
       membershipIds: eligible.map((e) => e.membershipId),
       ...(target.device ? { device: target.device } : {}),
     };
+  }
+
+  // ------------------------------------------------------------------ emailed sign-in link (website)
+  /** Emails a link that signs a Company Admin user in once. Unknown and ineligible addresses get no email and the same answer. */
+  async requestSignInLink(input: { email: string; rememberMe?: boolean }): Promise<void> {
+    const settings = await this.settings.load();
+    await this.limitByIp(settings);
+    const email = input.email.trim().toLowerCase();
+    const hit = await this.throttle.hit('sign_in_link', [email], {
+      limit: settings.passwordResetCodeAttempts,
+      windowSeconds: settings.signInLinkMinutes * 60,
+    });
+    if (!hit.allowed) return;
+    await this.db.systemTx(async (tx) => {
+      const [user] = await tx.select().from(users).where(eq(users.email, email)).limit(1);
+      if (!user || user.status !== 'active' || !user.passwordHash) return;
+      const workspace = await this.resolveWorkspace(tx, user, 'company');
+      if ('denial' in workspace) return;
+      await this.flow.supersedeOpenTokens(tx, user.id, 'sign_in_link');
+      const { token, id } = await this.flow.issueStepToken(tx, {
+        purpose: 'sign_in_link',
+        userId: user.id,
+        prefix: 'sl',
+        ttlSeconds: settings.signInLinkMinutes * 60,
+        surface: 'company',
+        clientApp: 'website',
+        channel: 'email',
+        metadata: input.rememberMe === undefined ? null : { rememberMe: input.rememberMe },
+      });
+      await this.notifier.message(
+        {
+          channel: 'email',
+          to: { userId: user.id, email, name: `${user.firstName} ${user.lastName}`.trim() },
+          templateKey: 'auth.sign_in_link',
+          variables: {
+            firstName: user.firstName,
+            signInUrl: `${portalUrl('website')}/login/link?token=${encodeURIComponent(token)}`,
+            expiresInMinutes: settings.signInLinkMinutes,
+          },
+          relatedEntityType: 'auth_token',
+          relatedEntityId: id,
+        },
+        tx,
+      );
+    });
+  }
+
+  /** Completes an emailed link: the same workspace, second-factor and company-choice steps as a password sign-in. */
+  async exchangeSignInLink(plainToken: string): Promise<SignInOutcome> {
+    const settings = await this.settings.load();
+    await this.limitByIp(settings);
+    const result = await this.db.systemTx(async (tx): Promise<Deferred<SignInOutcome>> => {
+      const now = new Date();
+      const [token] = await tx
+        .select()
+        .from(authTokens)
+        .where(and(eq(authTokens.tokenHash, hashToken(plainToken)), eq(authTokens.purpose, 'sign_in_link')))
+        .limit(1);
+      if (!token || token.usedAt || token.revokedAt || token.expiresAt <= now) return { failure: AuthErrors.signInLinkInvalid() };
+      const [user] = await tx.select().from(users).where(eq(users.id, token.userId)).limit(1);
+      if (!user || user.status !== 'active') return { failure: AuthErrors.signInLinkInvalid() };
+      const target: SignInTarget = { surface: 'company', clientApp: 'website', rememberMe: token.metadata?.rememberMe };
+      const workspace = await this.resolveWorkspace(tx, user, target.surface);
+      if ('denial' in workspace) return { failure: workspaceError(workspace.denial) };
+      if (!(await consumeToken(tx, token.id, now))) return { failure: AuthErrors.signInLinkInvalid() };
+      if (await this.isMfaRequired(tx, user, target.surface, settings)) {
+        const factor = await this.mfa.activeFactor(tx, user.id);
+        if (!factor) return { failure: await this.flow.enrolmentRequired(tx, user.id, settings) };
+        return { value: await this.challenge(tx, user, target, workspace.eligible, factor.method === 'sms' ? 'sms' : 'totp') };
+      }
+      const outcome = await this.flow.complete(tx, { user, target, eligible: workspace.eligible, settings, mfaVerifiedAt: null });
+      return outcome instanceof Error ? { failure: outcome } : { value: outcome };
+    });
+    if ('failure' in result) throw result.failure;
+    return result.value;
   }
 
   // ------------------------------------------------------------------ MFA verify
@@ -252,7 +329,7 @@ export class SignInService {
       const target: SignInTarget = {
         surface: token.surface,
         clientApp: token.clientApp ?? null,
-        rememberMe: metadata.rememberMe ?? false,
+        rememberMe: metadata.rememberMe,
         device: metadata.device ?? null,
       };
       const workspace = await this.resolveWorkspace(tx, user, token.surface, undefined, token.surface === 'platform' ? undefined : (metadata.membershipIds ?? []));
@@ -293,7 +370,7 @@ export class SignInService {
       if (!(await consumeToken(tx, token.id, now))) return { failure: AuthErrors.selectionExpired() };
       const outcome = await this.flow.complete(tx, {
         user,
-        target: { surface: token.surface, clientApp: token.clientApp ?? null, rememberMe: metadata.rememberMe ?? false, device: metadata.device ?? null },
+        target: { surface: token.surface, clientApp: token.clientApp ?? null, rememberMe: metadata.rememberMe, device: metadata.device ?? null },
         eligible: workspace.eligible.slice(0, 1),
         settings,
         mfaVerifiedAt: metadata.mfaVerifiedAt ? new Date(metadata.mfaVerifiedAt) : null,

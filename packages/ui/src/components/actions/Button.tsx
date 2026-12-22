@@ -22,7 +22,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string | undefined> = {
 };
 
 interface ButtonVisualProps {
-  /** Prototype button style: secondary (white), primary (teal), sun (yellow), danger, link. */
+  /** Prototype button style: secondary (white), primary (orange), sun (orange), danger, link. */
   variant?: ButtonVariant;
   /** Leading icon (16 px). */
   icon?: IconComponent;

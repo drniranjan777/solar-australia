@@ -18,7 +18,7 @@ export interface CaptureMapProps {
 const TILE_URL = import.meta.env.VITE_MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION = import.meta.env.VITE_MAP_TILE_ATTRIBUTION || '&copy; OpenStreetMap contributors';
 
-export const SITE_COLOUR = '#006e61';
+export const SITE_COLOUR = '#fe9110';
 export const CAMERA_COLOUR = '#326af1';
 
 /**
@@ -64,7 +64,7 @@ export default function CaptureMap({ site, camera, radiusM, label, height = 232 
               [site.latitude, site.longitude],
               [camera.latitude, camera.longitude],
             ]}
-            pathOptions={{ color: '#59707a', weight: 2, dashArray: '4 6' }}
+            pathOptions={{ color: '#4c5a72', weight: 2, dashArray: '4 6' }}
           />
         ) : null}
         {site ? (

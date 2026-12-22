@@ -21,7 +21,7 @@ class SigningCompleteScreen extends ConsumerWidget {
     return CustomerPage(
       content: [
         const SizedBox(height: 9),
-        const Align(alignment: Alignment.centerLeft, child: Mark(icon: LucideIcons.circleCheck)),
+        const Align(alignment: Alignment.centerLeft, child: Mark(icon: LucideIcons.circleCheck, tone: Tone.green)),
         ScreenTitle(
           title: name == null ? 'Thank you' : 'Thank you, $name',
           subtitle: 'Your signed installation record has been saved.',

@@ -137,7 +137,7 @@ export class AccountService {
 
   // ------------------------------------------------------------------ password reset (S01-R, M01)
   /** Always succeeds from the caller's view (202): never reveals whether the account exists. */
-  async forgotPassword(input: { login: string; delivery: 'link' | 'code'; clientApp?: 'super-admin' | 'company-admin' }): Promise<void> {
+  async forgotPassword(input: { login: string; delivery: 'link' | 'code'; clientApp?: 'super-admin' | 'company-admin' | 'website' }): Promise<void> {
     const settings = await this.settings.load();
     await this.signIn.limitByIp(settings);
     const login = normaliseLogin(input.login);
@@ -217,6 +217,22 @@ export class AccountService {
         },
         tx,
       );
+    });
+  }
+
+  /** Whose password an open reset link sets. The link was sent to that mailbox, so its holder may see the address. */
+  async checkResetToken(plainToken: string): Promise<{ email: string | null }> {
+    await this.signIn.limitByIp();
+    return this.db.systemTx(async (tx) => {
+      const [row] = await tx
+        .select({ token: authTokens, email: users.email, status: users.status })
+        .from(authTokens)
+        .innerJoin(users, eq(users.id, authTokens.userId))
+        .where(and(eq(authTokens.tokenHash, hashToken(plainToken)), eq(authTokens.purpose, 'password_reset')))
+        .limit(1);
+      const t = row?.token;
+      if (!t || t.usedAt || t.revokedAt || t.lockedAt || t.expiresAt <= new Date() || row.status !== 'active') throw AuthErrors.resetInvalid();
+      return { email: row.email };
     });
   }
 

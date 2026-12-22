@@ -39,7 +39,7 @@ class JobScreen extends StatelessWidget {
   ScreenParts _content(BuildContext context, WidgetRef ref, JobView view, List<Widget> notices) {
     final job = view.job;
     final site = job.site;
-    final numberPill = Pill(label: job.jobNumber, tone: Tone.green, icon: LucideIcons.briefcase);
+    final numberPill = Pill(label: job.jobNumber, tone: Tone.blue, icon: LucideIcons.briefcase);
     final photo = latestPhoto(view);
     final accessNote = site?.accessNote?.trim() ?? '';
     final kind = ChecklistKind.forRoles(job.myRoles);
@@ -137,7 +137,7 @@ class JobScreen extends StatelessWidget {
         ...jobStateAlerts(view),
         if (photo != null) OriginalPhoto(captureId: photo.id, semanticLabel: photo.row.label, height: 175),
         SpreadRow(children: [
-          Pill(label: job.jobNumber, tone: Tone.green, icon: LucideIcons.briefcase),
+          Pill(label: job.jobNumber, tone: Tone.blue, icon: LucideIcons.briefcase),
           JobStatusPill(job.fieldStatus),
           if (ref.watch(jobOfflineProvider(jobId))) const OfflinePill(),
         ]),

@@ -28,7 +28,7 @@ class PrimaryButton extends StatelessWidget {
       label: label,
       child: FilledButton(
         onPressed: onPressed,
-        child: _ButtonContent(label: label, icon: icon, loading: loading, spinnerColour: Colors.white),
+        child: _ButtonContent(label: label, icon: icon, loading: loading, spinnerColour: SolaraTokens.of(context).ink),
       ),
     );
   }
@@ -68,7 +68,7 @@ class SecondaryButton extends StatelessWidget {
                 side: const BorderSide(color: Color(0xFFEEBFC2)),
               )
             : null,
-        child: _ButtonContent(label: label, icon: icon, loading: loading, spinnerColour: tokens.teal),
+        child: _ButtonContent(label: label, icon: icon, loading: loading, spinnerColour: tokens.brand),
       ),
     );
   }

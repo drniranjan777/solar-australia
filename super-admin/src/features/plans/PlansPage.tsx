@@ -50,7 +50,7 @@ function PlanCardPanel({ plan, selected, onSelect, canManage }: { plan: PlanCard
       : `PV / battery per STC • ${formatRateCents(v.pvRateCents, 'aud')} / ${formatRateCents(v.batteryRateCents, 'aud')}`;
   return (
     <section
-      className={cn('panel stack cursor-pointer', selected && 'ring-2 ring-[#df9c0b]')}
+      className={cn('panel stack cursor-pointer', selected && 'ring-2 ring-action')}
       onClick={onSelect}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && e.target === e.currentTarget) onSelect();

@@ -18,8 +18,9 @@ A monorepo (npm workspaces, Node >= 22.12):
 | `backend` | NestJS REST API, prefix `/api/v1`, Swagger at `/api/docs` | `npm run build -w backend` → `backend/dist` | `node dist/main.js` (API) and `node dist/worker.js` (background worker) |
 | `company-admin` | React + Vite portal for installer companies, also serves the public customer signing page at `/sign` | `npm run build -w company-admin` → `company-admin/dist` | static files |
 | `super-admin` | React + Vite portal for platform staff | `npm run build -w super-admin` → `super-admin/dist` | static files |
+| `website` | React + Vite public website: marketing pages, sign-in, password reset, company sign-up | `npm run build -w website` → `website/dist` | static files |
 | `packages/*` | shared UI, API client and auth code used by the portals | built as part of the portals | — |
-| `database/migrations` | SQL migrations `0000`–`0002` (schema, row-level security, `solara_app` role) | — | `npm run db:migrate` |
+| `database/migrations` | SQL migrations `0000`–`0003` (schema, row-level security, `solara_app` role) | — | `npm run db:migrate` |
 | `mobile-app` | Flutter field app | not built on the server | talks to `https://solar.tallygen.com/api/v1` |
 
 Read `backend/.env.example` before writing any configuration: every variable is validated at start-up
@@ -28,15 +29,16 @@ development secrets, with PGlite, or with `MAIL_DRIVER=file`.
 
 ## 2. Target layout
 
-The two portals both use the root path and call the API on their own origin (`/api/v1`), so each gets its
-own host name and Nginx proxies `/api` on both:
+The two portals and the website all use the root path and call the API on their own origin (`/api/v1`), so each gets its
+own host name and Nginx proxies `/api` on all of them:
 
 | Host | Serves |
 | --- | --- |
 | `solar.tallygen.com` | Company Admin (`company-admin/dist`), the signing page `/sign`, `/api/*` → API, `/api/docs` |
 | `admin.solar.tallygen.com` | Super Admin (`super-admin/dist`), `/api/*` → API |
+| `www.solar.tallygen.com` (suggested: ask me which host the website gets) | Public website (`website/dist`), `/api/*` → API |
 
-Both are single-page apps: unknown paths fall back to `index.html`, but `/api/` must never fall back.
+All are single-page apps: unknown paths fall back to `index.html`, but `/api/` must never fall back.
 The API listens on `127.0.0.1:3000` only. If `admin.solar.tallygen.com` cannot be created, tell me before
 choosing another layout: serving Super Admin under a path needs code changes (Vite `base` and router basename).
 
@@ -46,7 +48,7 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    run Node services; if that is what it is, stop and tell me.
 2. Report Ubuntu version, CPU, RAM, free disk. Recommend at least 2 vCPU, 4 GB RAM (add 2 GB swap if less),
    40 GB disk.
-3. DNS: I must create A records for `solar.tallygen.com` and `admin.solar.tallygen.com` pointing at the
+3. DNS: I must create A records for `solar.tallygen.com`, `admin.solar.tallygen.com` and the website host pointing at the
    server's public IP (in the DNS of `tallygen.com`). Tell me the IP, then check with `dig` before requesting
    certificates.
 4. Repository access: if the repository is private, create a read-only **deploy key** on the server
@@ -94,9 +96,11 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    WEB_MFA_ENABLED=false                # portals sign in with a password only; true adds an authenticator code
    COOKIE_SECURE=true
    TRUST_PROXY=1
-   CORS_ORIGINS=https://solar.tallygen.com,https://admin.solar.tallygen.com
+   CORS_ORIGINS=https://solar.tallygen.com,https://admin.solar.tallygen.com,https://www.solar.tallygen.com
    COMPANY_ADMIN_URL=https://solar.tallygen.com
    SUPER_ADMIN_URL=https://admin.solar.tallygen.com
+   WEBSITE_URL=https://www.solar.tallygen.com   # sign-up, sign-in and reset links open here
+   # ABR_GUID=<free ABN Lookup GUID>            # fills in company names on sign-up; without it people type them
    PUBLIC_API_URL=https://solar.tallygen.com
    SIGNING_BASE_URL=https://solar.tallygen.com/sign
    STORAGE_DRIVER=local
@@ -110,7 +114,7 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    `PUSH_DRIVER=log`, `GEOCODER=mock`, `ANTIVIRUS_DRIVER=none`, and set `MAIL_DRIVER=smtp` only once I give
    SMTP details (otherwise `console`). Set `PAYMENTS_SANDBOX_WEBHOOK_SECRET` to a random value. List which
    providers are still not live in your final report.
-4. Build: `npm run build` at the root (API and both portals). Portals call `/api/v1` on their own origin,
+4. Build: `npm run build` at the root (API, both portals and the website). Portals call `/api/v1` on their own origin,
    so leave `VITE_API_URL` unset. Optional: `VITE_SOLARA_ENVIRONMENT=staging`, `VITE_MAP_TILE_URL` if I give
    a map tile provider (the OpenStreetMap default is not for production traffic).
 5. Migrate and seed: from `backend`, `npm run db:migrate`, then `npm run db:seed` (reference data only).
@@ -133,7 +137,7 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    `index.html`. gzip on.
 2. Security headers: HSTS (after HTTPS works), `X-Content-Type-Options nosniff`, `Referrer-Policy
    strict-origin-when-cross-origin`, `X-Frame-Options DENY`.
-3. `certbot --nginx -d solar.tallygen.com -d admin.solar.tallygen.com`, redirect HTTP to HTTPS, and check
+3. `certbot --nginx -d solar.tallygen.com -d admin.solar.tallygen.com -d www.solar.tallygen.com`, redirect HTTP to HTTPS, and check
    that automatic renewal works (`certbot renew --dry-run`).
 
 ## 8. Deploy script and updates
@@ -155,7 +159,7 @@ the access log off for `/sign` and `/api/v1/signing`).
 Verify and show me the result of each:
 
 1. `https://solar.tallygen.com` loads Company Admin; `https://admin.solar.tallygen.com` loads Super Admin;
-   both have valid certificates and HTTP redirects to HTTPS.
+   the website host loads the public site and its sign-in opens Company Admin; all have valid certificates and HTTP redirects to HTTPS.
 2. `https://solar.tallygen.com/api/docs` shows Swagger (tell me if it should be hidden in production).
 3. Sign-in works on both portals (with demo accounts only if I allowed the demo seed); refreshing the page
    keeps the session (the refresh cookie is `Secure`, `SameSite=Strict`, path `/api/v1/auth`).

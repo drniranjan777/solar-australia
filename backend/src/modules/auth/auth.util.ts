@@ -154,9 +154,9 @@ export function addDays(date: Date, days: number): Date {
 }
 
 /** Base URL of the portal for a surface (links in messages point only at configured app URLs). */
-export function portalUrl(app: 'super-admin' | 'company-admin'): string {
+export function portalUrl(app: 'super-admin' | 'company-admin' | 'website'): string {
   const cfg = config();
-  return (app === 'super-admin' ? cfg.SUPER_ADMIN_URL : cfg.COMPANY_ADMIN_URL).replace(/\/+$/, '');
+  return (app === 'super-admin' ? cfg.SUPER_ADMIN_URL : app === 'website' ? cfg.WEBSITE_URL : cfg.COMPANY_ADMIN_URL).replace(/\/+$/, '');
 }
 
 export function mobileAppLinkBase(): string {

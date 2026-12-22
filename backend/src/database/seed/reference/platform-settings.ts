@@ -98,6 +98,7 @@ export const PLATFORM_SETTINGS = [
   def({ key: 'security.invitationCodeAttempts', category: 'security', valueType: 'integer', default: 5, unit: 'attempts', min: 1, max: 20, description: 'Wrong invitation codes before the invitation locks (M32).' }),
   def({ key: 'security.invitationAttemptsPerHour', category: 'security', valueType: 'integer', default: 10, unit: 'attempts', min: 1, max: 1000, description: 'Invitation look-ups and acceptances per IP address and device per hour (M32).' }),
   def({ key: 'security.passwordMinLength', category: 'security', valueType: 'integer', default: 12, min: 8, max: 128, requiresStepUp: true, description: 'Minimum password length.' }),
+  def({ key: 'security.signInLinkMinutes', category: 'security', valueType: 'integer', default: 15, unit: 'minutes', min: 5, max: 60, description: 'Validity of emailed sign-in links (website sign-in).' }),
   def({ key: 'security.passwordResetLinkMinutes', category: 'security', valueType: 'integer', default: 30, unit: 'minutes', min: 5, max: 1440, description: 'Validity of password reset and recovery links.' }),
   def({ key: 'security.passwordResetCodeMinutes', category: 'security', valueType: 'integer', default: 15, unit: 'minutes', min: 5, max: 60, description: 'Validity of six-digit password reset codes.' }),
   def({ key: 'security.passwordResetCodeAttempts', category: 'security', valueType: 'integer', default: 5, unit: 'attempts', min: 1, max: 20, description: 'Wrong reset codes before the code locks.' }),
@@ -426,6 +427,12 @@ export const PLATFORM_SETTINGS = [
   def({ key: 'billing.invoiceDownloadUrlMinutes', category: 'billing', valueType: 'integer', default: 5, unit: 'minutes', min: 1, max: 15, description: 'Signed URL lifetime of invoice and receipt PDFs (C35 "Download PDF").' }),
   def({ key: 'billing.ledgerExportMaxRows', category: 'billing', valueType: 'integer', default: 100000, unit: 'rows', min: 1000, max: 1000000, description: 'Ledger CSV export cap (S14).' }),
   def({ key: 'billing.reconciliationRunTime', category: 'billing', valueType: 'string', default: '02:00', description: 'Daily gateway reconciliation time (HH:MM, platform time zone).' }),
+
+  // ---------------------------------------------------------------- public website (sign-up, demo and contact forms)
+  def({ key: 'website.signupEnabled', category: 'companies', valueType: 'boolean', default: true, description: 'Companies can create their own account on the website. Each one starts without a plan until you assign it.' }),
+  def({ key: 'website.signupLinkHours', category: 'companies', valueType: 'integer', default: 24, unit: 'hours', min: 1, max: 168, description: 'How long the link that confirms a website sign-up works.' }),
+  def({ key: 'website.formsPerHour', category: 'companies', valueType: 'integer', default: 30, min: 5, max: 500, description: 'Website form requests (sign-up, demo, contact, ABN lookup) allowed per visitor address each hour.' }),
+  def({ key: 'website.showPlans', category: 'companies', valueType: 'boolean', default: false, description: 'Show active plans and their prices on the website pricing page. Off: the page asks visitors to book a demo.' }),
 
   // ---------------------------------------------------------------- governance (release readiness register; BRD p2, p18)
   def({

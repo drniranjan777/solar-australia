@@ -7,19 +7,19 @@ import type { PdfTone } from './pdf.types';
  * ports docs/design/prototype-style.css). Keep both in step when the design tokens change.
  */
 export const PDF_COLOURS = {
-  ink: '#112f39',
-  teal: '#006e61',
-  muted: '#59707a',
-  label: '#46606a',
-  border: '#dfe7e9',
-  divider: '#d9e4e7',
-  accent: '#ffdb70',
-  page: '#f2f6f7',
-  tableHead: '#f3f7f8',
-  tableHeadText: '#516973',
-  tableLine: '#e7eef0',
-  photo: '#d6e4e4',
-  watermark: '#9aaab0',
+  ink: '#01193d',
+  brand: '#174080',
+  muted: '#4c5a72',
+  label: '#3f4d66',
+  border: '#dde3ec',
+  divider: '#d9e0ea',
+  accent: '#fe9110',
+  page: '#f3f5f9',
+  tableHead: '#f3f5f9',
+  tableHeadText: '#4c5a72',
+  tableLine: '#e6eaf2',
+  photo: '#dbe1eb',
+  watermark: '#93a0b5',
 } as const;
 
 /** Foreground / background of each tone (`--color-tone-*` tokens). */
@@ -28,7 +28,7 @@ export const PDF_TONES: Record<PdfTone, { fg: string; bg: string }> = {
   y: { fg: '#805000', bg: '#fff2cd' },
   r: { fg: '#b02731', bg: '#fdebec' },
   b: { fg: '#27579d', bg: '#e6effe' },
-  n: { fg: '#506670', bg: '#eef2f4' },
+  n: { fg: '#4c5a72', bg: '#eef1f6' },
 };
 
 /** Type scale in points (Inter 400/700 in the portals; the PDF keeps the same hierarchy). */

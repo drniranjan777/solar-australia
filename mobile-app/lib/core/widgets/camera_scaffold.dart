@@ -33,8 +33,8 @@ class CameraScaffold extends StatelessWidget {
   /// Shutter row, usually [CameraControls].
   final Widget controls;
 
-  static const Color background = Color(0xFF0B2229);
-  static const Color bodyText = Color(0xFFD5E3E6);
+  static const Color background = Color(0xFF000F26);
+  static const Color bodyText = Color(0xFFD3DBE8);
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +140,7 @@ class Viewfinder extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: const Color(0x4DFFFFFF)),
         ),
-        decoration: BoxDecoration(color: const Color(0xFF16333C), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: const Color(0xFF12305C), borderRadius: BorderRadius.circular(18)),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -179,8 +179,8 @@ class _ScanLine extends StatelessWidget {
         child: Center(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Color(0xFF2CECA7),
-              boxShadow: [BoxShadow(color: Color(0xFF2CECA7), blurRadius: 12)],
+              color: Color(0xFFFE9110),
+              boxShadow: [BoxShadow(color: Color(0xFFFE9110), blurRadius: 12)],
             ),
             child: SizedBox(height: 2, width: double.infinity),
           ),
@@ -223,7 +223,7 @@ class ShutterButton extends StatelessWidget {
   /// The photo is being taken or stored; taps are ignored.
   final bool busy;
 
-  static const Color _ink = Color(0xFF102D37);
+  static const Color _ink = Color(0xFF01193D);
 
   @override
   Widget build(BuildContext context) {
@@ -289,7 +289,7 @@ class CameraIconButton extends StatelessWidget {
           onPressed: onPressed,
           style: IconButton.styleFrom(
             backgroundColor: active ? Colors.white : const Color(0x24FFFFFF),
-            foregroundColor: active ? const Color(0xFF102D37) : Colors.white,
+            foregroundColor: active ? const Color(0xFF01193D) : Colors.white,
             disabledForegroundColor: const Color(0x73FFFFFF),
           ),
           icon: Icon(icon, size: 21),

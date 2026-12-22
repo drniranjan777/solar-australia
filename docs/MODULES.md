@@ -42,6 +42,7 @@ Paths below are under `/api/v1`. Where a spec used another path for the same thi
 | 30 | `reports` | 3c | `/jobs/:id/report` (+preview), billing-events (export gate), generate, `/jobs/:id/reports/:version` (download-url, generate); PDF worker | C19, C48 | review, signatures, documents, estimates, billing |
 | 31 | `company-reports` | 3c | `/reports/operations` (+export), `/reports/installations` (+export) | C27, UI-12 (CA) | jobs, evidence |
 | 32 | `dashboard` | 3c | `/dashboard/summary`, `/dashboard/jobs-created`, `/dashboard/attention`, `/search` | C01, UI-CA-01 | jobs, review |
+| 33 | `website` | — | public `/website/{config,legal/:kind,abn/:abn,signups,signups/confirm,enquiries}`, `/platform/website/{enquiries,signups}` | public website (`website/`), Super Admin `/website` | auth, platform-companies |
 
 Waves: **1** foundation (auth, seeds, api-client, app shells) · **2a/2b** Super Admin backend then pages ·
 **3a/3b/3c** Company Admin backend then pages · Phase 4 builds the Flutter screens on the `field`, `evidence`,

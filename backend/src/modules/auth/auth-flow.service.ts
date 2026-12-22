@@ -23,7 +23,7 @@ import { EligibleMembership, MeService } from './me.service';
 import type { AuthResultResponse, SelectCompanyChoiceResponse } from './responses/me.response';
 import { SessionRow, SessionService } from './session.service';
 
-export type ClientApp = 'super-admin' | 'company-admin';
+export type ClientApp = 'super-admin' | 'company-admin' | 'website';
 
 export interface FieldDevice {
   installationId: string;
@@ -258,7 +258,7 @@ export class AuthFlowService {
         clientApp: target.clientApp ?? null,
         metadata: {
           membershipIds: input.eligible.map((e) => e.membershipId),
-          rememberMe: target.rememberMe ?? false,
+          ...(target.rememberMe === undefined ? {} : { rememberMe: target.rememberMe }),
           ...(target.device ? { device: target.device } : {}),
           ...(input.mfaVerifiedAt ? { mfaVerifiedAt: input.mfaVerifiedAt.toISOString() } : {}),
         },
@@ -289,7 +289,8 @@ export class AuthFlowService {
         deviceId,
         client: target.surface === 'field' ? target.device!.platform : 'web',
         familyId: input.familyId,
-        rememberMe: target.surface === 'field' ? (target.rememberMe ?? false) : false,
+        // Web: kept in the browser after it closes unless the person chose otherwise (website "Keep me signed in").
+        rememberMe: target.rememberMe ?? target.surface !== 'field',
         mfaVerifiedAt: input.mfaVerifiedAt,
         deviceLabel: target.surface === 'field' ? (target.device?.model ?? (target.device?.platform === 'ios' ? 'iOS app' : 'Android app')) : undefined,
       },
@@ -345,7 +346,7 @@ export class AuthFlowService {
         const actor = await this.me.actorForSession(session);
         const me = await this.me.build(actor);
         const body: AuthResultResponse = { status: 'authenticated', accessToken: access.accessToken, expiresIn: access.expiresIn, me };
-        if (isWebSurface(session.surface)) this.sessions.setRefreshCookie(res, session.surface, refreshToken, session.expiresAt);
+        if (isWebSurface(session.surface)) this.sessions.setRefreshCookie(res, session.surface, refreshToken, session);
         else body.refreshToken = refreshToken;
         if (outcome.firstRun) body.firstRun = true;
         if (outcome.recoveryCodes?.length) body.recoveryCodes = outcome.recoveryCodes;

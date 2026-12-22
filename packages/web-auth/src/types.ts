@@ -9,6 +9,7 @@ export type { ClientApp, Surface };
 export const APP_SURFACE: Record<ClientApp, Surface> = {
   'super-admin': 'platform',
   'company-admin': 'company',
+  website: 'company',
 };
 
 export const SURFACE_LABEL: Record<Surface, string> = {

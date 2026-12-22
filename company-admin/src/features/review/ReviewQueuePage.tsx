@@ -335,7 +335,7 @@ export default function ReviewQueuePage() {
                       aria-selected={isSelected}
                       onClick={() => select(i)}
                       onDoubleClick={() => void navigate(i.target)}
-                      className={cn('item cursor-pointer', isSelected && 'bg-[#eff9f6]')}
+                      className={cn('item cursor-pointer', isSelected && 'bg-row-picked')}
                     >
                       <span className="row">
                         <Mark icon={mark.icon} tone={mark.tone} />

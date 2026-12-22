@@ -147,6 +147,57 @@ describe('signIn outcomes', () => {
     expect(hook.result.current.status).toBe('anonymous');
   });
 
+  it('a handoff started on page load survives the rejected refresh of the old session', async () => {
+    const slow = { release: () => {} };
+    const gate = new Promise<void>((resolve) => (slow.release = resolve));
+    const ctx = setup((c) => {
+      if (c.path === '/auth/handoff') return json(200, authenticated());
+      return anonymous(c);
+    });
+    const client = createApiClient({
+      baseUrl: BASE,
+      surface: 'company',
+      clientApp: 'company-admin',
+      fetch: async (request) => {
+        if ((request as Request).url.endsWith('/auth/refresh')) await gate;
+        return ctx.fetch(request);
+      },
+    });
+    const wrapper = ({ children }: { children?: ReactNode }) => (
+      <ApiProvider client={client} queryClient={ctx.queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </ApiProvider>
+    );
+    const hook = renderHook(() => useAuth(), { wrapper });
+    await act(async () => {
+      const done = hook.result.current.exchangeHandoff('code-1');
+      setTimeout(slow.release, 20);
+      await done;
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(hook.result.current).toMatchObject({ status: 'authenticated', endReason: null });
+    expect(client.session.getAccessToken()).not.toBeNull();
+  });
+
+  it('a late refresh answer never replaces a newer sign-in', async () => {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const client = createApiClient({
+      baseUrl: BASE,
+      surface: 'company',
+      clientApp: 'company-admin',
+      fetch: async () => {
+        await gate;
+        return apiError(401, 'REFRESH_INVALID');
+      },
+    });
+    const refreshing = client.session.refresh();
+    client.session.setAccessToken('newer', 900);
+    release();
+    expect(await refreshing).toBe(true);
+    expect(client.session.getAccessToken()).toBe('newer');
+  });
+
   it('selectCompany and exchangeHandoff authenticate', async () => {
     const { hook, calls } = await renderAuth((c) => {
       if (c.path === '/auth/select-company' || c.path === '/auth/handoff') return json(200, authenticated());

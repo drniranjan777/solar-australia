@@ -42,14 +42,14 @@ const Gallery = lazy(() => import('@solara/ui/gallery').then((m) => ({ default: 
 ## Tokens
 
 Declared in `@theme static` in `src/styles/solara.css`, taken from `docs/reference/Design_tokens.json` and the
-prototype stylesheet. Each token is both a CSS variable and a Tailwind utility (`bg-teal`, `text-muted`,
+prototype stylesheet. Each token is both a CSS variable and a Tailwind utility (`bg-brand`, `text-muted`,
 `rounded-panel`, `shadow-panel`, `w-sidebar`, `text-title`...).
 
 | Group | Tokens |
 |---|---|
-| Core colours | `ink #112f39`, `teal #006e61`, `navigation #102d37`, `muted #59707a`, `border #dfe7e9`, `accent #ffdb70`, `soft-green #e1f5ee`, `danger #b53136`, `page #f2f6f7` |
+| Core colours | `ink #01193d` and `navigation #01193d` (logo navy), `action #fe9110` and `accent #fe9110` (logo orange; buttons use ink text on it), `brand #174080` (links, tabs, selected controls), `muted #4c5a72`, `border #dde3ec`, `soft #e6eaf2`, `danger #b53136`, `page #f3f5f9` |
 | Tones (text / bg) | `tone-g`, `tone-y`, `tone-r`, `tone-b`, `tone-n`, `tone-v` and `*-bg` (pills, marks, alerts) |
-| Focus | `focus #df9c0b` (3 px outline, offset 2 px on `:focus-visible`), `focus-field #4aa491` |
+| Focus | `focus #c96a00` (3 px outline, offset 2 px on `:focus-visible`), `focus-field #4a6fa5` |
 | Radii | `cell 8`, `btn 9`, `org 10`, `alert 11`, `steps 12`, `panel 15`, `pill 20` |
 | Layout | `sidebar 233px`, `rail 72px` (collapsed sidebar), `header 72px`, page padding `29px 34px 38px`, panel padding `23px`, touch target `48px` |
 | Type | Inter 400/700; `title 29`, `big 33`, `section 18`, `subsection 15`, `body 14`, `table 13.5`, `control 13`, `caption 12`, `pill 11.5`, `eyebrow 11` |
@@ -60,8 +60,8 @@ prototype stylesheet. Each token is both a CSS variable and a Tailwind utility (
 Every desktop class of the prototype is available with the same name inside `@layer components`, so screen markup can
 be ported directly: `.desk`, `aside`/`.side`, `.top`, `.page`, `.heading`/`.action`, `.panel` (+ `.dark`), `.kpi`,
 `.stat`, `.big`, `.mark`, `.pill` + `y r g b n v`, `.btn` + `primary sun danger link`, `.filter`, `.tabs` (`.on` =
-teal 3 px underline), `.alert`, `.tile`, `.progress`, `.field`/`.cell` (`aria-invalid` turns red), `.drop`,
-`.photo`, tables (`th`, clickable rows hover `#f1f9f7`), `.item`, `.key`, `.between`, `.grid*`, `.smalltable`,
+orange 3 px underline), `.alert`, `.tile`, `.progress`, `.field`/`.cell` (`aria-invalid` turns red), `.drop`,
+`.photo`, tables (`th`, clickable rows hover `#f5f7fb`), `.item`, `.key`, `.between`, `.grid*`, `.smalltable`,
 `.steps` and the rest. New components (modal, drawer, popover, menu, tooltip, toast, combobox, skeleton) use plain
 class names defined in the same layer and styled with the same tokens.
 

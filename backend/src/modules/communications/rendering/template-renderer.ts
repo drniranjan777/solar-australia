@@ -103,7 +103,7 @@ export function renderTemplate(text: string, variables: TemplateVariables, optio
     if (link && options.links && !options.links.allows(value)) throw new UnsafeLinkError(name);
     if (options.transform) value = options.transform(name, value);
     if (options.html) {
-      out += link && options.linkify ? `<a href="${escapeHtml(value)}" style="color:#006e61;font-weight:700">${escapeHtml(value)}</a>` : escapeHtml(value);
+      out += link && options.linkify ? `<a href="${escapeHtml(value)}" style="color:#174080;font-weight:700">${escapeHtml(value)}</a>` : escapeHtml(value);
     } else {
       out += value;
     }
@@ -181,22 +181,22 @@ export function renderEmail(
     .split(/\r?\n\s*\r?\n/)
     .map((p) => p.trim())
     .filter(Boolean)
-    .map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#112f39">${p.replace(/\r?\n/g, '<br>')}</p>`)
+    .map((p) => `<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#01193d">${p.replace(/\r?\n/g, '<br>')}</p>`)
     .join('\n');
   const button = cta
-    ? `<p style="margin:24px 0"><a href="${escapeHtml(cta)}" style="display:inline-block;background:#006e61;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:12px 20px;border-radius:9px">${escapeHtml(version.ctaLabel ?? '')}</a></p>`
+    ? `<p style="margin:24px 0"><a href="${escapeHtml(cta)}" style="display:inline-block;background:#fe9110;color:#01193d;font-weight:700;font-size:14px;text-decoration:none;padding:12px 20px;border-radius:9px">${escapeHtml(version.ctaLabel ?? '')}</a></p>`
     : '';
   const html = [
     '<!doctype html>',
     '<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
     `<title>${escapeHtml(subject)}</title></head>`,
-    '<body style="margin:0;padding:0;background:#f2f6f7;font-family:Inter,Arial,sans-serif">',
+    '<body style="margin:0;padding:0;background:#f3f5f9;font-family:Inter,Arial,sans-serif">',
     '<div style="max-width:560px;margin:0 auto;padding:32px 24px">',
-    '<div style="background:#ffffff;border:1px solid #dfe7e9;border-radius:15px;padding:28px">',
+    '<div style="background:#ffffff;border:1px solid #dde3ec;border-radius:15px;padding:28px">',
     paragraphs,
     button,
     '</div>',
-    `<p style="margin:18px 4px 0;font-size:12px;line-height:1.5;color:#59707a">${escapeHtml(footer)}</p>`,
+    `<p style="margin:18px 4px 0;font-size:12px;line-height:1.5;color:#4c5a72">${escapeHtml(footer)}</p>`,
     '</div></body></html>',
   ]
     .filter(Boolean)

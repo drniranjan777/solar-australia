@@ -60,6 +60,8 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
   const queryClient = useQueryClient();
   const [state, setState] = useState<AuthState>({ status: 'loading', me: null, endReason: null });
   const mounted = useRef(true);
+  /** Counts sign-ins, so a slow page-load bootstrap never overwrites a newer one (e.g. a handoff). */
+  const signIns = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
@@ -81,19 +83,21 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
   // Bootstrap from the refresh cookie.
   useEffect(() => {
     let cancelled = false;
+    const startedAt = signIns.current;
+    const stale = () => cancelled || signIns.current !== startedAt;
     const bootstrap = async () => {
       const { session } = client;
       const hasUsableToken = session.getAccessToken() !== null && !session.expiresSoon();
       const ok = hasUsableToken || (await session.refresh());
       if (!ok) {
-        if (!cancelled) setState((s) => ({ ...s, status: 'anonymous', me: null }));
+        if (!stale()) setState((s) => ({ ...s, status: 'anonymous', me: null }));
         return;
       }
       try {
         const me = await client.auth.me();
-        if (!cancelled) setState({ status: 'authenticated', me, endReason: null });
+        if (!stale()) setState({ status: 'authenticated', me, endReason: null });
       } catch {
-        if (!cancelled) setState((s) => ({ ...s, status: 'anonymous', me: null }));
+        if (!stale()) setState((s) => ({ ...s, status: 'anonymous', me: null }));
       }
     };
     void bootstrap();
@@ -104,6 +108,7 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
 
   const authenticate = useCallback(
     (me: Me) => {
+      signIns.current += 1;
       queryClient.clear();
       setState({ status: 'authenticated', me, endReason: null });
     },
@@ -161,7 +166,11 @@ export function AuthProvider({ children }: { children?: ReactNode }) {
   );
 
   const exchangeHandoff = useCallback<AuthContextValue['exchangeHandoff']>(
-    async (code) => requireAuthenticated(await client.auth.handoff({ code })),
+    async (code) => {
+      // Let the page-load refresh finish first: its answer (and cookie) is about the session being replaced.
+      if (client.session.getAccessToken() === null) await client.session.refresh();
+      requireAuthenticated(await client.auth.handoff({ code }));
+    },
     [client, requireAuthenticated],
   );
 

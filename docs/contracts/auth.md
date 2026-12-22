@@ -86,7 +86,7 @@ Base path `/api/v1/auth`. All bodies are JSON. Errors use the standard body
 
 | Method & path | Auth | Body → Response |
 |---|---|---|
-| `POST /auth/login` | public | `{ login, password, otp?, surface, clientApp?, companyId?, rememberMe?, device? }` → `AuthResult`. `login` = email or Australian mobile. `clientApp` (`super-admin`/`company-admin`) lets the API answer `handoff` when `surface` belongs to the other portal. `device` required for `field`: `{ installationId, platform: ios|android, model?, osVersion?, appVersion?, pushToken? }` |
+| `POST /auth/login` | public | `{ login, password, otp?, surface, clientApp?, companyId?, rememberMe?, device? }` → `AuthResult`. `login` = email or Australian mobile. `clientApp` (`super-admin`/`company-admin`/`website`; the website never gets a session or cookie, always `handoff`) lets the API answer `handoff` when `surface` belongs to the other portal. `device` required for `field`: `{ installationId, platform: ios|android, model?, osVersion?, appVersion?, pushToken? }` |
 | `POST /auth/mfa/verify` | public | `{ challengeToken, code? , recoveryCode? }` → `AuthResult` |
 | `POST /auth/select-company` | public | `{ selectionToken, companyId }` → `AuthResult` |
 | `POST /auth/handoff` | public | `{ code }` → `AuthResult` (sets this portal's cookie) |
@@ -100,6 +100,9 @@ Base path `/api/v1/auth`. All bodies are JSON. Errors use the standard body
 | `POST /auth/sessions/revoke-others` | authenticated | → `{ revoked: n }` |
 | `POST /auth/password/forgot` | public | `{ login, delivery: link|code }` → 202 always. `link` emails `{APP_URL}/reset-password?token=`; `code` sends a 6-digit code (email, or SMS when login is a mobile) valid 15 min, 5 attempts |
 | `POST /auth/password/reset` | public | `{ token, newPassword }` or `{ login, code, newPassword }` → 204; revokes every session of the user |
+| `POST /auth/password/reset/check` | public | `{ token }` → `{ email }` for the "Set a new password" page; does not spend the link. 400 `RESET_INVALID` |
+| `POST /auth/sign-in-link` | public | `{ email, rememberMe? }` → 202 always. Emails `{WEBSITE_URL}/login/link?token=`, single use, valid `security.signInLinkMinutes` (15) |
+| `POST /auth/sign-in-link/exchange` | public | `{ token }` → `AuthResult` for the website (normally `handoff`; `select_company` or `mfa_required` when they apply). 400/401 when spent or expired |
 | `POST /auth/password/change` | authenticated | `{ currentPassword, newPassword }` → 204; revokes the user's other sessions |
 | `POST /auth/password/confirm` | authenticated | `{ password }` → 204; changes nothing. Wrong password → 400 with `fieldErrors.password`; counts towards the same limit as other credential checks. Used by the field app to leave Customer mode (M41) |
 | `GET /auth/security` | authenticated | → `{ user: { fullName, initials, email, primaryRoleName }, mfa: { method: totp|sms|null, required, enrolledAt, smsAvailable }, recoveryEmailMasked, passwordChangedAt }` (C37). `smsAvailable` is false for web users (below) |
@@ -167,6 +170,7 @@ data breach. Choose another."
 |---|---|---|
 | `auth.invitation` | email, sms | `firstName`, `inviterName`, `companyName`, `roleNames`, `code`, `webUrl?`, `appUrl?`, `expiresAt` |
 | `auth.password_reset_link` | email | `firstName`, `resetUrl`, `expiresInMinutes` |
+| `auth.sign_in_link` | email | `firstName`, `signInUrl`, `expiresInMinutes` |
 | `auth.password_reset_code` | email, sms | `firstName`, `code`, `expiresInMinutes` |
 | `auth.recovery_link` | email | `firstName`, `recoveryUrl`, `expiresInMinutes` |
 | `auth.recovery_email_verify` | email | `firstName`, `verifyUrl` |

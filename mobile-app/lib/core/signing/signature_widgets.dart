@@ -79,7 +79,7 @@ class _PadFrame extends StatelessWidget {
           foregroundPainter: const _DashedBorderPainter(),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(11),
-            child: ColoredBox(color: const Color(0xFFF8FAFB), child: child),
+            child: ColoredBox(color: const Color(0xFFF8F9FC), child: child),
           ),
         ),
       );
@@ -104,7 +104,7 @@ class _DashedBorderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final line = Paint()
-      ..color = const Color(0xFFB2C7CA)
+      ..color = const Color(0xFFB4C0D2)
       ..style = PaintingStyle.stroke;
     final outline = Path()
       ..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(0.5), const Radius.circular(11)));
@@ -225,7 +225,7 @@ class SignatureClearedView extends StatelessWidget {
     required this.message,
     required this.returnLabel,
     required this.onReturn,
-    this.headerPill = const Pill(label: 'Field app', tone: Tone.green, icon: LucideIcons.smartphone),
+    this.headerPill = const Pill(label: 'Field app', tone: Tone.blue, icon: LucideIcons.smartphone),
     this.title = 'Sign again',
   });
 

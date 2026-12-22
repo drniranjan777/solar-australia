@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
-import { ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiAcceptedResponse, ApiBearerAuth, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { AuthenticatedOnly, CurrentActor, Public } from '../../../common/auth/decorators';
 import { Actor } from '../../../common/context/request-context';
@@ -8,7 +8,7 @@ import { AuthErrors } from '../auth.errors';
 import { AuthFlowService } from '../auth-flow.service';
 import { CSRF_HEADER, CSRF_HEADER_VALUE, isWebSurface, REFRESH_COOKIE } from '../auth.util';
 import { CredentialThrottle } from '../credential-throttle';
-import { HandoffDto, LoginDto, MfaVerifyDto, RefreshDto, SelectCompanyDto, StepUpDto, SwitchCompanyDto } from '../dto/sign-in.dto';
+import { HandoffDto, LoginDto, MfaVerifyDto, RefreshDto, SelectCompanyDto, SignInLinkDto, SignInLinkExchangeDto, StepUpDto, SwitchCompanyDto } from '../dto/sign-in.dto';
 import { MeService } from '../me.service';
 import { AuthResultResponse, MeResponse, RefreshResponse, StepUpResponse } from '../responses/me.response';
 import { SessionService } from '../session.service';
@@ -49,6 +49,26 @@ export class AuthController {
       device: dto.device,
     });
     return this.flow.respond(outcome, res);
+  }
+
+  @Public()
+  @CredentialThrottle()
+  @Post('sign-in-link')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Email a single-use sign-in link to a Company Admin user (always 202)' })
+  @ApiAcceptedResponse()
+  requestSignInLink(@Body() dto: SignInLinkDto): Promise<void> {
+    return this.signIn.requestSignInLink(dto);
+  }
+
+  @Public()
+  @CredentialThrottle()
+  @Post('sign-in-link/exchange')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Sign in with an emailed link (single use; two-step verification still applies while it is on)' })
+  @ApiOkResponse({ type: AuthResultResponse })
+  async exchangeSignInLink(@Body() dto: SignInLinkExchangeDto, @Res({ passthrough: true }) res: Response): Promise<AuthResultResponse> {
+    return this.flow.respond(await this.signIn.exchangeSignInLink(dto.token), res);
   }
 
   @Public()
@@ -105,7 +125,7 @@ export class AuthController {
     try {
       const { session, refreshToken, access } = await this.sessions.refresh(token, surface);
       // null: a concurrent refresh from another tab already rotated the shared cookie; keep it.
-      if (refreshToken) this.sessions.setRefreshCookie(res, surface, refreshToken, session.expiresAt);
+      if (refreshToken) this.sessions.setRefreshCookie(res, surface, refreshToken, session);
       return { accessToken: access.accessToken, expiresIn: access.expiresIn };
     } catch (err) {
       this.sessions.clearRefreshCookie(res, surface);

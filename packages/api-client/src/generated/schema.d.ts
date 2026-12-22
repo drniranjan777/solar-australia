@@ -1774,6 +1774,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/sign-in-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email a single-use sign-in link to a Company Admin user (always 202) */
+        post: operations["Auth_requestSignInLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/sign-in-link/exchange": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with an emailed link (single use; two-step verification still applies while it is on) */
+        post: operations["Auth_exchangeSignInLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/mfa/verify": {
         parameters: {
             query?: never;
@@ -1972,6 +2006,23 @@ export interface paths {
         put?: never;
         /** Send a reset link or code (always 202) */
         post: operations["Account_forgot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/reset/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Whether a reset link still works, and the account it belongs to */
+        post: operations["Account_checkReset"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8252,6 +8303,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/website/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the website shows: open sign-up, link lifetimes, support address and (when switched on) plans */
+        get: operations["Website_config"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/legal/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published terms of use or privacy notice. 404 while none is published. */
+        get: operations["Website_legal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/abn/{abn}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Look an ABN up in the Australian Business Register */
+        get: operations["Website_abn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request a company account; the emailed link turns it on. The answer never says whether the email is known. */
+        post: operations["Website_signUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/signups/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the emailed link with the chosen password; creates the company and its first administrator */
+        post: operations["Website_confirm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book a demo or send a message */
+        post: operations["Website_enquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/website/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demo and contact requests, newest first */
+        get: operations["PlatformWebsite_enquiries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/website/enquiries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark a request handled, or reopen it */
+        patch: operations["PlatformWebsite_update"];
+        trace?: never;
+    };
+    "/api/v1/platform/website/signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company sign-ups, newest first */
+        get: operations["PlatformWebsite_signups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -12349,10 +12553,10 @@ export interface components {
              * @description Portal the request comes from; a sign-in to the other portal answers `handoff`.
              * @enum {string}
              */
-            clientApp?: "super-admin" | "company-admin";
+            clientApp?: "super-admin" | "company-admin" | "website";
             /** Format: uuid */
             companyId?: string;
-            /** @description Field app: keep the session (MOBILE_REFRESH_TTL_DAYS rolling). */
+            /** @description Field app: keep the session (MOBILE_REFRESH_TTL_DAYS rolling). Web: false ends the session when the browser closes. */
             rememberMe?: boolean;
             /** @description Required for the field surface. */
             device?: components["schemas"]["DeviceInfoDto"];
@@ -12521,6 +12725,18 @@ export interface components {
             /** @description handoff: the browser navigates here (single-use code, 60 seconds). */
             redirectUrl?: string;
         };
+        SignInLinkDto: {
+            /**
+             * Format: email
+             * @example ava.cooper@bayline.com.au
+             */
+            email: string;
+            /** @description false ends the session when the browser closes. */
+            rememberMe?: boolean;
+        };
+        SignInLinkExchangeDto: {
+            token: string;
+        };
         MfaVerifyDto: {
             challengeToken: string;
             /** @description 6-digit code. */
@@ -12607,7 +12823,13 @@ export interface components {
              * @description Portal whose reset page the link opens (defaults from the account).
              * @enum {string}
              */
-            clientApp?: "super-admin" | "company-admin";
+            clientApp?: "super-admin" | "company-admin" | "website";
+        };
+        ResetLinkDto: {
+            token: string;
+        };
+        ResetLinkResponse: {
+            email: string | null;
         };
         ResetPasswordDto: {
             /** @description Token from the reset link. */
@@ -12777,7 +12999,7 @@ export interface components {
             /** @enum {string} */
             surface: "platform" | "company" | "field";
             /** @enum {string} */
-            clientApp?: "super-admin" | "company-admin";
+            clientApp?: "super-admin" | "company-admin" | "website";
             /** @description Required for the field surface. */
             device?: components["schemas"]["DeviceInfoDto"];
             /** @description BRD p2-52: the summary's terms.documents the invitee accepted. Required on the web portals when the summary lists terms (422 TERMS_ACCEPTANCE_REQUIRED); optional for the field app. */
@@ -24124,6 +24346,166 @@ export interface components {
             /** @description Why the file was rejected. */
             failureReason: string | null;
         };
+        WebsitePlan: {
+            name: string;
+            /** @enum {string} */
+            billingCycle: "monthly" | "annual";
+            /** @description Price per billing cycle in cents (AUD). */
+            priceCents: number;
+            userLimit: number | null;
+            includedUnits: number;
+            pvRateCents: number | null;
+            batteryRateCents: number | null;
+        };
+        WebsiteConfigResponse: {
+            signupEnabled: boolean;
+            /** @description The Australian Business Register is connected, so "Find company" can fill in details. */
+            abnLookup: boolean;
+            supportEmail: string | null;
+            /** @description Company Admin portal, for steps the website cannot do itself. */
+            companyAppUrl: string;
+            passwordMinLength: number;
+            passwordResetLinkMinutes: number;
+            signInLinkMinutes: number;
+            signupLinkHours: number;
+            /** @description null while website.showPlans is off. */
+            plans: components["schemas"]["WebsitePlan"][] | null;
+        };
+        LegalDocumentResponse: {
+            /** @enum {string} */
+            kind: "terms_of_use" | "privacy_notice";
+            title: string;
+            /** @description Markdown. */
+            body: string;
+            versionNo: number;
+            /** Format: date-time */
+            effectiveFrom: string | null;
+        };
+        AbnLookupResponse: {
+            abn: string;
+            /**
+             * @description unavailable: the register is not connected or did not answer; nothing was verified.
+             * @enum {string}
+             */
+            status: "active" | "cancelled" | "not_found" | "unavailable";
+            legalName: string | null;
+            businessNames: string[];
+            gstRegistered: boolean | null;
+            state: string | null;
+            postcode: string | null;
+        };
+        CreateSignupDto: {
+            /** @example 51 824 753 556 */
+            abn: string;
+            legalName: string;
+            /** @description Defaults to the legal name. */
+            tradingName?: string;
+            /** @example 12 Smith St, Richmond VIC 3121 */
+            businessAddress: string;
+            /** @enum {string} */
+            businessType: "installer" | "retailer" | "electrical_contractor" | "builder" | "stc_agent" | "other";
+            /** @enum {string} */
+            jobsPerMonth: "under_20" | "20_50" | "51_100" | "over_100";
+            installs: ("solar_pv" | "batteries" | "water_heaters")[];
+            firstName: string;
+            lastName: string;
+            /** Format: email */
+            email: string;
+            /** @example 0412 345 678 */
+            mobile: string;
+            /** @enum {string} */
+            role: "owner" | "operations_manager" | "office_administrator" | "compliance_manager" | "other";
+            password: string;
+            /** @description Must be true. */
+            authorised: boolean;
+            /** @description Must be true. */
+            acceptTerms: boolean;
+        };
+        SignupReceivedResponse: {
+            email: string;
+            linkHours: number;
+        };
+        ConfirmSignupDto: {
+            token: string;
+            /** @description The password chosen on the sign-up form. */
+            password: string;
+        };
+        SignupConfirmedResponse: {
+            email: string;
+            tradingName: string;
+        };
+        CreateEnquiryDto: {
+            /** @enum {string} */
+            kind: "demo" | "contact";
+            fullName: string;
+            /** Format: email */
+            email: string;
+            /** @example 0412 345 678 */
+            phone?: string;
+            /** @description Required for kind contact. */
+            message?: string;
+        };
+        WebsiteEnquiryResponse: {
+            id: string;
+            /** @enum {string} */
+            kind: "demo" | "contact";
+            fullName: string;
+            email: string;
+            phone: string | null;
+            message: string | null;
+            /** @enum {string} */
+            status: "new" | "handled";
+            /** Format: date-time */
+            handledAt: string | null;
+            handledByName: string | null;
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            rowVersion: number;
+        };
+        WebsiteEnquiryPage: {
+            items: components["schemas"]["WebsiteEnquiryResponse"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        UpdateEnquiryDto: {
+            /** @enum {string} */
+            status: "new" | "handled";
+            note?: string;
+            rowVersion: number;
+        };
+        CompanySignupResponse: {
+            id: string;
+            /** @enum {string} */
+            status: "waiting" | "expired" | "confirmed";
+            legalName: string;
+            tradingName: string;
+            abn: string;
+            abnVerified: boolean;
+            address: string;
+            /** @enum {string} */
+            businessType: "installer" | "retailer" | "electrical_contractor" | "builder" | "stc_agent" | "other";
+            /** @enum {string} */
+            jobsPerMonth: "under_20" | "20_50" | "51_100" | "over_100";
+            installs: ("solar_pv" | "batteries" | "water_heaters")[];
+            contactName: string;
+            email: string;
+            mobile: string;
+            /** @enum {string} */
+            role: "owner" | "operations_manager" | "office_administrator" | "compliance_manager" | "other";
+            companyId: string | null;
+            /** @description The company exists and still has no plan. */
+            needsPlan: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CompanySignupPage: {
+            items: components["schemas"]["CompanySignupResponse"][];
+            page: number;
+            pageSize: number;
+            total: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -27977,6 +28359,50 @@ export interface operations {
             };
         };
     };
+    Auth_requestSignInLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInLinkDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Auth_exchangeSignInLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInLinkExchangeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResultResponse"];
+                };
+            };
+        };
+    };
     Auth_verifyMfa: {
         parameters: {
             query?: never;
@@ -28226,6 +28652,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Account_checkReset: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetLinkDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetLinkResponse"];
+                };
             };
         };
     };
@@ -40932,6 +41381,209 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    Website_config: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteConfigResponse"];
+                };
+            };
+        };
+    };
+    Website_legal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "terms_of_use" | "privacy_notice";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalDocumentResponse"];
+                };
+            };
+        };
+    };
+    Website_abn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                abn: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbnLookupResponse"];
+                };
+            };
+        };
+    };
+    Website_signUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSignupDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupReceivedResponse"];
+                };
+            };
+        };
+    };
+    Website_confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmSignupDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignupConfirmedResponse"];
+                };
+            };
+        };
+    };
+    Website_enquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEnquiryDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlatformWebsite_enquiries: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+                status?: "new" | "handled";
+                kind?: "demo" | "contact";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteEnquiryPage"];
+                };
+            };
+        };
+    };
+    PlatformWebsite_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEnquiryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteEnquiryResponse"];
+                };
+            };
+        };
+    };
+    PlatformWebsite_signups: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                q?: string;
+                sort?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompanySignupPage"];
+                };
             };
         };
     };

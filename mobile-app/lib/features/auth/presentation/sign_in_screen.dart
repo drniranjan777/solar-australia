@@ -97,7 +97,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     return ScreenScaffold(
       header: const BrandHeader(
-        trailing: Pill(label: 'Field app', tone: Tone.green, icon: LucideIcons.smartphone),
+        trailing: Pill(label: 'Field app', tone: Tone.blue, icon: LucideIcons.smartphone),
       ),
       body: AutofillGroup(
         child: ScreenBody(

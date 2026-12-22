@@ -22,7 +22,7 @@ import {
   DisableMfaDto,
   ForgotPasswordDto,
   RecoveryEmailDto,
-  ResetPasswordDto,
+  ResetLinkDto, ResetPasswordDto,
   StartEnrolmentDto,
   UpdateDeviceDto,
   VerifyEnrolmentDto,
@@ -33,6 +33,7 @@ import {
   ConsentResponse,
   MfaEnrolmentResponse,
   RecoveryCodesResponse,
+  ResetLinkResponse,
   RevokeOthersResponse,
   SecuritySummaryResponse,
   SessionResponse,
@@ -90,6 +91,16 @@ export class AccountController {
   @ApiAcceptedResponse()
   forgot(@Body() dto: ForgotPasswordDto): Promise<void> {
     return this.account.forgotPassword(dto);
+  }
+
+  @Public()
+  @CredentialThrottle()
+  @Post('password/reset/check')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Whether a reset link still works, and the account it belongs to' })
+  @ApiOkResponse({ type: ResetLinkResponse })
+  checkReset(@Body() dto: ResetLinkDto): Promise<ResetLinkResponse> {
+    return this.account.checkResetToken(dto.token);
   }
 
   @Public()

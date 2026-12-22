@@ -37,12 +37,12 @@ export function useInstallations(query: Query) {
 
 /** Legend labels and colours of "Reasons for return" (C27). */
 export const REASONS: Record<ReasonGroup, { label: string; color: string }> = {
-  serial: { label: 'Serial', color: '#08796a' },
-  gps: { label: 'GPS', color: '#fdc85c' },
-  photo: { label: 'Photo', color: '#6e94cc' },
-  document: { label: 'Document', color: '#de6b6b' },
-  signature: { label: 'Signature', color: '#9b7fd1' },
-  other: { label: 'Other', color: '#9aaab0' },
+  serial: { label: 'Serial', color: '#2a5aa8' },
+  gps: { label: 'GPS', color: '#e8830c' },
+  photo: { label: 'Photo', color: '#179c94' },
+  document: { label: 'Document', color: '#8a63c9' },
+  signature: { label: 'Signature', color: '#cf4a80' },
+  other: { label: 'Other', color: '#93a0b5' },
 };
 
 /** Measures shown in the pilot panel, keyed to the platform baseline codes (platform-reports PILOT_MEASURES). */

@@ -171,7 +171,7 @@ export default function ReportsPage() {
     {
       id: 'job',
       header: 'Job',
-      cell: (i) => <span className="num font-bold text-teal">{i.jobNumber}</span>,
+      cell: (i) => <span className="num font-bold text-brand">{i.jobNumber}</span>,
     },
     {
       id: 'customer',

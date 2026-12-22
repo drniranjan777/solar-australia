@@ -14,17 +14,16 @@ class AppTheme {
 
   static ThemeData light() {
     const t = SolaraTokens.light;
-    final green = t.tone(Tone.green);
     final yellow = t.tone(Tone.yellow);
     final red = t.tone(Tone.red);
 
     final scheme = ColorScheme(
       brightness: Brightness.light,
-      primary: t.teal,
+      primary: t.brand,
       onPrimary: Colors.white,
-      primaryContainer: green.background,
-      onPrimaryContainer: green.foreground,
-      secondary: t.yellow,
+      primaryContainer: t.soft,
+      onPrimaryContainer: t.brand,
+      secondary: t.action,
       onSecondary: t.ink,
       secondaryContainer: yellow.background,
       onSecondaryContainer: yellow.foreground,
@@ -47,8 +46,8 @@ class AppTheme {
       inverseSurface: t.nav,
       onInverseSurface: Colors.white,
       inversePrimary: t.darkEyebrow,
-      shadow: const Color(0xFF0B2229),
-      scrim: const Color(0xFF0B2229),
+      shadow: const Color(0xFF000F26),
+      scrim: const Color(0xFF000F26),
       surfaceTint: Colors.transparent,
     );
 
@@ -97,10 +96,10 @@ class AppTheme {
       dividerTheme: DividerThemeData(color: t.border, thickness: 1, space: 1),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: t.teal,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: t.teal.withValues(alpha: 0.38),
-          disabledForegroundColor: Colors.white.withValues(alpha: 0.9),
+          backgroundColor: t.action,
+          foregroundColor: t.ink,
+          disabledBackgroundColor: t.action.withValues(alpha: 0.38),
+          disabledForegroundColor: t.ink.withValues(alpha: 0.6),
           minimumSize: const Size(minTouchTarget, 49),
           padding: buttonPadding,
           shape: buttonShape,
@@ -115,13 +114,13 @@ class AppTheme {
           minimumSize: const Size(minTouchTarget, 49),
           padding: buttonPadding,
           shape: buttonShape,
-          side: const BorderSide(color: Color(0xFFCEDBDD)),
+          side: const BorderSide(color: Color(0xFFCFD7E3)),
           textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: t.teal,
+          foregroundColor: t.brand,
           minimumSize: const Size(minTouchTarget, minTouchTarget),
           padding: const EdgeInsets.symmetric(horizontal: 4),
           tapTargetSize: MaterialTapTargetSize.padded,
@@ -151,14 +150,14 @@ class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? t.teal : Colors.transparent,
+          (states) => states.contains(WidgetState.selected) ? t.brand : Colors.transparent,
         ),
         checkColor: const WidgetStatePropertyAll(Colors.white),
         side: BorderSide(color: t.muted, width: 1.6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: t.teal,
+        color: t.brand,
         linearTrackColor: t.progressTrack,
         circularTrackColor: Colors.transparent,
       ),
@@ -166,7 +165,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         backgroundColor: t.nav,
         contentTextStyle: const TextStyle(fontFamily: fontFamily, color: Colors.white, fontSize: 13.5),
-        actionTextColor: t.yellow,
+        actionTextColor: t.action,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -185,9 +184,9 @@ class AppTheme {
         contentTextStyle: textTheme.bodyMedium,
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: t.teal,
-        selectionColor: t.teal.withValues(alpha: 0.24),
-        selectionHandleColor: t.teal,
+        cursorColor: t.brand,
+        selectionColor: t.brand.withValues(alpha: 0.24),
+        selectionHandleColor: t.brand,
       ),
     );
   }

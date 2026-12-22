@@ -87,3 +87,7 @@ export class ConsentResponse {
 export class AcceptedResponse {
   @ApiProperty({ example: true }) accepted!: boolean;
 }
+
+export class ResetLinkResponse {
+  @ApiProperty({ type: String, nullable: true }) email!: string | null;
+}

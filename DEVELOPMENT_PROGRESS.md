@@ -3,7 +3,7 @@
 Tracks every module, screen, API and pending requirement (CLAUDE.md instruction 10). Status legend:
 **Done** (built, connected to the API, tested) · **In progress** · **Planned** · **Blocked** (needs a decision).
 
-Last updated: 21 Dec 2026 (Phase 4 wave 4b integrated; nothing has run on a phone).
+Last updated: 22 Dec 2026 (public website added; see "Status note (public website)").
 
 ## Phase overview
 
@@ -1523,3 +1523,39 @@ The client's logos replace the prototype sun mark. Originals and SVG exports are
 vector paths (`packages/ui` `Logo`), white lines on dark surfaces; the favicon is the hexagon. The field app uses the stacked logo
 (`assets/images/logo.png`) in headers and on the splash screen, and as the Android (adaptive and legacy) and iOS icons. Product
 names in text ("Solara", "Solara Field"), and the brand word on PDFs and messages (`platform.displayName`), are unchanged.
+
+## Status note (public website, 22 Dec 2026)
+
+`website/` (port 5175) is built from the client's seven designs: home, sign-in, three password-reset screens and company sign-up,
+plus pricing, help, contact, security, privacy, terms, sign-in link and confirm pages that the designs link to. Colours are the
+logo's navy `#01193D` and orange `#FE9110`.
+
+| Page | API |
+|---|---|
+| `/` demo form, `/contact` | `POST /website/enquiries` |
+| `/login`, `/login/link` | `POST /auth/login`, `/auth/select-company`, `/auth/mfa/verify`, `/auth/sign-in-link`, `/auth/sign-in-link/exchange`, then handoff to Company Admin |
+| `/forgot-password`, `/reset-password` | `POST /auth/password/forgot`, `/auth/password/reset/check`, `/auth/password/reset` |
+| `/sign-up`, `/sign-up/confirm` | `GET /website/abn/:abn`, `POST /website/signups`, `/website/signups/confirm` |
+| `/pricing`, `/privacy`, `/terms` | `GET /website/config`, `GET /website/legal/:kind` |
+| Super Admin `/website` | `GET /platform/website/{enquiries,signups}`, `PATCH /platform/website/enquiries/:id` |
+
+Migration `0003_website.sql` adds `company_signups` and `website_enquiries`. A company is created only after the emailed link and
+the password are confirmed; it starts active without a plan. Fixed on the way: a slow page-load refresh in the portals could end
+a session that a handoff had just started (`packages/api-client`), and message links to the website were refused.
+
+Pending: the website advertises features the product does not have (AI photo, serial and certificate checks, the assistant, rule
+alerts, water heaters), so the wording or the features need a decision before it goes public; `ABR_GUID`; `platform.supportEmail`;
+published terms and privacy notice; the website's host name.
+
+## Status note (portals in the logo colours, 22 Dec 2026)
+
+User decision: Company Admin and Super Admin use the logo colours instead of the green of the UI-folder designs. Sidebar, headings
+and text are navy `#01193D`; main buttons are orange `#FE9110` with navy text; links, tabs and selected controls are `#174080`.
+Green stays for success states only. Changed in the shared tokens (`packages/ui/src/styles/solara.css`), the chart palette (checked
+for colour-blind separation), map pins, and generated PDFs, which follow the same tokens. The customer signing page is part of
+Company Admin and changes with it.
+
+Emails (`communications/rendering/template-renderer.ts`) and the field app followed on the same day by user decision. The app's
+tokens are in `mobile-app/lib/core/theme/solara_tokens.dart` (`teal` is now `brand`, `yellow` is `action`, `softGreen` is `soft`);
+keep them in step with the portals. Icon tiles without a status are pale blue-grey instead of green. Installed apps show the new
+colours only after a new build.

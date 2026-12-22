@@ -14,7 +14,7 @@ class AppTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = SolaraTokens.of(context);
     return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFD4E1E4)))),
+      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFD5DBE5)))),
       child: Row(
         children: [
           for (final (i, label) in labels.indexed)
@@ -28,10 +28,10 @@ class AppTabs extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: i == selected ? tokens.teal : tokens.muted,
+                  color: i == selected ? tokens.brand : tokens.muted,
                 ),
                 decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(width: 3, color: i == selected ? tokens.teal : Colors.transparent)),
+                  border: Border(bottom: BorderSide(width: 3, color: i == selected ? tokens.action : Colors.transparent)),
                 ),
               ),
             ),
@@ -54,7 +54,7 @@ class SegmentedPill extends StatelessWidget {
     final tokens = SolaraTokens.of(context);
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: const Color(0xFFE5EDEF), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: const Color(0xFFE6EAF2), borderRadius: BorderRadius.circular(12)),
       child: Row(
         children: [
           for (final (i, label) in labels.indexed)

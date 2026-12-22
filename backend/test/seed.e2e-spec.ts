@@ -105,8 +105,8 @@ describe('Seed data (reference + demo)', () => {
     const people = DEMO_PLATFORM_USERS.length + DEMO_COMPANIES.reduce((n, c) => n + c.members.length, 0);
     expect(firstRun).toMatchObject({
       job_types: 5,
-      message_templates: 40,
-      message_template_versions: 40,
+      message_templates: 44,
+      message_template_versions: 44,
       notification_rules: 32,
       declaration_templates: 4,
       task_library_items: 25,

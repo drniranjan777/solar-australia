@@ -61,9 +61,11 @@ export const envSchema = z.object({
   COOKIE_SECURE: bool.default(false),
   COOKIE_DOMAIN: z.string().optional(),
 
-  CORS_ORIGINS: csv('http://localhost:5173,http://localhost:5174'),
+  CORS_ORIGINS: csv('http://localhost:5173,http://localhost:5174,http://localhost:5175'),
   COMPANY_ADMIN_URL: z.string().default('http://localhost:5173'),
   SUPER_ADMIN_URL: z.string().default('http://localhost:5174'),
+  /** Public website (website/): sign-up confirmation, sign-in and password reset links open there. */
+  WEBSITE_URL: z.string().default('http://localhost:5175'),
   PUBLIC_API_URL: z.string().default('http://localhost:3000'),
   /** Base URL for customer signing links; the token is appended. */
   SIGNING_BASE_URL: z.string().default('http://localhost:5173/sign'),
@@ -126,6 +128,13 @@ export const envSchema = z.object({
   /** GEOCODER=mock: optional path to a JSON address dataset (customers/geo DatasetGeocoder). Unset = lookup "not configured". */
   GEOCODER_DATASET: z.string().optional(),
 
+  /**
+   * ABN Lookup web services (Australian Business Register) used by the website sign-up. Register at
+   * abr.business.gov.au for a GUID. Unset = the checksum is checked and names are typed by the applicant.
+   */
+  ABR_GUID: z.string().optional(),
+  ABR_API_BASE_URL: z.string().url().default('https://abr.business.gov.au'),
+
   WORKERS_IN_PROCESS: bool.default(true),
   OUTBOX_POLL_MS: z.coerce.number().int().positive().default(2000),
   /** Delivered outbox events are deleted after this many days (OutboxPurgeJob). */
@@ -183,7 +192,7 @@ export function loadConfig(source?: Record<string, string | undefined>): AppConf
     if (cfg.JWT_ACCESS_SECRET.startsWith('dev-only')) throw new Error('JWT_ACCESS_SECRET must be set outside development');
     if (cfg.ENCRYPTION_KEY === 'ZGV2LW9ubHktZW5jcnlwdGlvbi1rZXktMzItYnl0ZXM=') throw new Error('ENCRYPTION_KEY must be set outside development');
     if (cfg.DATABASE_URL.startsWith('pglite://')) throw new Error('PGlite is for development and tests only');
-    for (const key of ['TWILIO_API_BASE_URL', 'FCM_API_BASE_URL', 'STRIPE_API_BASE_URL'] as const) {
+    for (const key of ['TWILIO_API_BASE_URL', 'FCM_API_BASE_URL', 'STRIPE_API_BASE_URL', 'ABR_API_BASE_URL'] as const) {
       if (!cfg[key].startsWith('https://')) throw new Error(`${key} must use https outside development`);
     }
     if (cfg.MAIL_DRIVER === 'file') throw new Error('MAIL_DRIVER=file writes message bodies to disk and is for development only');

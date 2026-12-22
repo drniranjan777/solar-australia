@@ -12,18 +12,18 @@ class ToneColors {
   final Color foreground;
 }
 
-/// Solara design tokens (docs/reference/Design_tokens.json and the prototype
-/// stylesheet), exposed as a [ThemeExtension] so widgets read them from the theme.
+/// Solara design tokens in the logo colours, in step with the portals
+/// (packages/ui/src/styles/solara.css), exposed as a [ThemeExtension] so widgets read them from the theme.
 @immutable
 class SolaraTokens extends ThemeExtension<SolaraTokens> {
   const SolaraTokens({
     required this.ink,
-    required this.teal,
+    required this.brand,
     required this.nav,
     required this.muted,
     required this.border,
-    required this.yellow,
-    required this.softGreen,
+    required this.action,
+    required this.soft,
     required this.danger,
     required this.page,
     required this.surface,
@@ -44,35 +44,35 @@ class SolaraTokens extends ThemeExtension<SolaraTokens> {
   });
 
   static const SolaraTokens light = SolaraTokens(
-    ink: Color(0xFF112F39),
-    teal: Color(0xFF006E61),
-    nav: Color(0xFF102D37),
-    muted: Color(0xFF59707A),
-    border: Color(0xFFDFE7E9),
-    yellow: Color(0xFFFFDB70),
-    softGreen: Color(0xFFE1F5EE),
+    ink: Color(0xFF01193D),
+    brand: Color(0xFF174080),
+    nav: Color(0xFF01193D),
+    muted: Color(0xFF4C5A72),
+    border: Color(0xFFDDE3EC),
+    action: Color(0xFFFE9110),
+    soft: Color(0xFFE6EAF2),
     danger: Color(0xFFB53136),
-    page: Color(0xFFF2F6F7),
+    page: Color(0xFFF3F5F9),
     surface: Color(0xFFFFFFFF),
-    fieldBorder: Color(0xFFCAD8DC),
-    fieldLabel: Color(0xFF46606A),
-    focusRing: Color(0xFF4AA491),
-    keyboardFocus: Color(0xFFDF9C0B),
-    heroMuted: Color(0xFFBEDADF),
-    darkMuted: Color(0xFFC9DEE2),
-    darkEyebrow: Color(0xFF9EDBCE),
-    progressTrack: Color(0xFFDCE9EA),
-    progressFill: Color(0xFF12806C),
-    darkProgressTrack: Color(0xFF34525C),
-    avatarBackground: Color(0xFFCCEBE1),
-    navInactive: Color(0xFF59717B),
-    photoPlaceholder: Color(0xFFD6E4E4),
+    fieldBorder: Color(0xFFC9D2DF),
+    fieldLabel: Color(0xFF3F4D66),
+    focusRing: Color(0xFF4A6FA5),
+    keyboardFocus: Color(0xFFC96A00),
+    heroMuted: Color(0xFFC3CCDB),
+    darkMuted: Color(0xFFC3CCDB),
+    darkEyebrow: Color(0xFFFFB866),
+    progressTrack: Color(0xFFDFE5EE),
+    progressFill: Color(0xFF174080),
+    darkProgressTrack: Color(0xFF2A4872),
+    avatarBackground: Color(0xFFFFE6C7),
+    navInactive: Color(0xFF4C5A72),
+    photoPlaceholder: Color(0xFFDBE1EB),
     tones: {
       Tone.yellow: ToneColors(Color(0xFFFFF2CD), Color(0xFF805000)),
       Tone.red: ToneColors(Color(0xFFFDEBEC), Color(0xFFB02731)),
       Tone.green: ToneColors(Color(0xFFDFF5EC), Color(0xFF00654B)),
       Tone.blue: ToneColors(Color(0xFFE6EFFE), Color(0xFF27579D)),
-      Tone.neutral: ToneColors(Color(0xFFEEF2F4), Color(0xFF506670)),
+      Tone.neutral: ToneColors(Color(0xFFEEF1F6), Color(0xFF4C5A72)),
       Tone.violet: ToneColors(Color(0xFFF1EAFB), Color(0xFF63479B)),
     },
   );
@@ -80,10 +80,10 @@ class SolaraTokens extends ThemeExtension<SolaraTokens> {
   /// Primary text.
   final Color ink;
 
-  /// Brand teal: primary buttons, links, focus.
-  final Color teal;
+  /// Logo navy, one step lighter: links, tabs and selected controls.
+  final Color brand;
 
-  /// Dark navy: top bars, hero, dark panels.
+  /// Logo navy: top bars, hero, dark panels.
   final Color nav;
 
   /// Secondary text.
@@ -92,10 +92,10 @@ class SolaraTokens extends ThemeExtension<SolaraTokens> {
   /// Panel borders and dividers.
   final Color border;
 
-  /// Sun yellow: logo and highlights on dark.
-  final Color yellow;
+  /// Logo orange: main buttons (always with [ink] text) and highlights on dark.
+  final Color action;
 
-  final Color softGreen;
+  final Color soft;
   final Color danger;
 
   /// Page background.
@@ -130,15 +130,15 @@ class SolaraTokens extends ThemeExtension<SolaraTokens> {
       Theme.of(context).extension<SolaraTokens>() ?? SolaraTokens.light;
 
   @override
-  SolaraTokens copyWith({Color? ink, Color? teal, Color? nav, Color? muted, Color? page}) {
+  SolaraTokens copyWith({Color? ink, Color? brand, Color? nav, Color? muted, Color? page}) {
     return SolaraTokens(
       ink: ink ?? this.ink,
-      teal: teal ?? this.teal,
+      brand: brand ?? this.brand,
       nav: nav ?? this.nav,
       muted: muted ?? this.muted,
       border: border,
-      yellow: yellow,
-      softGreen: softGreen,
+      action: action,
+      soft: soft,
       danger: danger,
       page: page ?? this.page,
       surface: surface,

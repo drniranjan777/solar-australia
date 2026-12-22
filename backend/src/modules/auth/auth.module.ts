@@ -52,6 +52,6 @@ import { ThrottleService } from './throttle.service';
     // BRD p2-52: web sessions accept the current terms of use before anything else (docs/contracts/auth.md).
     { provide: APP_INTERCEPTOR, useExisting: TermsAcceptanceInterceptor },
   ],
-  exports: [InvitationsService, AccountService, SessionService, StepUpService, StepUpGuard, AuthSettingsService, TermsAcceptanceService, SESSION_STATE_PROBE],
+  exports: [ThrottleService, SignInService, InvitationsService, AccountService, SessionService, StepUpService, StepUpGuard, AuthSettingsService, TermsAcceptanceService, SESSION_STATE_PROBE],
 })
 export class AuthModule {}

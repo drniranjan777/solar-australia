@@ -85,7 +85,7 @@ export function AddMemberModal({ jobId, open, onClose, onAdd, taken }: AddMember
                 <li key={c.memberId}>
                   <button
                     type="button"
-                    className={`between w-full gap-3 border-b border-border px-2 py-2 text-left ${selected ? 'bg-soft-green' : ''}`}
+                    className={`between w-full gap-3 border-b border-border px-2 py-2 text-left ${selected ? 'bg-soft' : ''}`}
                     aria-pressed={selected}
                     onClick={() => choose(c)}
                   >

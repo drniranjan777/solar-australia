@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength, ValidateNested } from 'class-validator';
-import { CLIENT_APPS, SESSION_SURFACES } from '../../../database/schema';
+import { IsBoolean, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength, ValidateNested } from 'class-validator';
+import { CLIENT_APPS, SESSION_SURFACES, type ClientApp } from '../../../database/schema';
 import { PASSWORD_INPUT_MAX_LENGTH } from '../password-policy';
 
 export const FIELD_DEVICE_PLATFORMS = ['ios', 'android'] as const;
@@ -50,14 +50,14 @@ export class LoginDto {
   @ApiPropertyOptional({ enum: CLIENT_APPS, description: 'Portal the request comes from; a sign-in to the other portal answers `handoff`.' })
   @IsOptional()
   @IsIn(CLIENT_APPS)
-  clientApp?: 'super-admin' | 'company-admin';
+  clientApp?: ClientApp;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @IsUUID()
   companyId?: string;
 
-  @ApiPropertyOptional({ description: 'Field app: keep the session (MOBILE_REFRESH_TTL_DAYS rolling).' })
+  @ApiPropertyOptional({ description: 'Field app: keep the session (MOBILE_REFRESH_TTL_DAYS rolling). Web: false ends the session when the browser closes.' })
   @IsOptional()
   @IsBoolean()
   rememberMe?: boolean;
@@ -67,6 +67,22 @@ export class LoginDto {
   @ValidateNested()
   @Type(() => DeviceInfoDto)
   device?: DeviceInfoDto;
+}
+
+export class SignInLinkDto {
+  @ApiProperty({ example: 'ava.cooper@bayline.com.au', maxLength: 254 })
+  @IsEmail({}, { message: 'Enter a valid email address.' })
+  @MaxLength(254)
+  email!: string;
+
+  @ApiPropertyOptional({ description: 'false ends the session when the browser closes.' })
+  @IsOptional()
+  @IsBoolean()
+  rememberMe?: boolean;
+}
+
+export class SignInLinkExchangeDto {
+  @ApiProperty() @IsString() @IsNotEmpty() @MaxLength(200) token!: string;
 }
 
 export class MfaVerifyDto {

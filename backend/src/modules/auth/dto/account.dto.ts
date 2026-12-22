@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsDateString, IsEmail, IsIn, IsNotEmpty, IsObject, IsOptional, IsString, Matches, MaxLength, ValidateNested } from 'class-validator';
-import { CLIENT_APPS, CONSENT_OUTCOMES, CONSENT_TYPES, DEVICE_PERMISSION_STATES } from '../../../database/schema';
+import { CLIENT_APPS, CONSENT_OUTCOMES, CONSENT_TYPES, DEVICE_PERMISSION_STATES, type ClientApp } from '../../../database/schema';
 import { PASSWORD_INPUT_MAX_LENGTH } from '../password-policy';
 
 export class ForgotPasswordDto {
@@ -18,7 +18,11 @@ export class ForgotPasswordDto {
   @ApiPropertyOptional({ enum: CLIENT_APPS, description: 'Portal whose reset page the link opens (defaults from the account).' })
   @IsOptional()
   @IsIn(CLIENT_APPS)
-  clientApp?: 'super-admin' | 'company-admin';
+  clientApp?: ClientApp;
+}
+
+export class ResetLinkDto {
+  @ApiProperty() @IsString() @IsNotEmpty() @MaxLength(200) token!: string;
 }
 
 export class ResetPasswordDto {
