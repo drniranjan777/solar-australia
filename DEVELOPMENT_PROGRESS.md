@@ -1579,3 +1579,8 @@ gained `websiteUrl`. No migration and no new setting.
 
 The dashboard scrolled into blank space because each chart's hidden data table kept its full height (a `<table>` ignores a 1px
 height). `ChartFrame` now hides a wrapper instead. Headings of `flush` panels have their side spacing back.
+
+## Status note (email settings without SMS, 22 Dec 2026)
+
+S17 saves the email settings with a blank SMS Sender ID while the SMS provider is Sandbox. If SMS was never set up, no SMS row is
+created and it stays "Not configured". A real SMS provider still needs a Sender ID. No migration.

@@ -229,6 +229,23 @@ describe('Email & SMS feature', () => {
     expect(within(table).getByText('Failed')).toBeInTheDocument();
   });
 
+  it('saves the email settings with no SMS sender ID while SMS is on Sandbox, but not for a real provider', async () => {
+    const user = userEvent.setup();
+    renderAt('/communications');
+    const sender = await screen.findByDisplayValue('Solara');
+    await user.clear(sender);
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Provider/ }), 'twilio');
+    await user.click(screen.getByRole('button', { name: 'Save settings' }));
+    expect(await screen.findByText(/Use 3–11 letters, digits or spaces/)).toBeInTheDocument();
+    expect(lastCall('PUT', '/platform/communications/settings')).toBeUndefined();
+
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Provider/ }), 'sandbox');
+    expect(screen.getByText(/Leave blank if you don’t use SMS/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save settings' }));
+    await waitFor(() => expect(lastCall('PUT', '/platform/communications/settings')).toBeDefined());
+    expect(lastCall('PUT', '/platform/communications/settings')!.body.sms).toEqual({ provider: 'sandbox', rowVersion: 1 });
+  });
+
   it('saves settings and asks for step-up only when a new key is entered', async () => {
     const user = userEvent.setup();
     renderAt('/communications');

@@ -156,10 +156,13 @@ export class CommunicationSettingsService {
         smsLast4.apiKey = sealed.last4;
       }
       if (dto.sms.provider !== 'sandbox' && !smsRefs.apiKey) throw ValidationFailedError.field('sms.apiKey', 'Enter the SMS provider key.');
-      const smsConfig: SmsProviderConfig = { senderId: dto.sms.senderId };
+      const smsConfig: SmsProviderConfig = dto.sms.senderId ? { senderId: dto.sms.senderId } : {};
+      // SMS left alone (never set up, Sandbox, no sender ID or key): save the email half only, SMS stays "Not configured".
+      const smsUnused = !smsRows.length && dto.sms.provider === 'sandbox' && !smsConfig.senderId && !smsKey;
       const smsChanged =
-        !smsRow || !!smsKey || smsRow.provider !== dto.sms.provider || JSON.stringify(smsRow.config ?? {}) !== JSON.stringify(smsConfig) || !smsRow.isActive || !smsRow.enabled;
-      const smsId = await this.saveRow(tx, 'sms', smsMode, dto.sms.provider, smsRow, smsRows, {
+        !smsUnused &&
+        (!smsRow || !!smsKey || smsRow.provider !== dto.sms.provider || JSON.stringify(smsRow.config ?? {}) !== JSON.stringify(smsConfig) || !smsRow.isActive || !smsRow.enabled);
+      const smsId = smsUnused ? emailId : await this.saveRow(tx, 'sms', smsMode, dto.sms.provider, smsRow, smsRows, {
         config: smsConfig,
         secretRefs: smsRefs,
         secretLast4: smsLast4,
@@ -187,7 +190,7 @@ export class CommunicationSettingsService {
             },
             after: {
               email: { ...emailConfig, environment: emailMode },
-              sms: { provider: dto.sms.provider, ...smsConfig },
+              sms: smsUnused ? null : { provider: dto.sms.provider, ...smsConfig },
               ...(keyChanged ? { secrets: changedSecrets } : {}),
             },
           },

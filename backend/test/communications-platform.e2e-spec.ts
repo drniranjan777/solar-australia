@@ -8,7 +8,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
-import { messageTemplates, messageTemplateVersions } from '../src/database/schema';
+import { integrationSettings, messageTemplates, messageTemplateVersions } from '../src/database/schema';
 import { AuditModule } from '../src/modules/audit/audit.module';
 import { AuthModule } from '../src/modules/auth/auth.module';
 import { CommunicationsModule } from '../src/modules/communications/communications.module';
@@ -424,6 +424,25 @@ describe('communications platform API (S17, S17-A, UI-11)', () => {
       expect(after!.id).toBe(before!.id);
       const sms = await integrationRow(t, 'sms');
       expect(sms).toBeDefined();
+    });
+  });
+
+  describe('email without SMS', () => {
+    beforeAll(async () => {
+      await t.db.systemTx((tx) => tx.delete(integrationSettings));
+    });
+
+    it.each([[undefined], ['  ']])('saves email and leaves SMS not configured (sender ID %j)', async (senderId) => {
+      const { rowVersion } = (await get('/platform/communications/settings').expect(200)).body.email;
+      const res = await put('/platform/communications/settings', { ...settingsBody(rowVersion, 0), sms: { provider: 'sandbox', senderId, rowVersion: 0 } }).expect(200);
+      expect(res.body.email).toMatchObject({ configured: true, configStatus: 'untested' });
+      expect(res.body.sms).toMatchObject({ configured: false, configStatus: 'not_configured', senderId: null, rowVersion: 0 });
+      expect(await integrationRow(t, 'sms')).toBeUndefined();
+    });
+
+    it('still needs a sender ID for a real SMS provider', async () => {
+      const res = await put('/platform/communications/settings', { ...settingsBody(1, 0), sms: { provider: 'twilio', senderId: '', apiKey: 'not-a-real-key', rowVersion: 0 } }).expect(400);
+      expect(Object.keys(res.body.fieldErrors)).toEqual(['sms.senderId']);
     });
   });
 });

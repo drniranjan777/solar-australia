@@ -18,6 +18,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { PageQueryDto } from '../../../../common/http/pagination';
@@ -96,12 +97,13 @@ export class SmsSettingsDto {
   @IsIn(SMS_PROVIDER_OPTIONS)
   provider!: (typeof SMS_PROVIDER_OPTIONS)[number];
 
-  /** 3–11 letters, digits or spaces (alphanumeric sender ID) or an E.164 number. */
-  @ApiProperty({ example: 'Solara' })
+  /** 3–11 letters, digits or spaces (alphanumeric sender ID) or an E.164 number. May be blank with Sandbox only. */
+  @ApiPropertyOptional({ example: 'Solara' })
   @Transform(trim)
+  @ValidateIf((dto: SmsSettingsDto) => dto.provider !== 'sandbox' || !!dto.senderId)
   @IsString()
   @Matches(/^(?=.*[A-Za-z0-9])[A-Za-z0-9 ]{3,11}$|^\+[1-9]\d{7,14}$/, { message: 'Use 3–11 letters, digits or spaces, or a number in international format such as +61412345678.' })
-  senderId!: string;
+  senderId?: string;
 
   /** Write-only provider key (required when the provider is not Sandbox and none is stored). */
   @ApiPropertyOptional({ writeOnly: true })

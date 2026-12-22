@@ -14995,10 +14995,10 @@ export interface components {
             /** @enum {string} */
             provider: "sandbox" | "twilio";
             /**
-             * @description 3–11 letters, digits or spaces (alphanumeric sender ID) or an E.164 number.
+             * @description 3–11 letters, digits or spaces (alphanumeric sender ID) or an E.164 number. May be blank with Sandbox only.
              * @example Solara
              */
-            senderId: string;
+            senderId?: string;
             /** @description Write-only provider key (required when the provider is not Sandbox and none is stored). */
             apiKey?: string;
             /** @example 0 */
