@@ -1,0 +1,44 @@
+{
+  "name": "Solara",
+  "version": "3.0",
+  "locale": "en-AU",
+  "currency": "AUD",
+  "dimensions": {
+    "desktopWidth": 1440,
+    "handsetWidth": 390,
+    "handsetMinHeight": 844,
+    "mobileExportScale": 2,
+    "minimumTouchTarget": 48
+  },
+  "typography": {
+    "family": "Inter",
+    "weights": [
+      400,
+      700
+    ],
+    "desktopTitle": 29,
+    "sectionTitle": 18,
+    "body": 14,
+    "caption": 12
+  },
+  "colour": {
+    "ink": "#112f39",
+    "teal": "#006e61",
+    "navigation": "#102d37",
+    "muted": "#59707a",
+    "border": "#dfe7e9",
+    "accent": "#ffdb70",
+    "softGreen": "#e1f5ee",
+    "danger": "#b53136",
+    "page": "#f2f6f7"
+  },
+  "state": {
+    "green": "Complete and synced",
+    "red": "Incomplete, rejected or blocked",
+    "amber": "Queued or pending review",
+    "blue": "In progress or informative",
+    "neutral": "Not required, future or locked"
+  },
+  "icons": "Lucide",
+  "implementation": "Use the CSS for exact screen styling. Pair each status colour with text and an icon."
+}

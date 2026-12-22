@@ -1,0 +1,941 @@
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       1
+MELBOURNE  /  VICTORIA
+PRODUCT & DESIGN     03
+Solar installation &
+STC management
+Business requirements and UI specification
+Prepared by Nexonweb Solution for stakeholder review. Solara is the working product name. The package 
+covers two web portals, an iOS and Android field app, and a restricted signing link.
+Core decision
+Super Admin publishes one set of task definitions for all companies. A Company Admin 
+creates each job, selects equipment and assigns the resulting tasks to authorised 
+people.
+How one job moves through the system
+Step
+Responsible person
+What changes
+01  Set up
+Super Admin
+Publish a plan, STC rate, equipment catalogue and versioned 
+checklist.
+02  Assign
+Company Admin
+Save the job and site. Choose models, confirm the team and 
+issue assignments.
+03  Record
+Field team
+Collect original photos, serials and stage evidence. Resolve 
+gaps before leaving.
+04  Review
+Reviewer and signers
+Validate documents, manage corrections and sign the correct 
+version.
+05  Export
+Company Admin
+Approve the report, confirm any service fee and download the 
+evidence pack.
+Reading guide
+Pages 2–4 define scope, reference observations and permissions. Pages 5–12 describe operations from 
+administration through export. Pages 13–15 cover design and engineering. Pages 16–18 contain acceptance 
+tests, sources and decisions.
+The screen register maps each S, C or M identifier to its design, BRD section and prototype route. All names, 
+prices, locations and data in the prototype are illustrative.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       2
+01    /    PRODUCT SCOPE
+What changes in version 3
+The pilot covers small-scale solar photovoltaic installations (PV) and combined PV with battery installations 
+(PVB) in Victoria. STC means small-scale technology certificate. The platform prepares evidence and 
+estimates for external processing.
+Priority
+Decision and change from version 2
+Required • ownership
+Centralise task creation and equipment maintenance. Give each company a read-
+only catalogue, its own users, custom roles and assignment controls.
+Required • site proof
+Display each photo with its capture time, location, GPS accuracy and distance from 
+the confirmed site. Preserve original evidence through review.
+Required • recovery
+Use a red alert for incomplete or returned work, a green check for completion, 
+and explicit instructions for a permissible correction. Keep the original attempt.
+Required • billing
+Let Super Admin manage estimated and paid STC totals, set a price in AUD or cents 
+per STC, and see usage by company and plan.
+Retained • v2
+Keep signatures, document checks, certificate estimate, job history, payment and 
+notification settings, company plans, audit trail and PDF export.
+Proposed additions
+Add version locking, a preview of import errors, role-specific home screens, offline 
+uploads, duplicate checks, review holds and a ledger of adjustments.
+Outside the pilot
+No certificate trading, creation in the REC Registry, government submission, 
+settlement, inspector dispatch or sales quotation engine. Billing covers the 
+platform’s own services.
+Visible options that need a separate decision
+Keep battery-only jobs, solar water heaters (SWH), PRC listings, other schemes and external trade statuses 
+disabled. The reference menus show these options. Each needs its own fields, evidence, rules and 
+contractual scope before release.
+Pilot measures
+Count first-pass approvals divided by first submissions, incomplete serial sets per job, returns by reason and 
+median time from assignment to export. Track upload retries, paid units and duplicate charges separately. 
+Establish a baseline during the pilot.
+Release gate
+Approve the checklist, calculation tests, terms of use and evidence pack with the 
+Australian business owner and its compliance adviser before live use.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       3
+02    /    REFERENCE REVIEW
+What the demonstration shows
+These observations use the three screenshots and selected frames and audio from the 37 minute 48 second 
+recording. Times are elapsed. The mobile flow and Super Admin controls are design proposals derived from 
+the brief and v2.
+Time
+Observed detail
+Design response
+00:18
+Partner, retailer, reference, required 
+installation date, client type and contacts, 
+address lookup and map.
+C03–04 save an incomplete draft. Require 
+the missing fields before assignment.
+00:45 / 00:53
+Model search, minimum panel warning, 
+inverter selector, manual address, grid 
+options, NMI and alternate postal address.
+C04–05 show the conditional fields. Keep 
+grid status separate from the job type.
+01:20–02:10
+Approval and expiry, brand, quantity, 
+inverter series, size and linked battery 
+question. Battery control and settings 
+questions.
+S08–10 own listing data. C05 records a 
+dated copy and separate energy units.
+02:10–02:51
+New, replacement, additional or extension. 
+Building use, storeys, mounting, period, past 
+failures and multiple systems.
+C06 requests relevant history. Restrict the 
+period to approved options for the 
+installation date.
+03:00–05:10
+STC list, team, documents, requirements, 
+verification flags, start selfie, checklist 
+counts and photo distance.
+C02, C09–14 add task status, pin accuracy 
+and distance beside the original image.
+07:20–10:06
+Serial image grid and full-size label, mid-
+stage rails selfie and end selfie near inverter.
+C13–14 and M06–14 retain one scan record 
+per unit. Respect the actual work stage and 
+safety rules.
+11:50–16:39
+Four signature slots, empty certificate item, 
+CES form, STC form and other documents. 
+Default version and download.
+C16–17 and C34 add request expiry, 
+versioning and the external certificate 
+review.
+18:30–22:40
+System size, STC value and form pack. A 
+separate proposal shows 65 PV and 154 
+battery units at A$37.
+C19–20 keep the quote example separate 
+from the service fee.
+23:30–24:20
+PVB audit issue, five of six battery scans, 
+module, inverter and hazard labels. 
+Overview shows signature status.
+C12, C15 and M10–16 block completion and 
+identify the missing unit.
+25:10–37:48
+Job filters, selected totals, external status 
+fields, another jobs portal near 28:57 and a 
+40-cent example near 35:45.
+C02, C33 and S06 keep useful filters and 
+make the price configurable. Reference 
+figures are illustrative.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       4
+03    /    ACCESS CONTROL     •     S01, S20, C24–26, C37, M01–02
+Who may act on a job
+Each request must check the authenticated company, user permissions, assignment and job state. A role 
+name alone cannot authorise a regulated action. A user may hold multiple roles if the business permits the 
+combination.
+Role
+Allowed actions
+Boundary
+Platform Super 
+Admin
+Create and suspend companies. Publish 
+templates, catalogue, prices and rules. 
+Review platform usage.
+No routine access to customer 
+evidence. Use a separate, approved 
+support grant.
+Company Admin
+Create jobs and roles, invite users, assign 
+standard tasks, review and pay where 
+authorised.
+Cannot author checklists, edit the 
+catalogue, change prices or access 
+other companies.
+Technician
+Use mobile login, view assigned jobs, add 
+permitted site photos and scans.
+Cannot sign as the accredited installer 
+through a technician permission.
+Installer
+Record the required stages, serials and 
+declarations for assigned work.
+Must hold applicable verified 
+credentials. Preserve personal 
+attribution.
+Designer / electrician
+Review the relevant design or electrical 
+details. Sign the applicable declaration.
+Only their own role and version. 
+Restrict field and document access.
+Reviewer / finance
+Separate permission sets for evidence 
+review, return, approval, checkout and 
+invoice download.
+No pricing rights. Propose independent 
+review for the submitter’s own work.
+Customer
+Review the specified declaration and sign 
+on device or through a restricted link.
+No internal job navigation, team 
+records, billing or unrelated 
+documents.
+Create a role and grant mobile access
+The Company Admin names a role and selects actions by module, web or app access and scope. Deny new 
+permissions by default. Check the proposed role against the administrator’s own grant rights. Reserve 
+platform permissions at the API and database layers.
+Invite a user by verified email or mobile. Record licence type, accreditation, scope, expiry and evidence 
+where needed. Require activation, session revocation on removal and reassignment of open work. Never 
+send a reusable password.
+Control test
+A Company Admin attempting to create a task definition through an API receives a 
+denial. An assigned technician can open their own capture task only.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       5
+04    /    SUPER ADMIN     •     FR-18–23     •     S02–07, S14–21
+Company and plan controls
+The platform overview shows active companies, paid STC units, net service revenue and failures. Drill down 
+by date, company, job type and plan. Count customer certificate estimates separately from paid usage.
+Module
+Required behaviour
+Company lifecycle
+Record legal and trading names, ABN where applicable, contact, initial admin, 
+timezone, plan, start and end dates. Invite, activate, suspend, renew, reactivate or 
+archive. Require a reason for access changes.
+Expiry and suspension
+Show advance warnings. Proposed restricted mode blocks new assignments and 
+exports. Protect pending uploads and arrange authorised recovery of field work. 
+Revoke compromised users immediately.
+Plan builder
+Name the version, billing cycle, validity, user limit, included units, overage, feature 
+flags and eligible job types. Preview affected companies before publication. 
+Prevent overlapping effective periods.
+Unit pricing
+Enter a non-negative amount using cents or AUD. Store whole cents and echo 
+both units. Reject fractional cents under the pilot policy. Preview PV, battery and 
+blended totals. New prices apply prospectively.
+STC controls
+Manage calculation rule versions, allowed dates, regions, valid inputs and 
+reference tests. Show estimated, reserved, billed, reversed and available units per 
+tenant. Require a reason and approval for an adjustment.
+Gateway
+Separate sandbox and live settings. Store secret references, verify webhook 
+signatures, test connectivity, inspect event history and reconcile charges and 
+refunds.
+Communication
+Set sender identity, mail and SMS providers, reminder schedule and templates. 
+Preview variables, test delivery, show redacted logs and retry failed notifications 
+safely.
+Support and audit
+Record request, scope, tenant approval, expiry and every file access. Allow early 
+revocation. Log before and after values for non-secret changes, actor, reason, time 
+and correlation ID.
+What the reports count
+Group paid usage by rate version. Sum captured charges less refunds to show net platform receipts. Show 
+tax separately once agreed. Exclude pending and failed attempts. Use the transaction date for cash reports 
+and the installation date for operational reports.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       6
+05    /    MASTER DATA     •     FR-04, FR-22     •     S08–13
+One catalogue and one task library
+A Super Admin can create, edit, search, filter, export and retire models. All companies search the same 
+published versions. A missing model creates a request to the platform team. It cannot be typed into a live job 
+as an approved item.
+Master
+Minimum fields and safeguards
+Product identity
+Equipment category, manufacturer, brand, series, exact model and variant, listing 
+ID, source, approval and expiry dates, status, effective version and last verification. 
+Preserve spelling and leading zeros.
+Technical fields
+Panel W, inverter nominal AC kW, MPPT information and permitted loading where 
+verified. Battery nominal and usable kWh, module count, supported configuration 
+and serial unit. Preserve the unit with each value.
+Import / export
+Download the CSV template. Map columns, check types, dates and duplicate 
+identities, then show inserts, revisions, unchanged lines and blocked rows. Export 
+row errors. Commit the validated batch once and retain the source hash and 
+change log.
+Revision
+Use category, manufacturer, model and variant as a candidate key. Resolve 
+conflicts by listing ID. Retire instead of deleting used records. Revalidate at the 
+actual installation date and flag stale snapshots for review.
+Task definition
+Set code, label, instructions, display order, job type, stage, evidence type, role, 
+minimum or per-unit count, dependencies, location policy and correction policy. 
+Reject cycles and impossible counts.
+Template publication
+Preview PV and PVB with realistic quantities. Publish an effective version for all 
+companies. Record author, approver and change note. Existing jobs retain their 
+version unless a reviewed migration records the difference.
+Instantiation
+The service creates job tasks automatically from the published template. Company 
+staff select assignees and due times. They cannot add, remove, rename, waive or 
+reorder global requirements.
+Example of a quantity rule
+Six battery modules create six distinct serial slots. Five unique scans leave one red alert. A technically 
+inapplicable row displays “Not required” with a reason. A 0/0 row must never look like a successful 
+inspection.
+Source control
+An imported row is a catalogue entry. Confirm the applicable product listing and date 
+before treating it as eligible. Record source outages as pending verification.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       7
+06    /    COMPANY ADMIN     •     FR-01–05     •     C01–11, C31–33
+Create and assign a job
+The first operational action is New job. Users can save a partial draft and return without losing selections. 
+Issue a unique job number once. Warn about duplicate references and similar site, date and equipment 
+combinations before dispatch.
+Step
+Fields, interaction and validation
+1  Job and customer
+Choose PV or PV + battery, authorised partner and retailer. Enter job name, 
+company reference and installation date in DD/MM/YYYY. Select a customer or 
+add an individual or organisation with name, contact, phone, mobile and email. 
+Explain any missing contact channel.
+2  Address and grid
+Search an Australian address or enter unit type and number, street number, name 
+and type, suburb or town, state and postcode. Offer different postal details. 
+Confirm the map pin with map, satellite, recenter and full-screen controls. Store 
+coordinates and pin history.
+Grid branch
+Show grid without battery, grid with storage, or stand-alone. Collect applicable 
+National Metering Identifier (NMI), meter number and grid application reference. 
+Disable inapplicable grid identifiers. Flag a grid and equipment conflict.
+3  Equipment
+Find active models by brand, partial model or series. Add multiple lines with 
+positive integer quantities. Require panel and inverter for PV. Add linked battery 
+data for PVB, including aggregated control and whether manufacturer defaults 
+changed.
+Capacity check
+Sum panel quantity × W ÷ 1,000 for DC kW. Sum nominal AC kW separately. 
+Report nominal and usable battery kWh independently. Surface loading warnings 
+only against validated manufacturer limits.
+4  Classification
+New, replacement, additional or extension. Record previous system and removed 
+units if relevant. Capture building status, residential, school or commercial use, 
+storeys, mounting, allowed deeming period, previous failed claim, multiple units at 
+the address and notes.
+5  Team and tasks
+Choose one or more installers, designer, electrician and technicians. Validate role, 
+access, credentials, expiry, schedule and stage ownership. Assign generated tasks 
+with due dates and notify each recipient.
+6  Confirm
+Review customer, site, equipment, applicable checklist, estimate and team. Link 
+errors to their fields. Prevent assignment until required details pass. Log 
+reassignment and notify the former and new owners.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       8
+07    /    FIELD APP     •     FR-06–09     •     M01–14, M22–26
+Capture evidence at the right stage
+Show today’s assigned jobs and the last sync time. Opening a job reveals the address, directions, contacts, 
+system, crew and the next required task. Download the current job version for offline use before travel.
+Stage
+What the app requests
+When the user may continue
+Arrival
+Explain camera and precise location use. 
+Confirm the site on a map. Capture the 
+installer at the letterbox or property front and 
+a separate property view.
+Match the active job and current 
+installer. Show location quality and time. 
+Provide a permissions recovery path.
+Site baseline
+Record switchboard, meter box when 
+applicable and rear panel label. Allow one 
+photo of a shared enclosure only when the 
+template permits it.
+Warn about blur and unreadable labels. 
+Keep automated checks advisory and 
+allow manual review.
+PV and inverter
+Scan each panel. Capture inverter model 
+label, each serial and installed inverter. 
+Accept barcode or QR and retain the original 
+frame.
+Count distinct accepted units against 
+each model and quantity. Require a 
+reason and original label for any 
+authorised manual correction.
+Mid-installation
+Record the responsible installer with the 
+actual rails or racking visible at that stage. 
+Collect battery-stage evidence where 
+applicable.
+Hold missing time-sensitive evidence for 
+review. Never suggest reconstructing an 
+earlier stage.
+Battery branch
+Capture applicable approved model and 
+module labels, every required serial, hazard 
+labels and installed battery. Record the actual 
+module or system relationship.
+Show counts such as 5/6. A missing 
+module prevents final approval. Confirm 
+exact battery requirements with the 
+business owner.
+Completion
+Show installed panels, inverter and applicable 
+battery. Record the actual commissioning 
+stage and responsible installer.
+Do not instruct anyone to energise 
+equipment for a photograph. Follow 
+authorised inspection and testing 
+requirements. [2, 3]
+Before leaving the site
+Display a local completeness check even when offline. Separate missing captures from files waiting to 
+upload. Let the user submit synchronised field work for office checks while signatures and certificates remain 
+outstanding. Final approval has stricter gates.
+Product rule
+Use the in-app camera for site evidence and disable gallery import. Reserve file upload 
+for documents and authorised recovery of genuine originals.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       9
+08    /    EVIDENCE     •     FR-06–09, FR-12     •     C12–15, M05–16
+Location, sync and corrections
+The photo viewer places the image beside a site map, the capture point and a readable distance. On phones, 
+keep the location summary immediately beneath the image. A location reading supports review and cannot 
+establish identity by itself.
+Record or event
+Required behaviour
+At capture
+Save asset ID, job, task, attempt, user, device reference, original image hash, 
+device time with offset, UTC equivalent, coordinates, reported accuracy, fix age, 
+site-pin version and connectivity. Record server receipt separately.
+Distance
+Calculate straight-line geodesic metres between the confirmed site and the 
+capture, on device and again on the server. Keep unrounded values. Display e.g. 
+18 m from site, accuracy ±6 m, 10:42 AEDT. Map both markers.
+Uncertain position
+Missing, stale or coarse fixes show Retry GPS and a reason. Distinguish poor 
+accuracy from distance outside the permitted radius. Flag clock drift or location 
+anomalies. Never substitute the job pin for a measurement.
+Offline
+Encrypt cached files. Persist an upload queue through restarts, resume in parts, 
+compare checksums and acknowledge the original ID once. Display queued, 
+uploading, failed and synced. Retry without changing capture time or location.
+Conflict
+If the job, assignment or template changed while offline, preserve the asset in 
+restricted review. Do not merge silently. Purge local copies after confirmed 
+retention conditions and authorised sync.
+Return
+The reviewer selects the precise requirement and attempt, reason, instructions, 
+owner and deadline. Notify the assignee. Retain accepted unrelated work. Reopen 
+dependent signatures and reports if their content changed.
+Resubmit
+Allow a current-stage retake while the activity is genuinely underway, a corrected 
+serial linked to its source image or receipt of a missing original document. Record a 
+new attempt and return it to the reviewer.
+Missing historic proof
+If a required installation stage has passed, block staged retakes and backdating. 
+Escalate for assessment of authentic contemporaneous records or mark eligibility 
+unresolved. A reviewer cannot fabricate a pass. [2]
+Example only
+The prototype illustrates a 50 m site radius and 20 m accuracy limit. These are 
+configurable pilot values, subject to approval and field testing.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       10
+09    /    REVIEW     •     FR-10–13     •     C09, C15–19, C30, C34, M15–21
+Signatures, certificates and approval
+Keep field completion, verification, internal approval, report generation and external registry status 
+separate. A completed photo task does not guarantee a certificate. Send a notification for each return, 
+signature request, expiry and decision.
+State or control
+Condition and next action
+Draft → Assigned
+Company Admin confirms the validated job and team. First accepted field activity 
+starts In progress. Record who changed each state and when.
+Field work → Checks
+Synchronise required evidence and reconcile serials. Office staff may review 
+individual items early. Keep unresolved alerts visible in the review queue.
+Signature requests
+Maintain cards for installer, designer, electrician and customer. Show required 
+wording, job version and role. Collect professional signatures first and then the 
+customer unless a permitted exception is documented and approved.
+Signing channels
+Support in-person finger signing with a private handover view, or email and SMS 
+links. Offer an app link with a browser fallback. Check the signer, token expiry, job 
+and role. Log consent version, time and document hash. Invalidate previous tokens 
+on resend, use or material change.
+Documents
+Group external Certificate of Electrical Safety (COES, labelled CES in the reference), 
+STC form and other files. Record type, issuer reference, upload date, uploader, 
+scan result, version, default and review status. Issue no statutory certificate. [3]
+Review → Rework
+Reviewer records a reason and owner. Red items open the correction flow. Track 
+every version and decision. Resubmission updates only affected tasks and their 
+dependencies.
+Review → Approved
+Require all applicable items accepted, verified equipment and installation checks, 
+correct serial counts, current signatures, applicable certificates, no unresolved 
+holds and current estimate. Record the approving reviewer.
+Approved → Exported
+Confirm any required payment. Generate one versioned pack and log download. 
+An authorised material edit reopens checks and preserves prior exports as 
+superseded.
+PDF evidence pack
+Include job and address, site map, people and credentials, model snapshots, serial index, captioned evidence 
+with local time and GPS, signatures, document references or attachments, separate STC estimates, rule 
+version, reviewer and generation timestamp. Watermark drafts and restrict access to original assets.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       11
+10    /    ESTIMATES     •     FR-14–15     •     S06–07, C20
+Keep three figures separate
+The business needs an indicative certificate quantity, an optional external value and a platform service fee. 
+Each has its own inputs, source and version. The worked example below reproduces the commercial 
+discussion, without certifying a particular installation.
+Example from the discussion
+Calculation
+Result
+PV and battery estimates
+65 PV + 154 battery
+219 STCs
+PV value at A$37
+65 × A$37
+A$2,405.00
+Battery value at A$37
+154 × A$37
+A$5,698.00
+Combined indicative value
+219 × A$37
+A$8,103.00
+Illustrative customer balance
+A$22,450 incl. GST less A$8,103
+A$14,347.00
+Platform fee at 40 cents
+219 × 40 cents = 8,760 cents
+A$87.60
+Calculation requirements
+For PV, validate the system class, eligible capacity, postcode or zone, actual installation date and permitted 
+deeming period. For batteries, use applicable capacity, configuration, eligibility, date band and taper. 
+Validate results against the Clean Energy Regulator (CER) calculator. [1]
+For the battery rule effective from 1 May 2026, the CER describes a taper across usable capacity bands up to 
+14, above 14 to 28 and above 28 to 50 kWh. Version the factors, boundaries and rounding. Never derive 
+entitlements from the sales proposal. [1]
+Record inputs, reference source, rule version, result by component, rounding details, user and timestamp. If 
+the applicable rule is missing or unverified, display “Estimate unavailable” and block charging. Do not silently 
+use zero.
+Count management and recalculation
+A Super Admin publishes verified rule changes. A material edit invalidates the estimate and produces a 
+comparison with the old version. Require a reason and second review for a manual reconciliation. A credit 
+adjustment can never change the underlying evidence or certificate estimate.
+Illustration
+The external quote illustrates the A$37 example. The 40-cent fee is a separate 
+discussion example. Neither price is a commitment. GST on service fees remains open.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       12
+11    /    BILLING     •     FR-16–21, FR-23     •     S14–19, C21–23, C35–36
+Charge once and reconcile the result
+Proposed pilot policy bills a company at its first approved final export. Quotes, field corrections, draft 
+previews and repeat downloads of the same paid version do not trigger a fresh charge. Confirm this policy 
+before launch.
+Event
+System action and evidence
+Quote
+Snapshot the eligible unit count, PV and battery rates, allowance, credit balance, 
+fee in cents, tax policy and expiry. Show the exact amount before checkout. 
+Requote expired or changed jobs.
+Reserve
+Lock the billing event and reserve available credits atomically. Prevent negative 
+balances and overlapping reservations. Create a hosted payment session only for 
+the shortfall.
+Pending
+Display pending until a signed event or authenticated provider lookup confirms 
+the matching merchant, job, currency, payment ID and amount. A browser return 
+alone cannot unlock the report.
+Success
+Post an immutable ledger entry, consume the reservation once, mark the event 
+paid and create the receipt. Use the same event for export retries after a PDF 
+failure.
+Failure or cancellation
+Preserve the approved job, release unused reservations when safe, explain the 
+failure and allow a retry. Check for a delayed success before creating another 
+payment.
+Refund or reversal
+Require permission, original reference, reason, amount and approval. Cap 
+cumulative refunds at the captured amount. Append a reversal, reconcile any 
+credits and retain the original record.
+Changed job
+Reopen material review, compare billable units to paid units and request 
+agreement to a delta or credit. Never bill all prior units again automatically.
+Reports
+Show opening credits, purchases, grants, holds, used units, reversals, expiry and 
+closing availability. Reconcile gateway totals daily by provider reference. Export 
+company-scoped transactions and invoice copies.
+Payment and notification failures
+Use provider-hosted collection and store no card security data. Process webhook IDs once, handle out-of-
+order messages, route unmatched payments to a reconciliation queue and retry notification delivery 
+independently of the payment.
+Decision
+Agree the gateway, tax display, minimum charge, tiers, prepaid expiry, refund 
+entitlements and whether PV and battery rates may differ.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       13
+12    /    UI SYSTEM     •     SCREEN REGISTER AND PROTOTYPE
+How the interfaces behave
+Use Australian English, day-first dates, AUD, local site time with zone and metric units. The desktop portals 
+share navigation and data patterns. The app prioritises one-handed operation in bright light and unreliable 
+connectivity.
+Surface
+Navigation and interaction
+Super Admin • S
+Lead with usage and exceptions. Group subscription settings, product records, 
+common tasks, payment controls and audit. Require a preview for changes 
+affecting multiple companies.
+Company Admin • C
+Lead with jobs, blockers and today’s crew. Keep search and filters when returning 
+from a job. Select permitted rows to show job count, STCs and estimated fees. 
+Provide a date, type and installer filter and clear selection on filter changes.
+Job workspace
+Keep the job ID, type and state visible. Use tabs for overview, team, equipment, 
+requirements, photos and serials, signatures, documents, audit and report. Show 
+the task list beside the gallery. Preserve context on returning from a photo.
+Field app • M
+Show the next task on a card, persistent sync status and large controls. Open 
+directions and calls only on user action. Show the assignment, capture instruction 
+and progress before the camera. Confirm the image, GPS and time together.
+Customer link
+Use a focused mobile web view with job summary, consent, sign, clear, decline 
+and confirmation. For expired links, provide a new-request path without revealing 
+private information.
+State, accessibility and recovery
+Visual state
+Meaning and interaction
+Green check
+Completed and synced. Keep review and approval states separately labelled.
+Red alert
+Missing, overdue, rejected or blocked. Describe the reason and next permitted 
+action.
+Amber / blue
+Queued, pending review or in progress. Avoid a false success before 
+acknowledgement.
+Neutral
+Not required, not started in a future stage, or locked. Give a reason for locked 
+actions.
+All screens
+Pair colour with text and icons. Target 4.5:1 standard text contrast, 48 logical pixel 
+touch areas, keyboard operation, visible focus, accessible labels and text scaling. 
+Announce errors and preserve form input on retry.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       14
+13    /    ENGINEERING     •     DELIVERY CONSTRAINTS
+Architecture and operational targets
+Use separate React + Vite web interfaces for the platform operator and company users, a Flutter app for 
+Android and iOS, Node.js services and PostgreSQL. Share identity, policy decisions and versioned data 
+through authenticated APIs.
+Layer
+Responsibilities
+Web
+React with Vite and proposed TypeScript. Use role-based routes, form validation, 
+accessible tables, deep links, confirmation screens and signed downloads. The 
+customer signing page uses a separate restricted session.
+Flutter
+Use camera, barcode and QR capture, precise location permissions, encrypted 
+local storage, background sync and device-aware session revocation. Test on 
+physical iOS and Android devices.
+Node.js
+REST endpoints for identity, configuration, jobs, evidence, signing, review, billing 
+and reports. Use workers for file checks, notification retries, reconciliation and PDF 
+generation. Queue work via a transactional outbox.
+PostgreSQL
+Use tenant keys, scoped references, row-level security as a second layer, unique 
+version constraints and transactions for ledger and workflow changes. Keep 
+common master versions separate from tenant data.
+Private file storage
+Use opaque object keys, expiring signed URLs and per-object authorisation. 
+Preserve original evidence, generate separate previews, scan documents, verify 
+hashes and record access.
+Integration boundaries
+Select geocoding and maps, hosted payments, mail, SMS, push and catalogue 
+sources after procurement. Show service outages and retry options. Support a 
+manually confirmed site pin if address lookup fails.
+Operations
+Separate development, test and production. Prefer an approved Australian region. 
+Use TLS, encryption at rest, managed secrets, MFA for administrators and 
+redacted logs. Record consent, purpose and access to location data.
+Proposed service targets
+Target 99.9% monthly availability and a 95th percentile below two seconds for normal API requests, 
+excluding uploads and third-party delays. Test interrupted uploads and recovery. Take daily backups, 
+rehearse restoration and agree recovery time, data loss limits and retention by record class.
+Privacy
+Collect location at relevant work events. Avoid continuous tracking. Define notice, 
+retention, lawful access, export and deletion procedures before enabling live users.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       15
+14    /    DATA & INTERFACES
+Data records and API boundaries
+Resolve tenant identity from the session. Authorise every record, file and export using its owner and scope. 
+Store instants in UTC and keep the site timezone. Preserve date-only fields. Use immutable versions for 
+published rules, evidence and financial history.
+Domain
+Key entities and relationships
+Identity
+Tenant → membership → role grants. Credential history and assignment link 
+people to jobs. Support grants specify tenant, purpose, scope and expiry.
+Master data
+Product → listing version. Template → task definition version → dependency. Rule 
+set → approved test case. Plan → rate version → tenant subscription.
+Work
+Customer → site → job → equipment snapshot and team. Job task references a 
+template version, assignee, deadline and calculated required quantity.
+Evidence
+Task → attempt → asset, GPS fix and serial record. Link issue, reviewer decision, 
+signature, external document and report to the applicable version.
+Commercial
+Calculation → fee quote → reservation → payment or credit entry → invoice and 
+reversal. Notification event and audit log reference the triggering action.
+Representative REST operations
+Endpoint group
+Required control
+POST /companies, /plans, /rates
+Platform permission, change reason and effective date.
+POST /catalogue/imports, 
+/templates/{id}/publish
+Preview before commit. Unique source hash and version.
+POST /jobs, /jobs/{id}/assignments
+Validate the job and materialise standard tasks once.
+POST /tasks/{id}/attempts, /serials
+Require active assignment, capture metadata and a retry 
+key.
+POST /jobs/{id}/signatures, /documents
+Bind consent and document versions to this job only.
+POST /jobs/{id}/reviews, /reports
+Check prerequisites and state transition on the server.
+POST /jobs/{id}/estimates, /billing/checkout
+Snapshot rules and lock the billing event.
+POST /webhooks/payment
+Verify payload and signature. Deduplicate provider event 
+IDs.
+Use record versions to reject stale updates. Return field errors for invalid input, a conflict for stale data and a 
+retry reference for temporary outages. Do not disclose other tenants’ identifiers.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       16
+15    /    USER ACCEPTANCE
+Acceptance tests for the pilot
+Use synthetic jobs in staging. Run positive and negative paths on both mobile platforms and each portal. 
+Record the job, template, expected result, actual result and evidence for every test.
+Test
+Scenario
+Pass condition
+T01
+Publish a new checklist while two 
+companies have jobs in progress.
+Both companies get the same version for new jobs. 
+Earlier jobs retain their original list. Company authoring 
+fails.
+T02
+Import two identical models, an expired 
+model and one valid revision.
+Preview identifies each conflict. Only the approved 
+batch is published. Replay does not duplicate models.
+T03
+Create a PV job and a PVB job. Leave the 
+date blank and switch to stand-alone.
+Draft saves. Assignment identifies missing fields. NMI is 
+conditional. Battery tasks appear only when applicable.
+T04
+Assign an expired installer and try 
+another company’s photo URL.
+Credential failure prevents dispatch. Cross-company 
+access and unauthorised support access are denied.
+T05
+Capture offline, restart, move away, 
+then retry twice.
+One original record remains. Its GPS, accuracy and local 
+capture time are unchanged. Server receipt is separate.
+T06
+Test 22 panel serials with one duplicate, 
+then five of six batteries.
+Both prevent approval. A valid missing unit clears only 
+that issue. Serial images and history remain attached.
+T07
+Return one invalid serial and a missed 
+historic stage selfie.
+Serial correction allows resubmission with a reason. The 
+historic stage goes to compliance review. No backdating.
+T08
+Change signed data and try an expired or 
+reused signing link.
+Affected declarations are invalidated. Link reuse fails. 
+Re-signing creates a new version.
+T09
+Compare CER fixtures at date and 
+capacity boundaries. Remove the 
+matching rule.
+Each verified result matches the reference. Missing rules 
+block billing. Old calculations remain readable.
+T10
+Use 219 units at 40¢. Fail, retry and send 
+a duplicate success.
+Failure keeps paid export locked. One A$87.60 charge 
+and receipt are posted, before any separate tax.
+T11
+Export, download again, change material 
+data and reopen.
+One paid event for the original. New review and a 
+versioned report follow. The prior pack remains 
+traceable.
+T12
+Reverse a payment, suspend access and 
+restore a backup.
+Net totals reconcile, permissions remain enforced and 
+files match their database records.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       17
+16    /    REFERENCE BASIS
+Sources and Australian checks
+The supplied business requirements and the current brief determine product scope. The recording 
+demonstrates a reference workflow. The official guidance below informs checks that require validation 
+before the pilot.
+Supplied material
+Solar_STC_BRD_v2(1).docx, all 13 sections. Requirements FR-01–23 are retained and expanded in this 
+version. The latest brief resolves task ownership and specifies Flutter, React with Vite, Node.js and 
+PostgreSQL.
+16-12-2026_16_47-Tab(1).webm, duration 37:48. The observation log on page 3 records timestamped 
+samples. Screenshots image(20261217-131901).webp, image(20261217-131837).webp and 
+image(20261217-131907).webp show the create-job form, equipment and grid options.
+Official references reviewed for this draft
+[1] Clean Energy Regulator • STC entitlement calculations  Check the correct system category, applicable date 
+and capacity rules. Test the 30 April / 1 May 2026 boundary and subsequent date changes. Use official 
+reference results to approve each rule version.
+[2] Clean Energy Regulator • Solar installers and designers  Check installer attendance, photographic proof and 
+timing. A later visit must never be presented as contemporaneous installation evidence.
+[3] Energy Safe Victoria • Certificates of Electrical Safety  Confirm the work classification, external inspection and 
+certification process before finalising commissioning prompts. Never use the app as authority to connect 
+equipment.
+[4] Clean Energy Council • Product programme reports  Use this as context for product categories. Obtain the 
+approved model-level records, applicable dates and update rights before enabling real product selection.
+Limit of the review
+This design does not certify regulatory compliance. The location tolerances, scanning policy, role 
+permissions, signature sequence, billing event and release controls are proposed product choices. The client 
+must verify eligibility, evidence obligations, retention and declaration wording for its intended process.
+SOLARA     /     AUSTRALIA
+BUSINESS REQUIREMENTS      •      V3.0
+NEXONWEB SOLUTION     /     17 DEC 2026
+FOR REVIEW       /       18
+17    /    DELIVERY & SIGN-OFF
+Decisions before implementation
+The designs use sample data so stakeholders can review the workflow now. Record approvals against a 
+named version. Resolve the following decisions before configuring the corresponding production feature.
+Owner
+Decision required
+Evidence of agreement
+Business lead
+Confirm PV and PVB pilot, service area, partner 
+and retailer model, modules deferred and working 
+brand.
+Signed scope and prioritised 
+backlog.
+Compliance lead
+Approve installation-stage tasks, battery labels, 
+serial unit, multiple installers, exceptions, COES 
+handling and field safety prompts.
+Approved task matrix and 
+sample evidence pack.
+Scheme specialist
+Confirm eligibility rules, product source, 
+calculation rounding, date windows and correction 
+process.
+Reference calculator results and 
+boundary test fixtures.
+Operations
+Confirm role grants, reminder cadence, distance 
+and accuracy tolerances, supported devices and 
+escalation path.
+Pilot roster, sample jobs and 
+field trial results.
+Finance
+Set cents per STC, billing trigger, gateway, 
+invoices, tax, validity, refunds, plan expiry and 
+credit policy.
+Approved pricing table and 
+reconciled sandbox payment.
+Privacy and IT
+Approve data retention, consent text, cloud 
+region, service vendors, recovery objectives and 
+support access.
+Data handling and recovery plan.
+Suggested delivery order
+1. Approve the roles, sample job and evidence requirements. Build tenant access, master data and job 
+creation.  2. Pilot the camera, serial capture and offline queue with field staff.  3. Add signatures, document 
+checks and review.  4. Validate estimates, payments and exported packs.  5. Run the acceptance tests and 
+stage rollout by company.
+Client review
+Decision     
+  Approve for build        
+  Approve with changes        
+  Review again
+☐
+☐
+☐
+Name and role   ____________________________________      Date   __________________
+Comments   ___________________________________________________________________
+Handoff
+Use the numbered screen register and offline prototype alongside this document. The 
+design package contains sample interactions. Production APIs and live integrations are 
+a separate implementation phase.

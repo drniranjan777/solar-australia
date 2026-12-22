@@ -1,0 +1,44 @@
+# Local infrastructure for development (optional).
+# The API can also run with zero installs using the embedded PGlite database
+# (DATABASE_URL=pglite://./.data/pglite) and the local file storage driver.
+#
+#   docker compose up -d          # PostgreSQL 17, MinIO (S3-compatible) and Mailpit
+#   DATABASE_URL=postgres://solara:solara@localhost:5432/solara npm run db:migrate
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: solara
+      POSTGRES_PASSWORD: solara
+      POSTGRES_DB: solara
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U solara"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: solara
+      MINIO_ROOT_PASSWORD: solara-secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:
+  miniodata:

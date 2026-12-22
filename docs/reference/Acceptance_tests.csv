@@ -1,0 +1,13 @@
+﻿Test,Scenario,Pass condition,Related designs,Test environment / build,Tester,Run date,Result,Actual result / issue ID,Evidence reference
+T01,Publish a new checklist while two companies have jobs in progress.,Both companies get the same version for new jobs. Earlier jobs retain their original list. Company authoring fails.,S11 S12 S13 C07,,,,Not run,,
+T02,"Import two identical models, an expired model and one valid revision.",Preview identifies each conflict. Only the approved batch is published. Replay does not duplicate models.,S08 S09 S10 S24,,,,Not run,,
+T03,Create a PV job and a PVB job. Leave the date blank and switch to stand-alone.,Draft saves. Assignment identifies missing fields. NMI is conditional. Battery tasks appear only when applicable.,C03 C04 C05 C06 C07 C08 C38,,,,Not run,,
+T04,Assign an expired installer and try another company’s photo URL.,Credential failure prevents dispatch. Cross-company access and unauthorised support access are denied.,C07 C25 S20 C51,,,,Not run,,
+T05,"Capture offline, restart, move away, then retry twice.","One original record remains. Its GPS, accuracy and local capture time are unchanged. Server receipt is separate.",M06 M08 M13 M31,,,,Not run,,
+T06,"Test 22 panel serials with one duplicate, then five of six batteries.",Both prevent approval. A valid missing unit clears only that issue. Serial images and history remain attached.,C12 M10 M12 M34 M55,,,,Not run,,
+T07,Return one invalid serial and a missed historic stage selfie.,Serial correction allows resubmission with a reason. The historic stage goes to compliance review. No backdating.,C15 M15 M16 M30 M35 C44,,,,Not run,,
+T08,Change signed data and try an expired or reused signing link.,Affected declarations are invalidated. Link reuse fails. Re-signing creates a new version.,M17 M19 M20 C43 M54,,,,Not run,,
+T09,Compare CER fixtures at date and capacity boundaries. Remove the matching rule.,Each verified result matches the reference. Missing rules block billing. Old calculations remain readable.,S07 C20,,,,Not run,,
+T10,"Use 219 units at 40¢. Fail, retry and send a duplicate success.","Failure keeps paid export locked. One A$87.60 charge and receipt are posted, before any separate tax.",S06 C22 C36 C47 C23 S14,,,,Not run,,
+T11,"Export, download again, change material data and reopen.",One paid event for the original. New review and a versioned report follow. The prior pack remains traceable.,C19 C48 C30,,,,Not run,,
+T12,"Reverse a payment, suspend access and restore a backup.","Net totals reconcile, permissions remain enforced and files match their database records.",S16 S23 S18,,,,Not run,,

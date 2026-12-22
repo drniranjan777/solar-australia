@@ -1,0 +1,410 @@
+{
+ "total": 543,
+ "specified": 476,
+ "architectureOnly": 7,
+ "gaps": [
+  {
+   "id": "BRD-p02-43",
+   "requirement": "Report incomplete serial sets per job.",
+   "proposal": "Add a C27 measure 'Jobs with incomplete serial sets' (accepted distinct serials below the required quantity for any equipment line, at field submission and at review) with drill-down to C12 and a CSV column; feed the platform aggregate to S19. Resolve company-admin-3 Q19 and extend T06.",
+   "owner": "company-reports (wave 3c)"
+  },
+  {
+   "id": "BRD-p02-46",
+   "requirement": "Track upload retries as a separate measure.",
+   "proposal": "Send per-asset upload attempt counts and last error codes with the upload-complete call, store them on the upload record, and report 'Upload retries' per job and per period on C27 (platform-wide on S19), separate from paid units and duplicate charges.",
+   "owner": "field (wave 3b) + mobile-app (Phase 4) + company-reports (wave 3c)"
+  },
+  {
+   "id": "BRD-p02-49",
+   "requirement": "Establish a baseline for each pilot measure.",
+   "proposal": "Add a pilot_measure_baseline record (measure, company or platform scope, baseline period, value, source, recorded by) captured during the first pilot weeks; C27 and S19 show the baseline beside current values. Operations approves the baseline period.",
+   "owner": "company-reports (wave 3c) + platform-reports (wave 2b)"
+  },
+  {
+   "id": "BRD-p02-52",
+   "requirement": "Have approved terms of use in place, and accepted by users, before live use.",
+   "proposal": "Add platform-managed, versioned terms-of-use documents and a consent type terms_of_use in contracts/auth.md; web activation, field activation (M32) and sign-in block until the current version is accepted; store user, version and time, and re-prompt on a new version.",
+   "owner": "auth (wave 1) + platform-settings (wave 2a)"
+  },
+  {
+   "id": "BRD-p03-04",
+   "requirement": "Warn when the number of panels is below the minimum.",
+   "proposal": "Agree the minimum source (rule parameter or platform setting, never hardcoded), return it from GET /jobs/{id}/rule-options, and show a non-blocking C05 warning when the panel count is below it; add the row to the company-admin-1 §0.9 validation catalogue.",
+   "owner": "jobs (wave 3a) + stc-rules (wave 2a)"
+  },
+  {
+   "id": "BRD-p03-28",
+   "requirement": "Show the signature status on the job overview.",
+   "proposal": "Add a signatures summary (required, signed, pending, expired, invalidated) to GET /jobs/{id}/overview and a C09 Signatures tile linking to C16; cover it in T08.",
+   "owner": "jobs + signatures (wave 3b)"
+  },
+  {
+   "id": "BRD-p04-06",
+   "requirement": "Allow a person to hold more than one role only where the business permits that combination.",
+   "proposal": "Model permitted role combinations (platform default list plus separation-of-duties pairs such as submitter and approver), allow several roles in C25/C24, and validate on the server (422 ROLE_COMBINATION_NOT_ALLOWED). Resolve company-admin-3 Q10.",
+   "owner": "roles + team (wave 3a)"
+  },
+  {
+   "id": "BRD-p05-25",
+   "requirement": "Show estimated units for each company.",
+   "proposal": "Expose estimated units per company (from platform_usage_daily.estimated_units) on S04 and the S14 company view, labelled 'Estimated (not billed)', and add a company filter to the S02 estimated series; extend T09.",
+   "owner": "platform-reports (wave 2b) + ledger (wave 2a)"
+  },
+  {
+   "id": "BRD-p06-30",
+   "requirement": "Move an existing job to a newer checklist version only through a reviewed migration that records the differences.",
+   "proposal": "Add a 'Migrate to checklist v{n}' flow: request on C09 (new permission), diff preview reusing the UI-08-A versions diff API, approval by a second user, server re-materialisation that keeps accepted attempts, and a checklist_migration record (from, to, diff, reason, requester, approver) with audit; extend T01.",
+   "owner": "checklists (wave 2a) + jobs, assignments (wave 3a)"
+  },
+  {
+   "id": "BRD-p07-06",
+   "requirement": "Include similar equipment combinations in the duplicate-job check before dispatch.",
+   "proposal": "Extend GET /jobs/{id}/duplicates to flag jobs at the same site or for the same customer with a similar equipment set (same models, quantity within a configurable tolerance, inside a configurable date window); thresholds are platform settings; acknowledgement on C08. Resolve company-admin-1 Q30.",
+   "owner": "jobs (wave 3a)"
+  },
+  {
+   "id": "BRD-p08-39",
+   "requirement": "Provide an authorised recovery path to upload genuine original evidence held on a device, for example after the device is revoked, the user is removed or the company is suspended.",
+   "proposal": "Define a one-time recovery grant (field-app-1 Q26): an authorised company user (new evidence.recover permission) issues a time-limited grant for a named user and device; the device uploads queued originals as capture_method authorised_recovery; the server verifies SHA-256 and capture metadata, places the assets in restricted review and audits the grant. Keep the path open for suspended companies (S23 recovery plan) and removed users.",
+   "owner": "evidence (wave 3b) + mobile-app (Phase 4) + auth (wave 1)"
+  },
+  {
+   "id": "BRD-p09-32",
+   "requirement": "The assessor either accepts authentic contemporaneous records or marks eligibility unresolved, recording a reason.",
+   "proposal": "Add hold-resolution decisions records_accepted and eligibility_unresolved (reason required, new compliance.assess permission) to the issue decisions API and C40; extend review_issue.resolution; job_readiness clears the hold only on records_accepted, and eligibility_unresolved keeps approval and export blocked. Resolve F2-Q2.",
+   "owner": "review (wave 3b)"
+  },
+  {
+   "id": "BRD-p10-02",
+   "requirement": "Track any external registry status separately from the internal job status.",
+   "proposal": "Add an external status record kept apart from job.status (configurable values, external reference, updated by and at; manual entry only, no registry integration), shown on C09 and filterable in C02/C33; audit every change.",
+   "owner": "jobs (wave 3a/3b)"
+  },
+  {
+   "id": "BRD-p10-13",
+   "requirement": "The signature sequence (professionals before the customer) can be overridden, letting the customer sign first, only under a permitted exception that is documented and approved.",
+   "proposal": "Add a signature-order exception flow: request on C16 (reason from an approved list plus a note), approval by a second user with a new permission (approver differs from requester), stored exception approval; the server allows customer-first signing only with an approved exception (otherwise 409 CUSTOMER_LOCKED); audit; M17 shows the approved state; add a T08 negative test.",
+   "owner": "signatures (wave 3b)"
+  },
+  {
+   "id": "BRD-p11-06",
+   "requirement": "For PV, validate the system class before estimating.",
+   "proposal": "Add a system-class parameter and validation to the S07 PV method, taken from the verified rule source (never hardcoded); derive or capture the class from job data (grid connection, capacity) on C04/C05; the estimate shows 'Estimate unavailable' with the reason when the class is invalid; add fixtures.",
+   "owner": "stc-rules (wave 2a) + estimates (wave 3b)"
+  },
+  {
+   "id": "BRD-p11-18",
+   "requirement": "Require a reason and a second reviewer for any manual estimate reconciliation.",
+   "proposal": "Add a C20 'Manual reconciliation' action (new permission) that records the verified quantity, source and reason as a pending snapshot (basis manual_reconciliation); a different user approves it as second reviewer before it becomes current; audit both steps.",
+   "owner": "estimates (wave 3b)"
+  },
+  {
+   "id": "BRD-p12-20",
+   "requirement": "For a changed job, compare billable units with units already paid and ask the company to agree a delta charge or credit; never re-bill all prior units automatically.",
+   "proposal": "When a paid job changes, compute billable units for the new version minus units already paid; show a delta quote (charge) or credit on C19/C22 that the company must accept; create a change_delta billing event with its own quote, invoice or credit note; never re-bill prior units; extend T11.",
+   "owner": "billing + reports (wave 3c)"
+  },
+  {
+   "id": "BRD-p14-39",
+   "requirement": "Every access to location data (coordinates, maps, distances) is recorded.",
+   "proposal": "Add a location access log (actor, job, asset, data read: coordinates, map or distance, purpose, time) written whenever an API returns location data (C14, C39 and M08 detail reads), or widen file_access_log into a data access log; show it in C30 and S18.",
+   "owner": "audit (wave 2a) + evidence, field (wave 3b)"
+  },
+  {
+   "id": "BRD-p15-23",
+   "requirement": "Creating a company requires a recorded change reason.",
+   "proposal": "Add a required Reason (select plus note) to S22 'Create and invite', send it in POST /companies, and store it on the first company_access_change row and the companies.created audit event.",
+   "owner": "platform-companies (wave 2a)"
+  },
+  {
+   "id": "BRD-p17-12",
+   "requirement": "Update and usage rights for the product data source are obtained before real product selection is enabled.",
+   "proposal": "Record the product data source licence (holder, scope, update rights, expiry) on the UI-12-A equipment data source, and block live (non-illustrative) product imports and real product selection while no active licence is recorded.",
+   "owner": "catalogue + platform-settings (wave 2a)"
+  },
+  {
+   "id": "BRD-p17-20",
+   "requirement": "Declaration and consent wording (including the location notice and declaration consent text) come from versioned templates that the client approves.",
+   "proposal": "Add platform management of declaration and consent templates (declaration_template_version and the location notice): draft, review, approve (approver differs from author, with the client approval reference), publish with an effective date; field and signing flows use only approved versions; audit.",
+   "owner": "signatures (wave 3b) with a platform template screen (wave 2a)"
+  },
+  {
+   "id": "BRD-p18-06",
+   "requirement": "The partner and retailer model is confirmed, and companies maintain the partner and retailer lists used on jobs.",
+   "proposal": "Add 'Partners and retailers' list management to C28 (create, rename and deactivate company_partners rows of kind partner or retailer; POST/PATCH /api/v1/company/partners; settings.manage; audit). Resolve company-admin-1 Q6 and company-admin-3 Q23.",
+   "owner": "company-settings (wave 3a) + business lead"
+  },
+  {
+   "id": "BRD-p18-14",
+   "requirement": "Allowed exceptions are approved: signature-order exceptions, strict GPS policy and the correction reason list.",
+   "proposal": "Build the exception flow from BRD-p10-13, turn the correction reason list into a platform-managed, versioned list instead of a fixed enum, and record the compliance lead's approval of the exception list in the Release readiness register.",
+   "owner": "signatures, review (wave 3b) + platform-settings (wave 2a)"
+  },
+  {
+   "id": "BRD-p18-25",
+   "requirement": "Supported devices and minimum iOS and Android versions are confirmed and enforced.",
+   "proposal": "Confirm the supported device list and minimum iOS and Android versions; set the Flutter build targets to match, add platform settings for minimum OS and app versions, and have M01 block unsupported versions with an upgrade message.",
+   "owner": "mobile-app (Phase 4) + auth (wave 1)"
+  },
+  {
+   "id": "BRD-p18-30",
+   "requirement": "Invoice content and issuer details (platform ABN) are set.",
+   "proposal": "Add versioned invoice issuer settings (legal name, ABN, address, contact, invoice footer) to the platform settings; invoices snapshot them, and issuing an invoice is blocked until they are set. Resolve company-admin-3 Q3.",
+   "owner": "platform-settings (wave 2a) + billing (wave 3c)"
+  },
+  {
+   "id": "BRD-p18-31",
+   "requirement": "Tax (GST) treatment is set; until then, amounts show 'before any separate tax' with no tax line.",
+   "proposal": "Add a platform tax policy setting (to_be_confirmed, gst_inclusive, gst_exclusive, gst_free) with an effective date, changeable only after Finance approval; quotes and invoices snapshot it.",
+   "owner": "platform-settings (wave 2a) + billing (wave 3c)"
+  },
+  {
+   "id": "BRD-p18-32",
+   "requirement": "Quote validity is set as a platform setting (default 30 minutes).",
+   "proposal": "Add billing.quote_validity_minutes (default 30) to the platform settings model and S21, and have C22 quotes use it; align with company-admin-3 Q5.",
+   "owner": "platform-settings (wave 2a) + billing (wave 3c)"
+  },
+  {
+   "id": "BRD-p13-32",
+   "requirement": "Standard text meets 4.5:1 contrast in the Company Admin portal and on the customer signing page.",
+   "proposal": "Add the WCAG 2.2 AA 4.5:1 text-contrast rule to company-admin-1 §0 and field-app-2 §0.5, verify the shared @solara/ui colour tokens, and run automated axe checks on Company Admin pages and the signing page.",
+   "owner": "web-shell (wave 2a/3a) + signatures (wave 3b)"
+  },
+  {
+   "id": "BRD-p13-36",
+   "requirement": "The Company Admin portal, the customer signing page and the field app show a visible focus indicator.",
+   "proposal": "Apply the shared focus ring (3 px #df9c0b) from @solara/ui to every Company Admin and signing-page control and state it in company-admin-1 §0 and field-app-2 §0.5; in Flutter, set a visible focus highlight for keyboard and switch access and add it to field-app-1 §0.2.",
+   "owner": "web-shell (wave 2a/3a) + mobile-app (Phase 4)"
+  },
+  {
+   "id": "BRD-p13-38",
+   "requirement": "Field app icons, buttons and status pills carry screen-reader labels.",
+   "proposal": "Require Semantics labels on icon buttons, status pills (text, not colour) and camera controls in field-app-1 §0.2, and add widget tests that assert the semantics tree on M03, M05 and M07.",
+   "owner": "mobile-app (Phase 4)"
+  },
+  {
+   "id": "BRD-p13-40",
+   "requirement": "The Super Admin and Company Admin portals support browser text scaling and zoom without losing content.",
+   "proposal": "Add a rule that both portals reflow without loss at 200 % zoom and at 320 CSS px width (rem-based type, no fixed-height text containers), and test it in the web e2e suite.",
+   "owner": "web-shell (wave 2a/3a)"
+  },
+  {
+   "id": "BRD-p02-35",
+   "requirement": "Do not handle certificate settlement.",
+   "proposal": "Add an 'Outside the pilot' list to docs/ARCHITECTURE.md and docs/MODULES.md (certificate trading, REC Registry creation, government submission, settlement, inspector dispatch, sales quotation engine) and reject features that add them in review. Payments settles only platform service fees; provider settlement reports are reconciliation inputs only.",
+   "owner": "docs (ARCHITECTURE, MODULES) + payments (wave 2b)"
+  },
+  {
+   "id": "BRD-p02-36",
+   "requirement": "Do not provide inspector dispatch or a sales quotation engine.",
+   "proposal": "Record the exclusion in the same 'Outside the pilot' list; keep C20 an indicative calculator (no customer quotation documents) and keep scheduling to the company's own crew (C31), with no inspector booking.",
+   "owner": "docs (ARCHITECTURE, MODULES) + jobs, estimates"
+  },
+  {
+   "id": "BRD-p14-14",
+   "requirement": "The field app is tested on physical iOS and Android devices.",
+   "proposal": "Write a device test plan (devices from BRD-p18-25) covering T05, T06 and T08 plus camera, GPS, background upload and app-kill recovery on physical iOS and Android devices; record results per build.",
+   "owner": "mobile-app (Phase 4) + QA (Phase 6)"
+  },
+  {
+   "id": "BRD-p14-40",
+   "requirement": "The platform meets 99.9% monthly availability and a p95 under 2 seconds for normal API requests (excluding uploads and third-party delays).",
+   "proposal": "Define the SLOs in docs/DEPLOYMENT.md, instrument availability and request latency (health checks, metrics, alerts), and add a load test proving p95 under 2 s for normal API requests before go-live.",
+   "owner": "deployment (Phase 6) + core"
+  },
+  {
+   "id": "BRD-p14-42",
+   "requirement": "Backups are taken daily and restoration is rehearsed.",
+   "proposal": "Enable daily database snapshots with point-in-time recovery and S3 versioning; write a restore runbook and rehearse it on a schedule, using T12 as the acceptance check.",
+   "owner": "deployment (Phase 6)"
+  },
+  {
+   "id": "BRD-p14-43",
+   "requirement": "Recovery time and data-loss objectives (RTO/RPO) and retention periods for each record class are agreed with Privacy and IT.",
+   "proposal": "Publish a retention schedule per record class (evidence, signatures, audit, financial, device caches, logs) and RTO/RPO targets for Privacy and IT approval, then implement retention jobs from it. Closes company-admin-1 Q3, company-admin-2 Q19, field-app-1 Q24 and F2-Q22.",
+   "owner": "deployment (Phase 6) + Privacy and IT"
+  },
+  {
+   "id": "BRD-p14-45",
+   "requirement": "A privacy notice procedure for field users and customers is defined before live users are enabled.",
+   "proposal": "Manage versioned privacy (collection) notices: the field-user notice in M02 and a customer notice on the signing page (M19, field-app-2 §0.5), recording the version on the consent or signature; document the go-live procedure.",
+   "owner": "auth (wave 1) + signatures (wave 3b) + Privacy"
+  },
+  {
+   "id": "BRD-p14-46",
+   "requirement": "Procedures for lawful access, personal-data export and deletion are defined before live users are enabled.",
+   "proposal": "Write docs/PRIVACY_PROCEDURES.md and add tooling: company-scoped personal-data export for a person or customer, deletion or de-identification that respects retention and legal holds, and a lawful-access request log with permissions and audit.",
+   "owner": "customers, team (wave 3a) + audit (wave 2a) + Privacy"
+  },
+  {
+   "id": "BRD-p16-01",
+   "requirement": "Acceptance tests run on synthetic jobs in a staging environment.",
+   "proposal": "Write a UAT plan and a synthetic dataset (two companies, PV and PVB jobs, catalogue, rules) that is loaded only in staging, and run T01–T12 there.",
+   "owner": "QA / deployment (Phase 6)"
+  },
+  {
+   "id": "BRD-p16-02",
+   "requirement": "Positive and negative paths are run on both mobile platforms and on each portal.",
+   "proposal": "Build a UAT matrix of T01–T12 positive and negative paths across iOS, Android, the Super Admin portal, the Company Admin portal and the signing page; automate the portal paths (web e2e) and the app paths (on-device integration tests).",
+   "owner": "QA (Phase 6) + mobile-app, web-shell"
+  },
+  {
+   "id": "BRD-p16-03",
+   "requirement": "Each test run records the job, template, expected result, actual result and evidence.",
+   "proposal": "Extend the Acceptance_tests.csv log (or a UAT log) with job reference, template version, expected result, actual result, evidence link, tester, date and build.",
+   "owner": "QA (Phase 6)"
+  },
+  {
+   "id": "BRD-p16-41",
+   "requirement": "After restoring a backup, stored files match their database records.",
+   "proposal": "Add a post-restore reconciliation job that compares database object keys and SHA-256 values with the S3 inventory (missing and orphaned files), and run it in every restore rehearsal.",
+   "owner": "deployment (Phase 6) + core"
+  },
+  {
+   "id": "BRD-p18-42",
+   "requirement": "Delivery step 2: pilot the camera, serial capture and offline queue with field staff.",
+   "proposal": "Run a field pilot of the camera, serial capture and offline queue (poor signal, app kill, 22-panel scan, battery modules) with success criteria and recorded feedback, before signatures and review go live.",
+   "owner": "mobile-app (Phase 4) + Operations"
+  },
+  {
+   "id": "BRD-p18-45",
+   "requirement": "Rollout is staged company by company.",
+   "proposal": "Write a company-by-company rollout plan with go/no-go criteria, and onboard each company through S22 (Valid from date) only after its readiness check.",
+   "owner": "deployment (Phase 6) + platform-companies (wave 2a)"
+  },
+  {
+   "id": "BRD-p02-50",
+   "requirement": "Before live use, approve the checklist, calculation tests, terms of use and evidence pack with the Australian business owner and compliance adviser, and record that approval.",
+   "proposal": "Build a Release readiness register (S21 panel or new platform screen): items for the checklist version, rule version and fixture run, terms-of-use version and sample evidence pack, each with approver name and role (business owner, compliance adviser), document version and date. Gate live use (S15 live payments, first company activation, production rule and template publication) on approved items.",
+   "owner": "platform-settings (wave 2a), used by payments (wave 2b)"
+  },
+  {
+   "id": "BRD-p08-29",
+   "requirement": "Confirm the exact battery evidence requirements with the business owner before the battery checklist is published.",
+   "proposal": "Resolve field-app-1 Q9 (BAT-01/BAT-02 grouping), record the business owner's confirmation in the Release readiness register, and make the S13 publish modal for PVB templates reference that approval.",
+   "owner": "checklists (wave 2a) + compliance lead"
+  },
+  {
+   "id": "BRD-p09-35",
+   "requirement": "Approve and field-test the radius and accuracy values before they are used live.",
+   "proposal": "Include the radius and accuracy values in the field pilot (BRD-p18-42), record trial results and Operations approval in the Release readiness register, and show the approval reference with the tolerance values on S12/S13.",
+   "owner": "checklists (wave 2a) + Operations (Phase 6)"
+  },
+  {
+   "id": "BRD-p12-03",
+   "requirement": "Confirm the billing trigger policy with finance before launch.",
+   "proposal": "Record Finance's billing-trigger decision in the Release readiness register; S06 keeps the alternative billing events disabled until an approved register item exists.",
+   "owner": "plans (wave 2a) + Finance"
+  },
+  {
+   "id": "BRD-p12-30",
+   "requirement": "Agree the payment gateway, tax display, minimum charge, pricing tiers, prepaid credit expiry and refund entitlements before launch.",
+   "proposal": "Record each Finance decision in the Release readiness register and model the missing settings: platform tax policy (BRD-p18-31), minimum charge, pricing tiers (rate bands per plan version) and refund entitlement rules shown in S16; keep 'to be confirmed' defaults until approved. Prepaid credit expiry is already modelled (plan feature flag creditExpiryMonths in company-admin-3; ledger kind credit_expiry, not posted until confirmed per super-admin-2 open question 14) and needs only the recorded decision. The gateway choice is applied on S15.",
+   "owner": "plans, payments (wave 2a/2b) + billing (wave 3c) + Finance"
+  },
+  {
+   "id": "BRD-p17-01",
+   "requirement": "Requirements FR-01 to FR-23 from BRD v2 are carried into the v3 build and can be traced.",
+   "proposal": "Add BRD v2 to docs/reference and extend this matrix with an FR column; the section-level FR map in this document is the starting point.",
+   "owner": "Analyst (docs)"
+  },
+  {
+   "id": "BRD-p17-09",
+   "requirement": "Work classification, external inspection and certification steps are confirmed against Energy Safe Victoria guidance before commissioning prompts are finalised.",
+   "proposal": "Have the compliance lead review the M29, M36 and M52 prompts and the work classification against Energy Safe Victoria guidance; record the result in the Release readiness register and reference it in the template versions.",
+   "owner": "checklists, documents (wave 2a/3b) + compliance lead"
+  },
+  {
+   "id": "BRD-p18-02",
+   "requirement": "Client approvals are recorded against a named document and design version.",
+   "proposal": "Keep an approvals log (docs/APPROVALS.md, or the Release readiness register) recording document, version, approver, role, decision and date.",
+   "owner": "Delivery (docs)"
+  },
+  {
+   "id": "BRD-p18-03",
+   "requirement": "Each listed decision is resolved before the matching production feature is configured.",
+   "proposal": "Link each BRD p18 decision to the production feature it unlocks in the Release readiness register (live payments, tax policy, billing-trigger alternatives, service-area blocking, rule and template publication), and refuse to enable a feature until its decision is approved.",
+   "owner": "platform-settings (wave 2a)"
+  },
+  {
+   "id": "BRD-p18-09",
+   "requirement": "The business lead's agreement is evidenced by a signed scope and a prioritised backlog.",
+   "proposal": "Store the signed scope (docs/SCOPE.md) and a prioritised backlog (priority column in DEVELOPMENT_PROGRESS.md), and record the business lead's approval in the approvals log.",
+   "owner": "Delivery (docs)"
+  },
+  {
+   "id": "BRD-p18-17",
+   "requirement": "The compliance lead's agreement is evidenced by an approved task matrix and a sample evidence pack.",
+   "proposal": "Record the compliance lead's approval of a named Task_matrix version and of a sample evidence pack generated from a synthetic job (C48) in the approvals log.",
+   "owner": "Delivery + checklists, reports"
+  },
+  {
+   "id": "BRD-p18-27",
+   "requirement": "The Operations agreement is evidenced by a pilot roster, sample jobs and field trial results.",
+   "proposal": "Write a pilot plan (roster, sample jobs, scenarios), record the field trial results, and store the Operations approval in the approvals log.",
+   "owner": "Operations + Delivery (Phase 4/6)"
+  },
+  {
+   "id": "BRD-p18-36",
+   "requirement": "The Finance agreement is evidenced by an approved pricing table and a reconciled sandbox payment.",
+   "proposal": "Record the approved plan rate versions and the reference of a reconciled sandbox transaction (UI-05) as Finance's approval in the Release readiness register, and require it before S15 enables live payments.",
+   "owner": "payments (wave 2b) + Finance"
+  },
+  {
+   "id": "BRD-p18-40",
+   "requirement": "The Privacy and IT agreement is evidenced by a data handling and recovery plan.",
+   "proposal": "Write docs/DATA_HANDLING_AND_RECOVERY.md (retention, region, vendors, backups, RTO/RPO, access) and record the Privacy and IT approval in the approvals log.",
+   "owner": "deployment (Phase 6) + Privacy and IT"
+  },
+  {
+   "id": "BRD-p18-46",
+   "requirement": "Client sign-off records the decision (approve for build, approve with changes, or review again), the name and role, the date and any comments.",
+   "proposal": "Add a client sign-off record (decision: approve for build, approve with changes or review again; name and role; date; comments) to the approvals log, linked to the BRD version.",
+   "owner": "Delivery (docs)"
+  },
+  {
+   "id": "BRD-p14-18",
+   "requirement": "Every tenant row carries a tenant key, and references can only point to rows of the same tenant. [architecture-only]",
+   "proposal": "Add composite unique keys (company_id, id) on tenant tables and composite foreign keys for tenant references (PostgreSQL foreign-key checks bypass RLS); document the rule in ARCHITECTURE §1 and add a database test proving a cross-tenant reference insert fails.",
+   "owner": "database (wave 1)"
+  },
+  {
+   "id": "BRD-p14-32",
+   "requirement": "Development, test and production environments are kept separate. [architecture-only]",
+   "proposal": "Write the missing docs/DEPLOYMENT.md: separate accounts or projects, databases, buckets and secrets for development, test, staging and production, with promotion through CI.",
+   "owner": "deployment (Phase 6)"
+  },
+  {
+   "id": "BRD-p14-33",
+   "requirement": "Data is hosted in an approved Australian region (Privacy and IT approve the region, per BRD p18). [architecture-only]",
+   "proposal": "Pin the database, storage, compute, backups and logs to the approved Australian region in DEPLOYMENT.md and the infrastructure code, and record the Privacy and IT approval of the region.",
+   "owner": "deployment (Phase 6) + Privacy and IT"
+  },
+  {
+   "id": "BRD-p14-34",
+   "requirement": "All traffic uses TLS and all stored data is encrypted at rest. [architecture-only]",
+   "proposal": "Specify TLS 1.2+ with HSTS on public endpoints, encrypted database storage and backups (KMS) and S3 SSE-KMS in DEPLOYMENT.md, and verify them with configuration checks.",
+   "owner": "deployment (Phase 6)"
+  },
+  {
+   "id": "BRD-p18-41",
+   "requirement": "Delivery step 1: approve the roles, sample job and evidence requirements, then build tenant access, master data and job creation. [architecture-only]",
+   "proposal": "Track the approval of roles, sample job and evidence requirements as a gate before waves 1–3a in DEVELOPMENT_PROGRESS.md (with the approval reference), beside the existing module rows.",
+   "owner": "Delivery (MODULES waves 1–3a)"
+  },
+  {
+   "id": "BRD-p18-43",
+   "requirement": "Delivery steps 3–4: add signatures, document checks and review, then validate estimates, payments and exported packs. [architecture-only]",
+   "proposal": "Add validation-evidence rows (estimate fixtures, sandbox payments, exported packs) for waves 3b–3c and Phase 5 to DEVELOPMENT_PROGRESS.md.",
+   "owner": "Delivery (MODULES waves 3b–3c, Phase 5)"
+  },
+  {
+   "id": "BRD-p18-44",
+   "requirement": "Delivery step 5: run the acceptance tests before rollout. [architecture-only]",
+   "proposal": "Make T01–T12 (BRD-p16-01 to p16-03) a go/no-go gate before the company rollout (BRD-p18-45).",
+   "owner": "QA (Phase 6)"
+  }
+ ],
+ "notes": "I wrote G:/Client-Project/Solar/STC-SOLAR_Aus/docs/TRACEABILITY.md (about 233 KB). It is the only project file I created or changed. My working scripts are in C:/Users/ranja/AppData/Local/Temp/claude/s/926298544351/scratchpad/trace/ (gen.js, overrides.js, gaps.json); the other files in the scratchpad belong to other agents and were not touched.\n\nCounts:\n- The analysts extracted 667 atomic requirements.\n- 124 were merged as duplicates across BRD pages: same obligation and scope, never two from the same page. The kept row takes the most precise wording and the combined modules, screens and tests.\n- That leaves 543 rows: 476 specified (87.7%), 7 architecture-only (1.3%) and 60 gaps (11.0%).\n- The gaps array has 67 entries: the 60 gaps plus the 7 architecture-only rows, marked \"[architecture-only]\".\n\nChecks:\n- I re-checked all 70 rows that were not specified. 9 moved up to specified with evidence: p01-12, p02-34, p02-40, p14-01, p14-02, p14-15, p14-17, p14-19 and p14-23. The other 61 were confirmed; p05-12 was then merged into p08-39.\n- I spot-checked 26 specified rows (the brief asked for 25):\n  - 17 were confirmed, 4 of them with a note to add to the docs.\n  - 9 were downgraded to gap: p17-17, p17-20, p18-37, p18-06, p18-14, p18-30, p18-31, p18-32 and p18-36. p17-17 is merged into p10-13 and p18-37 into p17-20.\n\nWhat the document contains:\n- An introduction, how to read it, the coverage legend and the counts.\n- Coverage for each BRD section.\n- A map from BRD v2 FRs to the BRD v3 sections. BRD v2 itself is not in docs/reference, so the map works at section level only.\n- 18 tables, one per BRD page, with the columns ID (BRD-pNN-NN), Requirement, Kind, Modules, Screens, Tests, Coverage and Evidence/notes.\n- A verification log and an index of merged duplicates.\n- \"Gaps to close\", grouped as: cross-cutting proposals, product build, accessibility, scope exclusions, operations/privacy/testing, governance and sign-off, and architecture-only.\n\nCross-cutting findings:\n1. ARCHITECTURE.md line 112 refers to docs/DEPLOYMENT.md, but that file does not exist. Nine rows depend on it.\n2. Platform settings are modelled three different ways:\n   - super-admin-2 uses a single-row platform_settings table.\n   - company-admin-1 proposes extra keys.\n   - field-app-1 uses a key-value platform_setting table.\n\n   Quote validity, tax policy, invoice issuer details and minimum app versions are not modelled anywhere. One unified model, shown on S21, is needed.\n3. Most governance rows can be closed by one feature: a \"Release readiness register\" in platform-settings (wave 2a) that gates live payments, publishing to production and company activation.\n4. Invitation expiry differs: 7 days in S22 and 72 hours in C25. Confirm both as settings.\n5. Composite (company_id, id) foreign keys are not documented. PostgreSQL foreign-key checks bypass RLS, so cross-tenant references are not blocked at the database level (BRD-p14-18)."
+}

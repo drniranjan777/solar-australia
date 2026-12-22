@@ -1,0 +1,3732 @@
+[
+ {
+  "area": "Company Admin, group 3: billing and usage, export payments (quote, pending, confirmed, failed), invoices, prepaid credits, final pack preview, team members and invitations, roles and permissions, operations reports, company settings, account security, notifications, support-access approval.",
+  "specFile": "G:/Client-Project/Solar/STC-SOLAR_Aus/docs/specs/company-admin-3.md",
+  "screens": [
+   {
+    "id": "C21",
+    "title": "Billing and usage",
+    "route": "/billing"
+   },
+   {
+    "id": "C22",
+    "title": "Review payment",
+    "route": "/billing/checkout/:billingEventId"
+   },
+   {
+    "id": "C23",
+    "title": "Payment confirmed",
+    "route": "/billing/payments/:paymentId (export_fee, succeeded)"
+   },
+   {
+    "id": "C24",
+    "title": "Team members",
+    "route": "/team"
+   },
+   {
+    "id": "C25",
+    "title": "Invite a team member",
+    "route": "/team/invite (edit mode /team/:memberId, proposed)"
+   },
+   {
+    "id": "C26",
+    "title": "Roles & permissions",
+    "route": "/roles, /roles/:roleId"
+   },
+   {
+    "id": "C27",
+    "title": "Operations reports",
+    "route": "/reports"
+   },
+   {
+    "id": "C28",
+    "title": "Company settings",
+    "route": "/settings"
+   },
+   {
+    "id": "C29",
+    "title": "Notifications",
+    "route": "/notifications?category=all|job|signature|billing|support"
+   },
+   {
+    "id": "C35",
+    "title": "Invoice INV-881",
+    "route": "/billing/invoices/:invoiceId"
+   },
+   {
+    "id": "C36",
+    "title": "Payment unsuccessful",
+    "route": "/billing/payments/:paymentId (failed|cancelled|expired)"
+   },
+   {
+    "id": "C37",
+    "title": "Account security",
+    "route": "/settings/security"
+   },
+   {
+    "id": "C46",
+    "title": "Buy STC credits",
+    "route": "/billing/credits/buy"
+   },
+   {
+    "id": "C47",
+    "title": "Payment pending",
+    "route": "/billing/payments/:paymentId (created|pending)"
+   },
+   {
+    "id": "C48",
+    "title": "Final pack preview",
+    "route": "/jobs/:jobId/report/:packVersion (proposed)"
+   },
+   {
+    "id": "C49",
+    "title": "Credit purchase receipt",
+    "route": "/billing/payments/:paymentId (credit_purchase, succeeded)"
+   },
+   {
+    "id": "C50",
+    "title": "Create a custom role",
+    "route": "/roles/new"
+   },
+   {
+    "id": "C51",
+    "title": "Support request",
+    "route": "/support/:requestId"
+   },
+   {
+    "id": "UI-11",
+    "title": "Billing & Credits (UI folder)",
+    "route": "/billing (nav label 'Billing & credits'); estimator content at /calculator"
+   },
+   {
+    "id": "UI-12",
+    "title": "Reports (UI folder)",
+    "route": "/reports ('Installation reports' panel)"
+   },
+   {
+    "id": "UI-13",
+    "title": "Notifications (UI folder)",
+    "route": "/notifications"
+   },
+   {
+    "id": "UI-14",
+    "title": "Settings (UI folder)",
+    "route": "/settings (Currency key + 'Integration status' panel)"
+   }
+  ],
+  "entities": [
+   {
+    "name": "Company",
+    "fields": [
+     "code",
+     "legal_name",
+     "trading_name",
+     "abn?",
+     "state enum(ACT..WA)",
+     "office_email",
+     "phone_e164",
+     "office_address jsonb",
+     "timezone (IANA)",
+     "currency='AUD'",
+     "default_retailer_id",
+     "default_partner_id",
+     "customer_update_channels enum(email_sms,email,sms,off)",
+     "billing_name",
+     "billing_email",
+     "status enum(invited,active,restricted,suspended,archived)",
+     "version"
+    ]
+   },
+   {
+    "name": "Subscription / PlanVersion / RateVersion",
+    "fields": [
+     "plan_version_id",
+     "start_date",
+     "end_date",
+     "user_limit",
+     "included_units",
+     "billing_event enum(first_approved_export)",
+     "feature_flags{prepaidCredits,creditExpiryMonths}",
+     "pv_rate_cents",
+     "battery_rate_cents",
+     "credit_unit_price_cents",
+     "effective_from",
+     "status"
+    ]
+   },
+   {
+    "name": "User / Membership / MembershipRole",
+    "fields": [
+     "first_name",
+     "last_name",
+     "email citext",
+     "mobile_e164",
+     "recovery_email",
+     "mfa_method enum(totp,sms)",
+     "membership.status enum(invited,active,suspended,removed)",
+     "login_access enum(web,mobile,web_mobile)",
+     "invited_by/at",
+     "suspension_reason",
+     "removal_reason",
+     "version"
+    ]
+   },
+   {
+    "name": "Credential",
+    "fields": [
+     "membership_id",
+     "type enum(installer_accreditation,designer_accreditation,electrical_licence,other)",
+     "number text",
+     "scope enum(pv,battery,pv_battery)",
+     "expires_on date",
+     "verification_status enum(pending,verified,rejected)",
+     "verified_by",
+     "verified_at",
+     "document_file_id"
+    ]
+   },
+   {
+    "name": "Invitation",
+    "fields": [
+     "membership_id",
+     "channel",
+     "token_hash",
+     "code_hash (6 digits)",
+     "expires_at (72h)",
+     "resend_count",
+     "status enum(pending,accepted,expired,revoked,bounced)"
+    ]
+   },
+   {
+    "name": "Role / RoleGrant / Permission",
+    "fields": [
+     "name (unique per company)",
+     "icon",
+     "is_system",
+     "scope enum(assigned_jobs,all_company_jobs)",
+     "web_access",
+     "mobile_access",
+     "grant(permission_key, channel enum(web,mobile))",
+     "permission.key/module/label/channels[]/regulated/platform_only"
+    ]
+   },
+   {
+    "name": "Session / MfaEnrolment",
+    "fields": [
+     "client enum(web,ios_app,android_app)",
+     "device_label",
+     "approx_location",
+     "last_seen_at",
+     "revoked_at",
+     "revoke_reason",
+     "mfa type",
+     "status",
+     "verified_at"
+    ]
+   },
+   {
+    "name": "BillingEvent",
+    "fields": [
+     "job_id",
+     "report_version_id",
+     "trigger enum(first_approved_export,change_delta)",
+     "status enum(awaiting_payment,checkout_pending,paid,partially_reversed,reversed,void)",
+     "pv_units",
+     "battery_units",
+     "fee_total_cents",
+     "paid_units",
+     "paid_at",
+     "current_quote_id"
+    ]
+   },
+   {
+    "name": "FeeQuote",
+    "fields": [
+     "number (Q-1842)",
+     "rule_version_id",
+     "rate_version_id",
+     "pv/battery units, rate_cents, amount_cents",
+     "included_units_applied",
+     "credits_available_snapshot",
+     "total_cents",
+     "tax_policy enum(to_be_confirmed,gst_inclusive,gst_exclusive,gst_free)",
+     "expires_at",
+     "status enum(active,expired,superseded,used)"
+    ]
+   },
+   {
+    "name": "CreditReservation / CreditLedgerEntry / CreditPurchase",
+    "fields": [
+     "reservation units/status enum(active,consumed,released)",
+     "ledger entry_type enum(purchase,grant,adjustment,reservation,reservation_release,consumption,reversal,expiry)",
+     "signed units",
+     "available_after>=0",
+     "reference_label",
+     "purchase number (CR-301)",
+     "unit_price_cents",
+     "amount_cents",
+     "opening/closing balance",
+     "status"
+    ]
+   },
+   {
+    "name": "Payment / PaymentProviderEvent",
+    "fields": [
+     "reference (TX-3519)",
+     "purpose enum(export_fee,credit_purchase)",
+     "method enum(hosted,credits,credits_and_hosted)",
+     "credits_applied",
+     "amount_cents",
+     "status enum(created,pending,succeeded,failed,cancelled,expired)",
+     "failure_category",
+     "billing_name",
+     "receipt_email",
+     "verified_via enum(webhook,provider_lookup,credits_only)",
+     "idempotency_key unique",
+     "provider_event_id unique",
+     "outcome enum(applied,duplicate,out_of_order,unmatched)"
+    ]
+   },
+   {
+    "name": "Invoice / InvoiceLine / ReceiptDelivery",
+    "fields": [
+     "number (INV-881)",
+     "kind enum(export_fee,credit_purchase)",
+     "billed_to_name",
+     "issue_date",
+     "total_cents",
+     "amount_received_cents",
+     "refunded_cents",
+     "balance_cents",
+     "status enum(paid,partially_refunded,refunded,void)",
+     "line component enum(pv,battery,credits_purchase,credits_applied,included_units,refund)",
+     "delivery status enum(queued,sent,failed)"
+    ]
+   },
+   {
+    "name": "ReportVersion / ReportDownload",
+    "fields": [
+     "job_id",
+     "version",
+     "status enum(draft,approved,generating,generated,generation_failed,superseded)",
+     "approved_by/at",
+     "generated_at",
+     "file_sha256",
+     "cover jsonb{jobName,siteAddress,leadInstallerName,dcKw,usableKwh,serials,signaturesDocsStatus,indicativeStcs,coverAssetId}",
+     "sections[]",
+     "download log"
+    ]
+   },
+   {
+    "name": "Notification / NotificationPolicy",
+    "fields": [
+     "recipient_user_id",
+     "category enum(job,signature,billing,support,team,security,system)",
+     "type",
+     "title",
+     "context",
+     "link_path",
+     "severity",
+     "icon",
+     "action_state enum(review,flagged,received,resend,pending,resolved,none)",
+     "read_at",
+     "policy event_key",
+     "enabled",
+     "channels[]",
+     "lead_time_minutes",
+     "locked"
+    ]
+   },
+   {
+    "name": "SupportAccessRequest / SupportAccessLog",
+    "fields": [
+     "number (SUP-081)",
+     "requester_label",
+     "reason_label/detail",
+     "job_id",
+     "scope enum(upload_event,delivery_log,invoice_check,job_read_only)",
+     "evidence_download_allowed",
+     "duration_minutes",
+     "status enum(pending,granted,declined,expired,revoked,ended)",
+     "request_expires_at",
+     "granted_from/until",
+     "decided_by",
+     "revoked_by"
+    ]
+   },
+   {
+    "name": "AuditLog / IntegrationStatus",
+    "fields": [
+     "actor_type",
+     "action",
+     "entity",
+     "before/after (non-secret)",
+     "reason",
+     "correlation_id",
+     "integration key enum(maps_geocoding,email_sms,payment_gateway,file_storage,equipment_data)",
+     "status enum(connected,degraded,outage,not_connected)"
+    ]
+   }
+  ],
+  "endpoints": [
+   "GET /api/v1/me",
+   "GET /api/v1/billing/summary",
+   "GET /api/v1/billing/invoices",
+   "GET /api/v1/billing/invoices/export",
+   "GET /api/v1/billing/invoices/:invoiceId",
+   "POST /api/v1/billing/invoices/:invoiceId/download-url",
+   "POST /api/v1/billing/invoices/:invoiceId/resend",
+   "GET /api/v1/billing/credits/ledger",
+   "GET /api/v1/billing/credits/ledger/export",
+   "POST /api/v1/billing/fee-estimate",
+   "GET /api/v1/billing/events/:billingEventId",
+   "POST /api/v1/billing/events/:billingEventId/quotes",
+   "POST /api/v1/billing/events/:billingEventId/checkout",
+   "GET /api/v1/billing/payments/:paymentId",
+   "POST /api/v1/billing/payments/:paymentId/refresh",
+   "POST /api/v1/billing/credit-purchases/preview",
+   "POST /api/v1/billing/credit-purchases",
+   "POST /api/v1/webhooks/payment",
+   "GET /api/v1/jobs/:jobId/reports/:version",
+   "POST /api/v1/jobs/:jobId/reports/:version/download-url",
+   "POST /api/v1/jobs/:jobId/reports/:version/generate",
+   "GET /api/v1/team/members",
+   "GET /api/v1/team/invite-options",
+   "GET /api/v1/team/members/:memberId",
+   "PATCH /api/v1/team/members/:memberId",
+   "POST /api/v1/team/members/:memberId/suspend",
+   "POST /api/v1/team/members/:memberId/reactivate",
+   "GET /api/v1/team/members/:memberId/open-assignments",
+   "POST /api/v1/team/members/:memberId/remove",
+   "POST /api/v1/team/invitations",
+   "POST /api/v1/team/invitations/:invitationId/resend",
+   "DELETE /api/v1/team/invitations/:invitationId",
+   "POST /api/v1/team/members/:memberId/credentials",
+   "PATCH /api/v1/team/members/:memberId/credentials/:credentialId",
+   "POST /api/v1/files/uploads",
+   "POST /api/v1/files/:fileId/complete",
+   "GET /api/v1/roles",
+   "GET /api/v1/roles/:roleId",
+   "GET /api/v1/permissions",
+   "POST /api/v1/roles",
+   "PUT /api/v1/roles/:roleId",
+   "DELETE /api/v1/roles/:roleId",
+   "GET /api/v1/roles/:roleId/effective-permissions",
+   "GET /api/v1/reports/operations",
+   "GET /api/v1/reports/operations/export",
+   "GET /api/v1/reports/installations",
+   "GET /api/v1/reports/installations/export",
+   "GET /api/v1/company/settings",
+   "PATCH /api/v1/company/profile",
+   "GET /api/v1/company/notification-policies",
+   "PUT /api/v1/company/notification-policies/:eventKey",
+   "GET /api/v1/company/integration-status",
+   "GET /api/v1/me/security",
+   "POST /api/v1/me/security/mfa/enrolments",
+   "POST /api/v1/me/security/mfa/enrolments/:enrolmentId/verify",
+   "PUT /api/v1/me/security/recovery-email",
+   "POST /api/v1/me/security/recovery-link",
+   "GET /api/v1/me/sessions",
+   "POST /api/v1/me/sessions/:sessionId/revoke",
+   "POST /api/v1/auth/logout",
+   "GET /api/v1/notifications",
+   "GET /api/v1/notifications/unread-count",
+   "POST /api/v1/notifications/:notificationId/read",
+   "POST /api/v1/notifications/read-all",
+   "GET /api/v1/support-requests",
+   "GET /api/v1/support-requests/:requestId",
+   "POST /api/v1/support-requests/:requestId/grant",
+   "POST /api/v1/support-requests/:requestId/decline",
+   "POST /api/v1/support-requests/:requestId/revoke"
+  ],
+  "rules": [
+   "One route, /billing/payments/:paymentId, renders C47 (pending), C23/C49 (succeeded) or C36 (failed) from payment purpose and status. It polls the API and never unlocks on a browser return alone; only a signed webhook or an authenticated provider lookup that matches merchant, job, currency, payment ID and amount counts.",
+   "Server-side blockers[] drive disabled CTAs: quote_expired, estimate_unavailable, job_changed, company_restricted, gateway_unavailable, credits_changed. A missing or unverified STC rule shows 'Estimate unavailable' and blocks charging; zero is never used.",
+   "Quote validity defaults to 30 minutes, and an expired quote is requoted automatically on load. Checkout takes an Idempotency-Key, reserves credits atomically (one active reservation per billing event, balance never negative) and opens a hosted session for the shortfall only. When credits cover everything, the export is paid without the provider and an A$0.00 invoice is issued.",
+   "Credits apply unit-for-unit; when PV and battery rates differ, the higher-rate units are covered first (to be confirmed). The credit price comes from rateVersion.creditUnitPriceCents. A pending credit purchase blocks another purchase, to prevent duplicate charges.",
+   "Pack generation failures are retried on the same billing event and never charge again. Re-downloads are free and logged. Superseded packs stay downloadable for traceability.",
+   "The C21 'Service fees' KPI counts the fee value of exports paid in the month (card or credits) less refunds, by transaction date. Credit purchases are excluded.",
+   "Operations reports filter jobs by installation date, except the 'Jobs created' chart, which uses creation date. First-pass rate = first submissions approved with no return ÷ first submissions.",
+   "Seats count active and invited memberships; invitations are blocked at the plan user limit.",
+   "The credential 'Expiring' window defaults to 30 days. C24 status precedence: Suspended > Invited > Expired > Expiring > Active.",
+   "Credential fields are required when a role grants a regulated permission (declarations.sign_*). The requirement comes from permissions, never from role names. Setting 'Verified' needs team.verify_credentials plus a malware-scanned document.",
+   "Roles are deny-by-default. Admins cannot grant permissions they don't hold; platform-only keys are rejected at the API and DB layers; capture, scan and resubmit can be granted on mobile only. The system Company Admin role is fixed, and at least one active Company Admin must always remain.",
+   "Suspending or removing a member revokes their sessions immediately. Removal requires reassigning open assignments and notifies the former and new owners. Invitations are single-use (link plus 6-digit code), expire after 72 hours, and a resend invalidates the previous token. No password is ever sent.",
+   "MFA is mandatory for web-portal users and cannot be turned off; a new method switches only after verified enrolment with step-up. Security-change alerts cannot be disabled.",
+   "Support access requests expire after 24 hours if undecided. Grants auto-revoke at granted_until, can be revoked early, and every operator file access is logged. Evidence download is allowed only when explicitly in scope.",
+   "Notification tabs filter by category through a query parameter; they are not navigation. Pill state is recomputed from the linked record.",
+   "Integration status in settings is read-only for companies; the Super Admin configures integrations. Currency is fixed to AUD.",
+   "Prototype-only controls ('Preview declined payment', 'Preview verified result', 'Preview failed result') are not built. 'Preview credit receipt' becomes 'Continue to checkout'. Demo wording renders only when environment = demo.",
+   "Additions not in the v3 renders, made for BRD coverage: 'Download PDF' (C35), 'Download pack' (C48), 'Resend receipt', session 'Revoke', 'Revoke access now', 'Delete role' (custom roles with 0 members), 'Mark all as read', Suspend/Remove/Resend in C25 edit mode, and a 'Credit ledger' panel on C21 (BRD p.12 Reports row)."
+  ],
+  "uiFolderMapping": [
+   "01-Company-Admin/11-Billing-Credits.jpg → nav 'Billing & credits' → /billing, built as v3 C21. The page body (estimate inputs: PV and battery certificates, external A$ per STC, platform fee per STC; result: 219 STCs, A$8,103.00, A$87.60) is identical to 10-STC-Calculator.jpg and is served by /calculator (another group). C21 adds a 'Fee estimator' button linking there. The platform fee is read-only from the rate version, and the external value is illustrative and never stored.",
+   "01-Company-Admin/12-Reports.jpg → /reports, built as v3 C27 plus a new 'Installation reports' panel: Job | Customer / site | Type | PV capacity | Est. STCs | Status | View, with its own Export CSV. View opens /jobs/:jobId/report. Statuses use the C02 vocabulary (Review → In review, Audit → Correction).",
+   "01-Company-Admin/13-Notifications.jpg → /notifications, built as v3 C29 (tabs, day groups, deep links). The UI-folder subjects 'Evidence review required' and 'Missing serial record' (Pending) become notification types. The demo banner is not built.",
+   "01-Company-Admin/14-Settings.jpg → /settings, built as v3 C28. 'Workspace name' = Trading name and 'Timezone' = Time zone. Currency becomes a read-only 'Currency AUD' key in the Subscription panel. 'Integration status' (Maps / geocoding, Email & SMS, Payment gateway, Private file storage, Approved equipment data; Connected/Degraded/Outage/Not connected) is a new read-only panel."
+  ],
+  "openQuestions": [
+   "Which units do prepaid credits cover first when PV and battery rates differ? Assumed: higher-rate units first.",
+   "Credit price source, credit expiry, and any minimum purchase or charge (Finance decision, BRD p.12/18).",
+   "GST/tax display and the issuer details on quotes and invoices. Currently 'Tax treatment to be confirmed' with no tax line.",
+   "Do invited members count as seats? Default thresholds to confirm: credential expiring 30 days, renewal warning 30 days.",
+   "Timeout defaults to confirm: quote 30 min, provider session 30 min, invitation 72 h, undecided support request 24 h.",
+   "Are export payment and credit purchase blocked in restricted mode? Are invitations still allowed?",
+   "Definition of the 'Service fees' KPI, and should 'Unpaid exports' link to a filtered job list?",
+   "Does the cover's 'kWh storage' show usable or nominal battery capacity?",
+   "Multiple roles per member: the data model supports it but the C25 design has a single select. Which role combinations are permitted?",
+   "The design has no explicit licence-type field, although BRD p.4 asks to record licence type. Credential type is currently derived from regulated permissions.",
+   "Company-level versus per-user notification preferences; mandatory security alerts.",
+   "Allowed MFA methods (SMS?), and is MFA required for mobile-only users?",
+   "Post-save navigation: C26, C28 and C37 stay on the page, deviating from prototype hrefs C24, C01 and S01.",
+   "The estimator is assumed to be built once at /calculator; the other group should reuse POST /billing/fee-estimate.",
+   "Sample-data conflicts: invoices INV-880 and INV-879 for SL-1046 and SL-1045 versus their C02 statuses; UI-folder STC- numbers and names versus v3 SL- numbers; C27 chart scale versus 50 submissions.",
+   "Should 'incomplete serial sets per job' and 'upload retries' (BRD p.2 pilot measures) be added to C27?",
+   "Should credit-only settlements show A$0.00 invoices in the invoice list?",
+   "Are reference sequences (TX, INV, Q, CR, SUP) platform-wide? Who owns the retailer and partner lists, the company or the platform?"
+  ]
+ },
+ {
+  "area": "company-admin-2 — Company Admin job workspace (overview, team, equipment, requirements, evidence gallery and viewers, corrections, signatures, documents, estimate, report and export, activity, review queue) plus the company-wide UI-folder pages Evidence review, Signatures, Documents, Audit issues and STC calculator",
+  "specFile": "G:/Client-Project/Solar/STC-SOLAR_Aus/docs/specs/company-admin-2.md",
+  "screens": [
+   {
+    "id": "C09",
+    "title": "Job overview (Linden Road solar)",
+    "route": "/jobs/:jobId"
+   },
+   {
+    "id": "C10",
+    "title": "Installation team",
+    "route": "/jobs/:jobId/team"
+   },
+   {
+    "id": "C11",
+    "title": "Equipment and serials",
+    "route": "/jobs/:jobId/equipment"
+   },
+   {
+    "id": "C12",
+    "title": "Evidence requirements",
+    "route": "/jobs/:jobId/requirements?focus=:taskId"
+   },
+   {
+    "id": "C13",
+    "title": "Photos and serials (evidence gallery)",
+    "route": "/jobs/:jobId/photos"
+   },
+   {
+    "id": "C14",
+    "title": "Battery module 05 (evidence viewer)",
+    "route": "/jobs/:jobId/photos/:assetId"
+   },
+   {
+    "id": "C15",
+    "title": "Request a correction (Audit tab landing)",
+    "route": "/jobs/:jobId/audit?taskId=&attemptId=&assetId=&slots=&mode=&returnIssueId="
+   },
+   {
+    "id": "C16",
+    "title": "Signatures",
+    "route": "/jobs/:jobId/signatures"
+   },
+   {
+    "id": "C17",
+    "title": "Job documents",
+    "route": "/jobs/:jobId/documents?group="
+   },
+   {
+    "id": "C18",
+    "title": "Review queue",
+    "route": "/review-queue"
+   },
+   {
+    "id": "C19",
+    "title": "Report and export",
+    "route": "/jobs/:jobId/report"
+   },
+   {
+    "id": "C20",
+    "title": "Indicative STC estimate",
+    "route": "/jobs/:jobId/estimate"
+   },
+   {
+    "id": "C30",
+    "title": "Job activity",
+    "route": "/jobs/:jobId/activity (company scope /activity)"
+   },
+   {
+    "id": "C34",
+    "title": "Safety certificate (document review)",
+    "route": "/jobs/:jobId/documents/:documentId (upload mode /jobs/:jobId/documents/new?group=coes)"
+   },
+   {
+    "id": "C39",
+    "title": "Site overview (evidence viewer)",
+    "route": "/jobs/:jobId/photos/:assetId"
+   },
+   {
+    "id": "C40",
+    "title": "Correction sent (issue detail)",
+    "route": "/jobs/:jobId/audit/:issueId"
+   },
+   {
+    "id": "C41",
+    "title": "Installed array (evidence viewer)",
+    "route": "/jobs/:jobId/photos/:assetId"
+   },
+   {
+    "id": "C42",
+    "title": "Inverter and battery (evidence viewer)",
+    "route": "/jobs/:jobId/photos/:assetId"
+   },
+   {
+    "id": "C43",
+    "title": "Send a signing link",
+    "route": "/jobs/:jobId/signatures/customer/send"
+   },
+   {
+    "id": "C44",
+    "title": "Review resubmission",
+    "route": "/jobs/:jobId/audit/:issueId/review"
+   },
+   {
+    "id": "C45",
+    "title": "Verify module 06",
+    "route": "/jobs/:jobId/audit/:issueId/verify"
+   },
+   {
+    "id": "UI-CA-06",
+    "title": "Evidence review (company-wide)",
+    "route": "/evidence"
+   },
+   {
+    "id": "UI-CA-07",
+    "title": "Signatures (company-wide)",
+    "route": "/signatures"
+   },
+   {
+    "id": "UI-CA-08",
+    "title": "Documents (company-wide)",
+    "route": "/documents"
+   },
+   {
+    "id": "UI-CA-09",
+    "title": "Audit issues",
+    "route": "/audit-issues"
+   },
+   {
+    "id": "UI-CA-10",
+    "title": "STC calculator",
+    "route": "/calculator"
+   }
+  ],
+  "entities": [
+   {
+    "name": "job",
+    "fields": [
+     "id",
+     "job_number (SL-1048)",
+     "name",
+     "company_reference",
+     "job_type pv|pvb",
+     "status draft|assigned|in_progress|in_review|correction_needed|on_hold|approved|exported|cancelled",
+     "installation_date",
+     "grid_connection",
+     "nmi",
+     "template_version_id",
+     "revision",
+     "version",
+     "site_timezone",
+     "approved_revision/approved_by/approved_at"
+    ]
+   },
+   {
+    "name": "site_pin_version",
+    "fields": [
+     "site_id",
+     "version",
+     "lat numeric(9,6)",
+     "lng numeric(9,6)",
+     "source geocoded|manual|adjusted",
+     "confirmed_by/at"
+    ]
+   },
+   {
+    "name": "job_equipment_line",
+    "fields": [
+     "category panel|inverter|battery",
+     "catalogue_product_id",
+     "listing_version_id",
+     "snapshot jsonb (model, listing, ratings, expiresOn, serialUnit)",
+     "quantity",
+     "verification_status verified|pending_verification|expired_at_installation|stale_snapshot|retired"
+    ]
+   },
+   {
+    "name": "job_assignment",
+    "fields": [
+     "user_id",
+     "job_role installer|technician|designer|electrician",
+     "is_lead",
+     "assignment_summary",
+     "due_at",
+     "status",
+     "credential_status verified|active|expiring|expired|unverified"
+    ]
+   },
+   {
+    "name": "member_credential",
+    "fields": [
+     "credential_type",
+     "issuer",
+     "number",
+     "scope",
+     "valid_until",
+     "verification_status"
+    ]
+   },
+   {
+    "name": "job_task",
+    "fields": [
+     "code (BAT-03)",
+     "label",
+     "viewer_title",
+     "gallery_caption",
+     "checklist_group_label",
+     "display_order",
+     "stage",
+     "evidence_type",
+     "section equipment|attendance",
+     "required_quantity",
+     "equipment_line_id",
+     "assignee_user_id",
+     "due_at",
+     "applicability + not_required_reason",
+     "field_status",
+     "received_count",
+     "accepted_count",
+     "time_sensitive",
+     "stage_passed_at"
+    ]
+   },
+   {
+    "name": "task_attempt",
+    "fields": [
+     "attempt_no",
+     "kind original|resubmission",
+     "status",
+     "submitted_at",
+     "server_received_at",
+     "assignee_note",
+     "responds_to_issue_id"
+    ]
+   },
+   {
+    "name": "evidence_asset",
+    "fields": [
+     "evidence_ref (IMG-1048-06)",
+     "job_task_id",
+     "attempt_id",
+     "slot_no",
+     "caption",
+     "capture_method in_app_camera|barcode_frame|authorised_recovery",
+     "original_object_key + original_sha256",
+     "preview_object_key",
+     "device_captured_at + utc_offset",
+     "captured_at_utc",
+     "server_received_at",
+     "lat/lng/accuracy_m/fix_age_s",
+     "site_pin_version_id",
+     "distance_device_m/distance_server_m (unrounded)",
+     "radius_policy_m",
+     "accuracy_limit_m",
+     "location_status",
+     "clock_drift_s",
+     "integrity_status",
+     "review_status pending|accepted|flagged|rejected|superseded",
+     "restricted_review"
+    ]
+   },
+   {
+    "name": "serial_record",
+    "fields": [
+     "equipment_line_id",
+     "slot_no",
+     "serial_value text",
+     "capture_mode barcode|qr|manual_correction",
+     "manual_reason",
+     "source_asset_id",
+     "attempt_id",
+     "duplicate_check clear|duplicate_in_job|duplicate_in_company|possible_duplicate_external",
+     "status"
+    ]
+   },
+   {
+    "name": "review_issue",
+    "fields": [
+     "issue_number (AUD-79)",
+     "kind correction|compliance_hold",
+     "job_task_id",
+     "target_attempt_id",
+     "asset_id",
+     "slot_nos",
+     "reason_code",
+     "instructions",
+     "assignee_user_id",
+     "due_at",
+     "notify_channels",
+     "status draft|waiting_for_assignee|resubmitted|closed|compliance_hold|cancelled",
+     "round",
+     "resolution"
+    ]
+   },
+   {
+    "name": "review_decision",
+    "fields": [
+     "target_type",
+     "target_id",
+     "decision accept|flag|return|report_mismatch|accept_resubmission|approve|escalate|cancel",
+     "reason_code",
+     "note",
+     "reviewer_user_id",
+     "job_revision",
+     "decided_at"
+    ]
+   },
+   {
+    "name": "job_readiness (computed)",
+    "fields": [
+     "productVerification",
+     "installationVerification",
+     "serialCounts",
+     "gpsExceptions",
+     "signatures signed/required",
+     "certificates",
+     "holds",
+     "otherIssues",
+     "estimateStatus",
+     "openItemCount",
+     "overall ready|blocked"
+    ]
+   },
+   {
+    "name": "declaration_document",
+    "fields": [
+     "role",
+     "version",
+     "wording_version_id",
+     "consent_version",
+     "content_sha256",
+     "status current|superseded"
+    ]
+   },
+   {
+    "name": "signature_request",
+    "fields": [
+     "role",
+     "signer",
+     "declaration_document_id",
+     "channel in_app|in_person|email|sms|email_and_sms",
+     "status not_requested|awaiting|signed|declined|expired|invalidated|cancelled|not_required",
+     "link_expires_at",
+     "signed_at",
+     "consent_version",
+     "document_sha256",
+     "decline_reason",
+     "exception_approval_id"
+    ]
+   },
+   {
+    "name": "signing_token",
+    "fields": [
+     "token_hash",
+     "mode remote|handover|preview",
+     "recipient name/email/mobile",
+     "valid_for_hours",
+     "expires_at",
+     "used_at",
+     "revoked_at",
+     "revoked_reason resend|used|material_change|manual"
+    ]
+   },
+   {
+    "name": "job_document",
+    "fields": [
+     "series_id",
+     "group coes|stc_form|other",
+     "file_name",
+     "version",
+     "size_bytes",
+     "mime_type",
+     "object_key",
+     "sha256",
+     "scan_status",
+     "is_default",
+     "certificate_reference",
+     "issue_date",
+     "submitted_by",
+     "review_status pending|reviewed|returned|superseded",
+     "review_outcome",
+     "return_reason",
+     "reviewed_by/at"
+    ]
+   },
+   {
+    "name": "stc_estimate_snapshot + stc_estimate_component",
+    "fields": [
+     "snapshot_no",
+     "status current|superseded|invalidated|unavailable",
+     "basis verified_rule|example_only|manual_reconciliation",
+     "component pv|battery quantity",
+     "rule_version_id + rule_label",
+     "inputs",
+     "rounding",
+     "reference_rate_cents",
+     "installation_price_incl_gst_cents",
+     "invalidated_reason",
+     "second_reviewer_id"
+    ]
+   },
+   {
+    "name": "evidence_pack",
+    "fields": [
+     "revision",
+     "status preview|generating|generated|failed|superseded",
+     "billing_event_id",
+     "object_key",
+     "sha256",
+     "watermark",
+     "estimate_snapshot_id",
+     "rule_version_ids"
+    ]
+   },
+   {
+    "name": "billing_event / fee_quote (read only here)",
+    "fields": [
+     "job_revision",
+     "quote_number",
+     "pv_units/battery_units",
+     "pv_rate_cents/battery_rate_cents",
+     "credits_applied",
+     "amount_cents",
+     "rate_version_id",
+     "expires_at",
+     "status"
+    ]
+   },
+   {
+    "name": "activity_event",
+    "fields": [
+     "job_id",
+     "occurred_at",
+     "actor_type user|system|customer|payment_service|reconciliation",
+     "actor_label",
+     "event_type/event_label",
+     "subject_type/subject_id/subject_label",
+     "result_label",
+     "result_tone",
+     "reason",
+     "before/after",
+     "correlation_id"
+    ]
+   },
+   {
+    "name": "file_access_log",
+    "fields": [
+     "object_type",
+     "object_id",
+     "user_id",
+     "purpose",
+     "accessed_at"
+    ]
+   },
+   {
+    "name": "calculator_run",
+    "fields": [
+     "user_id",
+     "mode rules|quantities",
+     "inputs",
+     "pv/battery/total quantity",
+     "rule_version_ids",
+     "reference_rate_cents",
+     "external_value_cents",
+     "rate_version_id",
+     "fee_cents",
+     "status ok|unavailable"
+    ]
+   },
+   {
+    "name": "review_queue_item (view)",
+    "fields": [
+     "job_id",
+     "item_type resubmission|document_review|location_flag|duplicate_serial|signature_expired|signature_declined|compliance_hold|field_submitted|ready_for_approval",
+     "subject_label",
+     "tone",
+     "reviewer_id",
+     "waiting_since",
+     "target route"
+    ]
+   }
+  ],
+  "endpoints": [
+   "GET /api/v1/jobs/{jobId}",
+   "GET /api/v1/jobs/{jobId}/overview",
+   "GET /api/v1/jobs/{jobId}/team",
+   "GET /api/v1/jobs/{jobId}/equipment",
+   "GET /api/v1/jobs/{jobId}/requirements?focus=",
+   "GET /api/v1/jobs/{jobId}/tasks/{taskId}",
+   "GET /api/v1/jobs/{jobId}/field-preview?userId=",
+   "GET /api/v1/jobs/{jobId}/evidence?section=&q=&stage=&installerId=&status=&taskId=&equipmentLineId=&cursor=",
+   "GET /api/v1/jobs/{jobId}/evidence/{assetId}",
+   "GET /api/v1/jobs/{jobId}/evidence/{assetId}/file?variant=preview|original",
+   "POST /api/v1/jobs/{jobId}/evidence/{assetId}/decisions",
+   "POST /api/v1/jobs/{jobId}/evidence/bulk-decisions",
+   "POST /api/v1/jobs/{jobId}/evidence/exports",
+   "GET /api/v1/jobs/{jobId}/readiness",
+   "POST /api/v1/jobs/{jobId}/reviews",
+   "POST /api/v1/jobs/{jobId}/notifications/{notificationId}/retry",
+   "GET /api/v1/jobs/{jobId}/issues",
+   "POST /api/v1/jobs/{jobId}/issues",
+   "PATCH /api/v1/jobs/{jobId}/issues/{issueId}",
+   "DELETE /api/v1/jobs/{jobId}/issues/{issueId}",
+   "GET /api/v1/jobs/{jobId}/issues/{issueId}",
+   "POST /api/v1/jobs/{jobId}/issues/{issueId}/decisions",
+   "POST /api/v1/jobs/{jobId}/issues/{issueId}/notifications/retry",
+   "GET /api/v1/jobs/{jobId}/issues/{issueId}/field-preview",
+   "GET /api/v1/jobs/{jobId}/serials/{serialId}/verification",
+   "GET /api/v1/jobs/{jobId}/signatures",
+   "GET /api/v1/jobs/{jobId}/declarations/{declarationId}",
+   "POST /api/v1/jobs/{jobId}/signature-requests",
+   "POST /api/v1/jobs/{jobId}/signature-requests/preview",
+   "POST /api/v1/jobs/{jobId}/signature-requests/{requestId}/revoke",
+   "POST /api/v1/jobs/{jobId}/signing-sessions",
+   "GET /api/v1/jobs/{jobId}/documents?group=",
+   "POST /api/v1/jobs/{jobId}/documents/uploads",
+   "POST /api/v1/jobs/{jobId}/documents",
+   "GET /api/v1/jobs/{jobId}/documents/{documentId}",
+   "GET /api/v1/jobs/{jobId}/documents/{documentId}/file",
+   "PATCH /api/v1/jobs/{jobId}/documents/{documentId}/review",
+   "GET /api/v1/jobs/{jobId}/estimate",
+   "POST /api/v1/jobs/{jobId}/estimates",
+   "PATCH /api/v1/jobs/{jobId}/estimate/external-values",
+   "GET /api/v1/jobs/{jobId}/estimates/{snapshotId}/comparison?against=",
+   "GET /api/v1/jobs/{jobId}/report",
+   "GET /api/v1/jobs/{jobId}/report/preview",
+   "POST /api/v1/jobs/{jobId}/billing-events",
+   "POST /api/v1/jobs/{jobId}/reports",
+   "GET /api/v1/jobs/{jobId}/reports/{reportId}/file",
+   "GET /api/v1/activity?jobId=&assetId=&issueId=&attemptId=&taskId=&eventType=&from=&to=&actorId=&q=&cursor=",
+   "GET /api/v1/activity/export",
+   "GET /api/v1/review-queue?q=&reviewerId=&state=&installedFrom=&installedTo=&cursor=",
+   "GET /api/v1/evidence-review?tab=&q=&jobType=&installerId=&installedFrom=&installedTo=&page=",
+   "GET /api/v1/signatures?tab=&q=&role=&channel=&page=",
+   "GET /api/v1/documents?group=&reviewStatus=&uploadedBy=&from=&to=&q=&missing=&page=",
+   "GET /api/v1/issues?tab=&q=&reasonCode=&assigneeId=&dueFrom=&dueTo=&page=",
+   "GET /api/v1/calculator/context",
+   "POST /api/v1/calculator/estimates"
+  ],
+  "rules": [
+   "The job status pill appears on every job tab, not only Overview (BRD p13 needs the state visible). Every job route loads GET /jobs/{jobId} first. A job from another tenant, or an unknown ID, returns 404 Job not found.",
+   "The server computes allowedActions with a reason for each blocked action. The UI hides an action when the permission is missing and disables it, showing the returned reason, when the job state blocks it.",
+   "Every mutation sends expectedVersion; a stale version returns 409 and the form keeps its input. Create POSTs carry an Idempotency-Key. Error bodies include fieldErrors, correlationId and retryRef.",
+   "On a job that is not a draft, 'Edit draft' becomes 'Edit job'. It opens a material-change modal that requires a reason. The edit reopens checks, invalidates the estimate and declarations, and supersedes exported packs.",
+   "C14, C39, C41 and C42 use one evidence-viewer component. The viewer title, gallery caption and checklist group label are separate template fields.",
+   "Accepting a photo whose location pill is not green (outside radius, low accuracy, no fix) requires a reviewer note. Gallery bulk-accept covers only assets that are synced, pending, inside the radius and within the accuracy limit.",
+   "Correction form defaults: reason chosen from the gap type, assignee is the current task owner, due time is now + 3 h rounded up to the next 30 min (site timezone), notification 'In-app and email'. The form autosaves as a draft issue. Only one open issue is allowed per slot.",
+   "If a time-sensitive stage has passed and no original exists, C15 switches to escalation mode. It creates a compliance_hold issue, puts the job on hold and blocks approval. Retakes are never offered.",
+   "C45 'Confirm match and approve' runs as one step: accept the serial and attempt, close the issue, approve the job and lock the revision. It is offered only when every readiness gate passes. Otherwise the button is 'Confirm match', which closes the issue only.",
+   "Independent review: by default a user cannot approve work they captured or resubmitted (company setting).",
+   "Review queue: clicking a row selects it and loads its Final checks panel. The CTA (or Enter / double-click) opens the target for that item type. Blocking (red) items sort first, then the oldest.",
+   "Customer signing actions stay disabled until the installer, designer and electrician have signed, unless an exception is approved. Link validity options are 24 h, 48 h, 72 h and 7 days. Each send revokes earlier tokens. The preview signing page is watermarked. Web in-person signing opens a restricted handover window.",
+   "Documents: PDF, JPG or PNG up to 25 MB (configurable). A file can't be opened or reviewed until its safety scan passes. Each job group has one default. A 'Returned' review opens a DOC-01/DOC-02 issue and notifies the uploader.",
+   "C19: 'Approve report' appears when readiness passes. Billing events are idempotent per approved revision. While the pack generates, the page polls every 5 s for up to 2 min. A retry reuses the same billing event. A browser return never unlocks the pack.",
+   "Only estimates.edit_external_values can change the external reference rate and installation price, and these never change the STC quantity or the fee. The basis alert has variants: example_only, verified_rule, unavailable and invalidated. A missing rule shows 'Estimate unavailable', never 0.",
+   "The STC calculator takes the platform fee read-only from the plan's rate version; the UI folder showed it as editable. It has two modes, published-rule inputs or externally verified quantities. Each run is stored as calculator_run and never billed.",
+   "Activity CSV export runs synchronously up to 10,000 rows, otherwise async with a notification. It never includes customer contact details, and the export itself is logged.",
+   "Formatting: numbers one to ten are written as words in sentences, negatives use the U+2212 minus sign, distances show whole metres (stored unrounded), coordinates show 6 dp, compact timestamps read '17 Dec • 13:38' in the site timezone, and money reads 'A$8,103.00'.",
+   "The v3 sidebar gains Evidence review, Signatures, Documents, Audit issues, STC calculator and Equipment catalogue, each hidden without its view permission. No company switcher is built.",
+   "Credential pill shows 'Expiring' within 30 days of expiry (configurable). An expired or unverified credential blocks dispatch and is shown on C10.",
+   "Missing-slot tiles in the gallery offer 'Request missing evidence'. A missing attendance or historic-stage tile shows 'Held for compliance review' and opens escalation mode."
+  ],
+  "uiFolderMapping": [
+   "01-Company-Admin/06-Evidence-Review.jpg → new page /evidence (UI-CA-06): job-level list with evidence progress and flag columns. Tabs: Needs review, Flagged, Missing evidence, Complete, All jobs. Row opens /jobs/:jobId/requirements. Replaces the UI folder's generic job table.",
+   "01-Company-Admin/07-Signatures.jpg → new page /signatures (UI-CA-07): one row per job with Installer, Designer, Electrician and Customer status pills plus link expiry. Tabs: Awaiting, Expiring, Expired/declined, Complete, All. Row opens C16; 'Resend link' opens C43.",
+   "01-Company-Admin/08-Documents.jpg → new page /documents (UI-CA-08): file-level list as in C17 plus a Job column. Tabs: All files, CES form, STC form, Other, Missing. File row opens C34; Missing row offers Upload.",
+   "01-Company-Admin/09-Audit-Issues.jpg → new page /audit-issues (UI-CA-09): issue-level list (AUD-n, task, reason, assignee, due, status). Tabs: Open, Resubmitted, Compliance hold, Overdue, Closed. Row opens C40, or C44 when resubmitted.",
+   "01-Company-Admin/10-STC-Calculator.jpg → new page /calculator (UI-CA-10) in v3 style. Keeps the PV/Battery certificate inputs and the external value per STC. Adds a published-rule mode. The editable platform fee is rejected (read-only from the plan). Money uses thousands separators.",
+   "03-Job-Workflow/02-Overview.jpg → C09. Adopt the NMI row and 'Not recorded' placeholders. Reject the KPI-card layout, ISO date and 'Demo checklist'.",
+   "03-Job-Workflow/03-Installation-Team.jpg → C10, with editing through C07 /jobs/:jobId/edit/team. Reject free-text Installer/Designer/Electrician inputs; assignments must be validated per BRD p7.",
+   "03-Job-Workflow/04-Equipment.jpg → C11. Adopt a verification pill on each line that isn't verified, plus 'Model to confirm' / 'Not recorded' placeholders on draft lines.",
+   "03-Job-Workflow/05-Requirements.jpg → C12. Adopt the empty-state copy and 'Request correction'. Reject the manual checkboxes, the demo banner and 'End selfie with powered inverter', which conflicts with BRD p8.",
+   "03-Job-Workflow/06-Photos-Serials.jpg → C13, plus viewers C14, C39, C41 and C42. Its content duplicates 05; only the empty state is adopted.",
+   "03-Job-Workflow/07-Signatures.jpg → C16 and C43. Adopt 'Request signature' for professional cards not yet requested. Reject the simulated banner and customer requests made before professionals sign.",
+   "03-Job-Workflow/08-Documents.jpg → C17 and C34. A real signed S3 upload with scan and hash replaces the local file input.",
+   "03-Job-Workflow/09-Audit.jpg → C15, C40, C44 and C45. The free-text box becomes 'Instructions'. Add an Issues list on the Audit tab landing. Reject corrections that lack a requirement, attempt, reason, owner and deadline.",
+   "03-Job-Workflow/10-Report.jpg → C19. Adopt the draft state with a watermarked preview. Reject the 'regulator-ready' wording and printing the workspace.",
+   "UI-folder shell elements are not built: 'COMPLIANCE CLOUD', the company switcher, the 'DEMO ENVIRONMENT · AU' footer, pill-button tabs and STC-10xx / Alex Morgan sample identities. The v3 shell, SL- numbering and v3 seed data replace them."
+  ],
+  "openQuestions": [
+   "Which fields count as a material change when editing a job that is not a draft, and is the 'Edit job' flow with a required reason acceptable?",
+   "Confirm adding the job status pill to every job tab, which goes beyond the v3 markup.",
+   "Audit tab landing: v3 links the tab to a prefilled C15. Confirm C15 as the landing page with a target selector and an Issues list.",
+   "Review queue: confirm that clicking a row selects it and the CTA navigates, rather than every row linking straight to its target.",
+   "Approval entry point for jobs with no corrections ('Approve report' on C19). Should independent review be enforced by default?",
+   "Must every asset be explicitly accepted, or does job approval accept synced, unflagged items? Are gallery bulk accept and bulk download wanted?",
+   "Approval needed for the correction reason list, the default due time (+3 h) and SMS cost/consent for field staff.",
+   "Signing-link validity options and maximum, and the customer identity verification method (OTP?).",
+   "C43 shows only an email field while the channel is 'Email and SMS'. Confirm a mobile field appears when SMS is chosen.",
+   "Is in-person customer signing allowed on the admin web device, or only in the field app (M19)?",
+   "Cross-company duplicate serial checks, and how to show them without disclosing the other company's identifiers.",
+   "Who may enter the external reference rate and installation price on C20? Do they belong in the pack?",
+   "Document types and size limit (25 MB assumed). Do 'Other' files need review before approval?",
+   "Evidence review page granularity: job-level assumed (the UI folder lists jobs).",
+   "Calculator rule-input schema (postcode zone, deeming period, battery configuration) from S07, and whether panel-model selection is wanted.",
+   "Pack branding: the sheet shows the Solara logo. Should the company logo appear instead?",
+   "GST treatment of platform service fees (amounts are shown before any separate tax).",
+   "Template label variants (Front of property, Property overview, Site overview) are assumed to be separate template fields.",
+   "Activity export synchronous limit (10,000 rows assumed) and retention of exported CSV files.",
+   "Sample-data inconsistencies (Elwood on SL-1033 vs SL-1045; 39 vs 38 STCs on SL-1047) are treated as illustrative.",
+   "C10 rows link to C25 'Invite a team member' in v3. A member-record route /team/:userId reusing the C25 layout is assumed."
+  ]
+ },
+ {
+  "area": "field-app-1: Flutter field app screens M01–M28, plus the public customer signing web page /sign/:token (company-admin app) that shares the M19–M21 journey",
+  "specFile": "G:/Client-Project/Solar/STC-SOLAR_Aus/docs/specs/field-app-1.md",
+  "screens": [
+   {
+    "id": "M01",
+    "title": "Field sign in",
+    "route": "app:SignInScreen"
+   },
+   {
+    "id": "M02",
+    "title": "Device permissions",
+    "route": "app:DevicePermissionsScreen"
+   },
+   {
+    "id": "M03",
+    "title": "My day",
+    "route": "app:MyDayScreen (tab Today)"
+   },
+   {
+    "id": "M04",
+    "title": "Job details",
+    "route": "app:JobDetailsScreen"
+   },
+   {
+    "id": "M05",
+    "title": "Job checklist",
+    "route": "app:JobChecklistScreen"
+   },
+   {
+    "id": "M06",
+    "title": "Site check-in",
+    "route": "app:SiteCheckInScreen"
+   },
+   {
+    "id": "M07",
+    "title": "Property photo",
+    "route": "app:EvidenceCameraScreen (ARR-02 variant)"
+   },
+   {
+    "id": "M08",
+    "title": "Review photo",
+    "route": "app:EvidenceReviewScreen (shared with M45–M47)"
+   },
+   {
+    "id": "M09",
+    "title": "Location alert",
+    "route": "app:LocationAlertScreen"
+   },
+   {
+    "id": "M10",
+    "title": "Battery serials",
+    "route": "app:SerialSlotsScreen (battery variant)"
+   },
+   {
+    "id": "M11",
+    "title": "Scan serial",
+    "route": "app:SerialScanScreen"
+   },
+   {
+    "id": "M12",
+    "title": "Duplicate serial",
+    "route": "app:DuplicateSerialScreen"
+   },
+   {
+    "id": "M13",
+    "title": "Sync centre",
+    "route": "app:SyncCentreScreen (tab Sync)"
+   },
+   {
+    "id": "M14",
+    "title": "Scan result",
+    "route": "app:ScanResultScreen"
+   },
+   {
+    "id": "M15",
+    "title": "Correction request",
+    "route": "app:CorrectionRequestScreen"
+   },
+   {
+    "id": "M16",
+    "title": "Resubmit task",
+    "route": "app:ResubmitTaskScreen"
+   },
+   {
+    "id": "M17",
+    "title": "Signatures",
+    "route": "app:JobSignaturesScreen"
+   },
+   {
+    "id": "M18",
+    "title": "Installer declaration",
+    "route": "app:DeclarationSignScreen (installer; same widget as M44/M53)"
+   },
+   {
+    "id": "M19",
+    "title": "Customer review",
+    "route": "app:CustomerReviewScreen (Customer mode) + web:/sign/:token (step review)"
+   },
+   {
+    "id": "M20",
+    "title": "Customer signature",
+    "route": "app:CustomerSignatureScreen (Customer mode) + web:/sign/:token (step sign)"
+   },
+   {
+    "id": "M21",
+    "title": "Signing complete",
+    "route": "app:CustomerSigningCompleteScreen (Customer mode) + web:/sign/:token (step complete)"
+   },
+   {
+    "id": "M22",
+    "title": "Assigned jobs",
+    "route": "app:AssignedJobsScreen (tab Jobs)"
+   },
+   {
+    "id": "M23",
+    "title": "Alerts",
+    "route": "app:AlertsScreen (tab Alerts)"
+   },
+   {
+    "id": "M24",
+    "title": "My profile",
+    "route": "app:MyProfileScreen (tab Profile)"
+   },
+   {
+    "id": "M25",
+    "title": "Designer review",
+    "route": "app:DesignerReviewScreen"
+   },
+   {
+    "id": "M26",
+    "title": "Field help",
+    "route": "app:FieldHelpScreen"
+   },
+   {
+    "id": "M27",
+    "title": "Start selfie",
+    "route": "app:EvidenceCameraScreen (ARR-01 variant)"
+   },
+   {
+    "id": "M28",
+    "title": "Mid-stage selfie",
+    "route": "app:EvidenceCameraScreen (MID-01 variant)"
+   },
+   {
+    "id": "SIGN-VERIFY",
+    "title": "Verify it's you (new, web only; OTP before M19, based on C43 copy)",
+    "route": "web:/sign/:token (step verify)"
+   }
+  ],
+  "entities": [
+   {
+    "name": "device",
+    "fields": [
+     "installation_id uuid",
+     "platform enum(ios,android)",
+     "push_token",
+     "permissions jsonb{camera,location,precise_location,notifications}",
+     "last_seen_at",
+     "revoked_at",
+     "revoked_reason"
+    ]
+   },
+   {
+    "name": "device_session",
+    "fields": [
+     "user_id",
+     "membership_id",
+     "device_id",
+     "refresh_token_hash",
+     "remember_me bool",
+     "expires_at",
+     "revoked_at",
+     "revoke_reason enum(sign_out,admin_revoked,password_reset,user_removed,rotated)"
+    ]
+   },
+   {
+    "name": "credential",
+    "fields": [
+     "user_id",
+     "type enum(installer_accreditation,designer_accreditation,electrical_licence,other)",
+     "number text",
+     "scope enum(pv,storage,pv_and_storage)",
+     "valid_to date",
+     "verification_status enum(pending,verified,rejected,expired)",
+     "verified_by",
+     "verified_at"
+    ]
+   },
+   {
+    "name": "consent_record",
+    "fields": [
+     "user_id",
+     "type enum(location_notice,electronic_signature)",
+     "version",
+     "outcome jsonb",
+     "device_id",
+     "recorded_at"
+    ]
+   },
+   {
+    "name": "site / site_pin_version",
+    "fields": [
+     "address parts (street_number,street_name,street_type,suburb,state,postcode)",
+     "timezone",
+     "access_note",
+     "pin lat/lng numeric(10,7)",
+     "pin version int",
+     "source enum(geocoded,manual,admin_confirmed)"
+    ]
+   },
+   {
+    "name": "job",
+    "fields": [
+     "job_number text (SL-1048)",
+     "name",
+     "job_type enum(PV,PVB)",
+     "status enum(draft,assigned,in_progress,checks,rework,approved,exported,on_hold,cancelled)",
+     "installation_date date",
+     "template_version_id",
+     "current_declaration_version_id",
+     "version int (material version, package ETag)"
+    ]
+   },
+   {
+    "name": "job_visit",
+    "fields": [
+     "job_id",
+     "scheduled_start timestamptz",
+     "visit_type enum(installation,inspection,site_check,return_visit)",
+     "label text",
+     "status enum(booked,in_progress,completed,cancelled)"
+    ]
+   },
+   {
+    "name": "job_team_member",
+    "fields": [
+     "job_id",
+     "user_id",
+     "role enum(installer,designer,electrician,technician)",
+     "is_lead",
+     "due_at",
+     "status enum(active,removed)"
+    ]
+   },
+   {
+    "name": "equipment_line",
+    "fields": [
+     "category enum(panel,inverter,battery)",
+     "brand",
+     "model",
+     "quantity",
+     "panel_w",
+     "inverter_ac_kw",
+     "battery_usable_kwh",
+     "battery_nominal_kwh",
+     "serial_unit enum(panel,inverter,module,system)",
+     "serial_pattern"
+    ]
+   },
+   {
+    "name": "task_definition_version (platform)",
+    "fields": [
+     "code (CHK-01..)",
+     "label",
+     "group_code/group_label",
+     "display_order",
+     "stage enum",
+     "evidence_type enum(check_in,photo,selfie,label_photo,serial_scan,document,signature)",
+     "quantity_rule enum",
+     "capture_instruction",
+     "camera_default enum(front,rear)",
+     "dependencies text[]",
+     "location_policy jsonb{required,strict,radius_m,accuracy_limit_m,max_fix_age_s}",
+     "correction_policy enum(retake_any_time,current_stage_only,original_only)"
+    ]
+   },
+   {
+    "name": "job_task / task_slot",
+    "fields": [
+     "required_quantity",
+     "assignee_user_id",
+     "due_at",
+     "status enum(locked,not_started,in_progress,complete,returned,pending_review,accepted,held,not_required)",
+     "not_required_reason",
+     "stage_closed_at",
+     "slot_no",
+     "slot label (Module 06)",
+     "installer_user_id"
+    ]
+   },
+   {
+    "name": "task_attempt / task_attempt_item",
+    "fields": [
+     "attempt_no",
+     "client_attempt_id uuid",
+     "status enum(open,submitted,returned,pending_review,accepted,superseded)",
+     "note_for_reviewer",
+     "returned_by_issue_id",
+     "items: slot_id, asset_id, serial_record_id, carried_forward bool"
+    ]
+   },
+   {
+    "name": "check_in",
+    "fields": [
+     "client_check_in_id uuid unique",
+     "fix lat/lng/accuracy_m/fix_age_s/is_mock",
+     "device_time + tz offset",
+     "site_pin_version_id",
+     "distance_m_device / distance_m_server numeric(9,2)",
+     "status enum(in_range,out_of_range,low_accuracy,stale_fix,no_fix,mock_location,review_requested)",
+     "server_received_at"
+    ]
+   },
+   {
+    "name": "evidence_asset",
+    "fields": [
+     "client_asset_id uuid (idempotency)",
+     "kind enum(photo,selfie,label_photo,scan_frame,document,signature_image)",
+     "sha256",
+     "device_captured_at + offset, site_timezone",
+     "server_received_at",
+     "gps fields nullable (never the site pin)",
+     "distance device/server, within_radius",
+     "job_version_at_capture",
+     "clock_drift_s",
+     "flags[] (out_of_radius,low_accuracy,no_fix,mock_location,clock_drift,distance_mismatch,blur_suspected,site_review_pending)",
+     "review_state enum(received,accepted,returned,superseded,restricted_review,duplicate_blocked)",
+     "restricted_reason"
+    ]
+   },
+   {
+    "name": "upload_session / capture_event",
+    "fields": [
+     "client_asset_id",
+     "sha256",
+     "s3_upload_id",
+     "part_size",
+     "status enum(initiated,completed,verified,failed)",
+     "capture_event type=discarded with sha256, device_time, fix"
+    ]
+   },
+   {
+    "name": "serial_record",
+    "fields": [
+     "client_serial_id uuid",
+     "value text (leading zeros kept)",
+     "value_normalized",
+     "symbology",
+     "decode_method enum(barcode,qr,manual_correction)",
+     "source_asset_id",
+     "correction_reason",
+     "status enum(captured,synced,accepted,returned,duplicate_blocked,superseded,held)",
+     "unique(tenant,product,value_normalized) when synced/accepted"
+    ]
+   },
+   {
+    "name": "issue",
+    "fields": [
+     "reference (AUD-79 / HOLD-184)",
+     "type enum(correction,compliance_hold,site_review,declaration_issue,design_mismatch,serial_duplicate)",
+     "reason_code enum",
+     "instructions",
+     "target_label",
+     "requested_by/at",
+     "assignee_user_id",
+     "due_at",
+     "returned_attempt_id",
+     "status enum(open,waiting_for_assignee,resubmitted,under_assessment,resolved,cancelled)"
+    ]
+   },
+   {
+    "name": "job_declaration_version / declaration_template_version",
+    "fields": [
+     "version_no",
+     "job_version",
+     "document_hash",
+     "status enum(current,superseded)",
+     "template: role, wording, consent_text, version (platform-owned)"
+    ]
+   },
+   {
+    "name": "signature_request",
+    "fields": [
+     "role enum(installer,designer,electrician,customer)",
+     "signer_user_id | customer_id",
+     "status enum(locked,pending,link_sent,signed,declined,expired,revoked,superseded,not_required)",
+     "exception_approved_by",
+     "exception_reason"
+    ]
+   },
+   {
+    "name": "signature",
+    "fields": [
+     "consent_given",
+     "consent_text_version",
+     "document_hash",
+     "strokes jsonb",
+     "image_object_key",
+     "channel enum(in_app,in_person,email_link,sms_link)",
+     "witness_user_id",
+     "ip",
+     "user_agent",
+     "status enum(valid,invalidated)"
+    ]
+   },
+   {
+    "name": "signing_token",
+    "fields": [
+     "token_hash",
+     "channel",
+     "expires_at",
+     "used_at",
+     "revoked_reason enum(resend,used,material_change,cancelled,locked)",
+     "otp_hash",
+     "otp_attempts",
+     "verified_at",
+     "session_expires_at"
+    ]
+   },
+   {
+    "name": "job_document",
+    "fields": [
+     "type enum(system_design,coes,stc_form,other)",
+     "file_name",
+     "version_label",
+     "size_bytes",
+     "scan_status",
+     "uploaded_at"
+    ]
+   },
+   {
+    "name": "notification",
+    "fields": [
+     "recipient_user_id",
+     "type enum(correction_returned,new_assignment,assignment_removed,task_due_soon,job_approved,hold_updated,site_review_resolved,credentials_reviewed,credential_expiring,signature_requested,signature_invalidated,customer_signed,customer_declined,job_updated,session_revoked)",
+     "deep_link",
+     "read_at",
+     "push_status"
+    ]
+   },
+   {
+    "name": "platform_setting (field/signing policy)",
+    "fields": [
+     "field.location.site_radius_m=50",
+     "field.location.accuracy_limit_m=20",
+     "field.location.max_fix_age_s=30",
+     "field.clock_drift_tolerance_s=120",
+     "field.offline_session_max_hours=72",
+     "field.local_purge_days=14",
+     "signing.link_ttl_hours=24",
+     "signing.handover_minutes=30",
+     "signing.otp_ttl_minutes=10"
+    ]
+   },
+   {
+    "name": "client-only (SQLCipher)",
+    "fields": [
+     "local_job_package(job_id,version,payload)",
+     "local_capture(metadata,state draft|queued|uploading|synced|failed|held)",
+     "local_queue_item(kind,depends_on,attempts,next_retry_at,last_error)",
+     "sync_state(server_offset_ms,monotonic_anchor,last_sync_at)"
+    ]
+   }
+  ],
+  "endpoints": [
+   "POST /api/v1/field/auth/sign-in — device sign-in (field.app_login)",
+   "POST /api/v1/field/auth/select-membership — choose a company",
+   "POST /api/v1/field/auth/refresh — rotate tokens",
+   "POST /api/v1/field/auth/sign-out — revoke device session",
+   "POST /api/v1/field/auth/password-reset and /password-reset/confirm — reset with code, revokes sessions",
+   "POST /api/v1/field/auth/password — change password",
+   "POST /api/v1/field/auth/sessions/revoke-others",
+   "GET /api/v1/field/me — profile, permissions, credentials, location policy settings",
+   "PUT /api/v1/field/devices/current — push token and permission states",
+   "POST /api/v1/field/consents — location notice consent",
+   "GET /api/v1/field/home — M03 aggregate",
+   "GET /api/v1/field/jobs?scope=today|upcoming|completed&q= — assigned jobs",
+   "GET /api/v1/field/jobs/{jobId} — job details",
+   "GET /api/v1/field/jobs/{jobId}/package — offline package (ETag = job.version)",
+   "GET /api/v1/field/jobs/{jobId}/checklist — groups, counts, nextAction",
+   "GET /api/v1/field/tasks/{taskId} and /history — slots, policies, attempt timeline",
+   "POST /api/v1/field/jobs/{jobId}/check-ins — CHK-01 with server distance recompute",
+   "POST /api/v1/field/jobs/{jobId}/site-review-requests — M09 site pin review",
+   "POST /api/v1/field/tasks/{taskId}/attempts — open/get attempt (idempotent)",
+   "POST /api/v1/field/uploads, POST /uploads/{id}/complete, GET /uploads/status — resumable S3 multipart upload with SHA-256 verification",
+   "POST /api/v1/field/tasks/{taskId}/assets — register capture metadata (201, or 202 restricted_review)",
+   "GET /api/v1/field/assets/{assetId} — detail + signed preview",
+   "POST /api/v1/field/tasks/{taskId}/capture-events — metadata-only discard events",
+   "GET /api/v1/field/serials/duplicate-check — scope job|tenant|platform (no cross-tenant identifiers)",
+   "POST /api/v1/field/tasks/{taskId}/serials — register serial; 409 DUPLICATE_SERIAL",
+   "GET /api/v1/field/issues?status=open and /issues/{issueId} — corrections",
+   "POST /api/v1/field/issues/{issueId}/resubmissions — new attempt, only the returned task goes back",
+   "POST /api/v1/field/issues/{issueId}/escalations — no original available (M30)",
+   "GET /api/v1/field/jobs/{jobId}/signatures — M17 cards and customer lock",
+   "GET /api/v1/field/signature-requests/{requestId} — own declaration content",
+   "POST /api/v1/field/signature-requests/{requestId}/signatures — professional signature (consent version, document hash, credential check)",
+   "POST /api/v1/field/signature-requests/{requestId}/issues — report incorrect details or design mismatch",
+   "GET /api/v1/field/jobs/{jobId}/design-review — M25",
+   "GET /api/v1/field/documents/{documentId}/download-url — signed URL",
+   "POST /api/v1/field/jobs/{jobId}/customer-signing/handover — in-person single-use token",
+   "POST /api/v1/field/jobs/{jobId}/customer-signing/links — send secure link (M37)",
+   "GET /api/v1/signing/{token} — customer summary (minimal before OTP; 410 for all unusable tokens)",
+   "POST /api/v1/signing/{token}/verification-code and /verify — OTP plus restricted session cookie",
+   "GET /api/v1/signing/{token}/document — full approved declaration",
+   "POST /api/v1/signing/{token}/signature — customer signature, token consumed",
+   "POST /api/v1/signing/{token}/close — end session",
+   "POST /api/v1/signing/{token}/decline — request a change (M39)",
+   "POST /api/v1/signing/{token}/renewal-requests — request a new link (M54, returns no data)",
+   "GET /api/v1/field/notifications?category= and POST /notifications/{id}/read"
+  ],
+  "rules": [
+   "The shutter is never blocked by GPS quality, so contemporaneous evidence is not lost. Poor, absent or out-of-range fixes are flagged on the asset. A per-task strict location policy can block capture. Check-in can be provisionally passed after 'Request site review', and every later asset is then flagged site_review_pending.",
+   "GPS reason codes are evaluated in a fixed order: PERMISSION_DENIED > PRECISE_OFF > NO_FIX > MOCK_LOCATION > STALE_FIX > LOW_ACCURACY > OUT_OF_RADIUS. Each has its own copy. The job pin is never substituted for a fix.",
+   "Device clock drift is computed from the server Date offset plus the monotonic clock. Drift over 120 s is flagged. A device/server distance mismatch over 5 m is flagged.",
+   "Retake before 'Use photo' deletes the draft and syncs a metadata-only discard event. Retake after saving supersedes the earlier asset and never deletes it.",
+   "A time-sensitive stage (current_stage_only) closes at the first accepted capture of a later stage, at field submission, or on an office 'stage passed' mark. After that, capture and retake are blocked and the user is routed to compliance review.",
+   "Rows turn green only after server acknowledgement; local-only items stay amber. Percentages use floor. Not-required groups show 'Not required' with a reason and are excluded from the denominator.",
+   "Each original is acknowledged once via client_asset_id. A checksum mismatch re-uploads the encrypted original without re-encoding. Assets captured against a changed job version, assignment or template are accepted as 202 restricted_review, never merged.",
+   "Duplicate serials are hard-blocked within the job and tenant. Cross-company duplicates go to restricted review with no identifiers disclosed. Blocked scan frames are kept as duplicate_blocked evidence. Manual serial correction is hidden behind serials.manual_correct and needs a reason plus the original frame.",
+   "Resubmission requires the original to be synced and the returned requirement to be satisfied. A note is mandatory for manual corrections or captures made after the return. It creates a new attempt with carried-forward accepted items and invalidates any signatures whose content changed.",
+   "Professional and customer signing require connectivity in the pilot. A signature binds consent text version and document hash; 409 DOCUMENT_CHANGED forces review of the new version.",
+   "Customer mode (in-person) uses a single-use 30-min handover token and locks the app: no navigation or back, FLAG_SECURE. Exit requires installer biometrics or password. The web /sign/:token link requires an email/SMS OTP and a restricted cookie session. Expired, used, revoked, unknown and locked tokens all render the same no-data M54 page.",
+   "Users see and act only on their own role's declaration; other signer rows are read-only status. Designers see the design summary and documents only, never photos or serials.",
+   "'Open checklist' routes by job role: installer M05, technician M34, electrician M36, designer M25.",
+   "M03 priority card order: open issue assigned to me (earliest due), then in-progress job today, then next scheduled job. The CTA label comes from the API nextAction.",
+   "Unassigned or cross-tenant resources return 404. Capture, resubmit and sign require the task or signature request to be assigned to the caller.",
+   "The offline session lasts up to 72 h since the last refresh. Sign-out keeps the encrypted queue bound to the user. Revocation wipes job packages and locks the queue until authorised recovery. Local originals are purged only after server ack + checksum + (accepted/approved or 14 days).",
+   "Push payloads carry the type and deep link only (job number/suburb at most), no customer personal data. Upload paused/failed alerts are generated locally and merged into M23."
+  ],
+  "uiFolderMapping": [
+   "No UI-folder screens were assigned to field-app-1, and Solara_Admin_UI_JPEG contains no field-app screens.",
+   "Solara_Admin_UI_JPEG/03-Job-Workflow/07-Signatures.jpg (viewed) is the admin web counterpart of M17: four role cards, each 'Pending — Signature not collected — Request signature', plus a simulated-requests banner. It has no signer names or times, version or handover. v3 M17/C16 govern and nothing was added from it.",
+   "Other admin counterparts are referenced by name only (not assigned, not reviewed here): 03-Job-Workflow/05-Requirements.jpg ↔ M05 data; 03-Job-Workflow/06-Photos-Serials.jpg ↔ M10/M14 data; 01-Company-Admin/13-Notifications.jpg ↔ M23. These belong to the company-admin specs."
+  ],
+  "openQuestions": [
+   "Q1: Sign-in is email/mobile + password (assumed). Should mobile users get SMS OTP instead?",
+   "Q2: Can one user belong to several companies? A company picker after sign-in is assumed.",
+   "Q3: Confirm the 'never block shutter on GPS' rule and that capture is provisionally allowed after a site review request (compliance lead).",
+   "Q4: Restricted or suspended tenant: are captures on in-progress jobs allowed while new assignments and exports are blocked?",
+   "Q5: Offline session limit (72 h) and what happens after expiry.",
+   "Q6: Is online-only signing acceptable for the pilot, given rural sites?",
+   "Q7: Must originals discarded before 'Use photo' be retained, or is the metadata-only discard event enough?",
+   "Q8: Confirm the stage-closure rule for time-sensitive tasks (ARR-01, MID-01, END-02).",
+   "Q9: Which task codes belong to which checklist group? (BAT-01/BAT-02 and CHK-01 have no M05 row; does 'Completion evidence 3/3' include END-02?) Should not-required rows like the meter box be shown?",
+   "Q10: Should catalogue products carry a serial format pattern? Is manual serial correction enabled in the pilot, and for which roles?",
+   "Q11: Confirm camera controls: zap = flash, rotate-cw = switch camera (the prototype hrefs are demos).",
+   "Q12: Duplicate scope across companies, and whether blocked scan frames are uploaded.",
+   "Q13: Who owns and versions declaration and consent wording (Super Admin per role assumed)? What replaces the 'sample wording' text?",
+   "Q14: Should the 'Secure link' pill read 'Private session' during in-person handover?",
+   "Q15: Must a design document exist before the designer can sign?",
+   "Q16: Is an on-device face-presence hint on selfies acceptable under the privacy policy?",
+   "Q17: Is OTP the right identity check for web signing? Is any check needed for in-person handover?",
+   "Q18: Is a typed-name alternative to finger signing legally acceptable for accessibility?",
+   "Q19: Which push/SMS/email providers? May notification text include customer details?",
+   "Q20: Canonical job type, visit and credential scope labels (samples mix PV / Solar PV / PV + battery / PV and battery; 'PV and storage' vs 'PV and battery').",
+   "Q21: Confirm threshold defaults: fix age 30 s, drift 120 s, distance mismatch 5 m, purge 14 days, handover 30 min, OTP 10 min, credential 'expires soon' 60 days.",
+   "Q22: The 'Site notes' queue item implies an optional extra-photo task not in the task matrix. Confirm.",
+   "Q23: On multi-installer jobs, which installers are 'required' for the start, mid and completion selfies?",
+   "Q24: Customer copy of the signed record: content, SMS fallback and retention.",
+   "Q25: Maps provider for the in-app maps and Map/Satellite toggle, and the directions deep links.",
+   "Q26: What is the authorised recovery flow for encrypted evidence on a revoked device?"
+  ]
+ },
+ {
+  "area": "Super Admin, group 1: v3 screens S01–S13 plus UI-folder 02-Super-Admin 01–07 (Users & access and Transactions added as new pages in v3 style)",
+  "specFile": "G:/Client-Project/Solar/STC-SOLAR_Aus/docs/specs/super-admin-1.md",
+  "screens": [
+   {
+    "id": "S01",
+    "title": "Admin sign in (shared component in both portals; workspace-bound session)",
+    "route": "/sign-in"
+   },
+   {
+    "id": "S01-R",
+    "title": "Recover access (proposed public page)",
+    "route": "/recover-access"
+   },
+   {
+    "id": "S02",
+    "title": "Platform overview",
+    "route": "/dashboard"
+   },
+   {
+    "id": "S03",
+    "title": "Companies",
+    "route": "/companies"
+   },
+   {
+    "id": "S04",
+    "title": "Company detail (Bayline Solar)",
+    "route": "/companies/:companyId"
+   },
+   {
+    "id": "S05",
+    "title": "Plans & pricing",
+    "route": "/plans"
+   },
+   {
+    "id": "S06",
+    "title": "Set the STC fee (plan rate version editor)",
+    "route": "/plans/:planId/fee (?versionId=; create /plans/new)"
+   },
+   {
+    "id": "S07",
+    "title": "STC calculation rules",
+    "route": "/stc-rules (deep link /stc-rules/:ruleVersionId)"
+   },
+   {
+    "id": "S08",
+    "title": "Equipment catalogue",
+    "route": "/catalogue"
+   },
+   {
+    "id": "S09",
+    "title": "Product details",
+    "route": "/catalogue/:productId (create /catalogue/new)"
+   },
+   {
+    "id": "S10",
+    "title": "Import equipment",
+    "route": "/catalogue/import and /catalogue/import/:importId (next /catalogue/import/:importId/confirm = S24)"
+   },
+   {
+    "id": "S11",
+    "title": "Task library",
+    "route": "/tasks"
+   },
+   {
+    "id": "S12",
+    "title": "Task definition",
+    "route": "/tasks/:templateId/definitions/:definitionId (create /tasks/:templateId/definitions/new; :templateId = template version id)"
+   },
+   {
+    "id": "S13",
+    "title": "Preview checklist",
+    "route": "/tasks/:templateId/preview"
+   },
+   {
+    "id": "UI-03",
+    "title": "Users & access (new page from UI folder)",
+    "route": "/users"
+   },
+   {
+    "id": "UI-05",
+    "title": "Transactions (new list page from UI folder; detail is S16)",
+    "route": "/transactions"
+   }
+  ],
+  "entities": [
+   {
+    "name": "users",
+    "fields": [
+     "id",
+     "email citext unique",
+     "full_name",
+     "password_hash (null until activation)",
+     "status (invited|active|suspended|deactivated)",
+     "mfa_enrolled_at",
+     "failed_sign_in_count",
+     "locked_until",
+     "last_sign_in_at",
+     "version"
+    ]
+   },
+   {
+    "name": "platform_roles",
+    "fields": [
+     "id",
+     "code",
+     "name",
+     "permissions[] (platform.* only)",
+     "is_system"
+    ]
+   },
+   {
+    "name": "platform_memberships",
+    "fields": [
+     "user_id unique",
+     "platform_role_id",
+     "status",
+     "invited_by",
+     "activated_at",
+     "suspended_reason"
+    ]
+   },
+   {
+    "name": "invitations",
+    "fields": [
+     "kind (platform_admin|company_primary_admin|company_user)",
+     "email",
+     "tenant_id?",
+     "token_hash",
+     "expires_at",
+     "used_at",
+     "sent_count"
+    ]
+   },
+   {
+    "name": "sessions",
+    "fields": [
+     "user_id",
+     "workspace (platform|company)",
+     "tenant_id?",
+     "idle_expires_at",
+     "absolute_expires_at",
+     "revoked_at",
+     "revoked_reason"
+    ]
+   },
+   {
+    "name": "auth_handoff_codes",
+    "fields": [
+     "code_hash",
+     "session_id",
+     "target_app",
+     "expires_at (+60 s)",
+     "used_at"
+    ]
+   },
+   {
+    "name": "tenants",
+    "fields": [
+     "id",
+     "code (AU-042)",
+     "legal_name",
+     "trading_name",
+     "abn",
+     "state",
+     "timezone",
+     "status (invited|active|suspended|archived)",
+     "status_since",
+     "suspension_reason",
+     "review_on",
+     "primary_admin_user_id",
+     "version",
+     "derived display_status"
+    ]
+   },
+   {
+    "name": "tenant_subscriptions",
+    "fields": [
+     "tenant_id",
+     "plan_id",
+     "valid_from",
+     "valid_until",
+     "status",
+     "change_reason",
+     "no-overlap exclusion per tenant"
+    ]
+   },
+   {
+    "name": "plans",
+    "fields": [
+     "id",
+     "code",
+     "name",
+     "status",
+     "display_order"
+    ]
+   },
+   {
+    "name": "plan_versions",
+    "fields": [
+     "plan_id",
+     "version_no",
+     "status (draft|scheduled|active|archived|cancelled)",
+     "name",
+     "effective_from/effective_to",
+     "validity_months",
+     "billing_cycle",
+     "user_limit",
+     "included_units",
+     "billing_event (first_approved_export)",
+     "overage_policy",
+     "eligible_job_types[]",
+     "feature_flags[]",
+     "pv_rate_cents",
+     "battery_rate_cents",
+     "currency AUD",
+     "entry_unit",
+     "change_note",
+     "version"
+    ]
+   },
+   {
+    "name": "stc_rule_versions",
+    "fields": [
+     "technology (pv|battery)",
+     "version_no",
+     "status (draft|in_review|scheduled|active|superseded)",
+     "method_code",
+     "region",
+     "effective_from/effective_to",
+     "reference_source_id",
+     "rounding (floor|half_up|half_even)",
+     "rounding_confirmed",
+     "valid_inputs jsonb",
+     "revision_reason",
+     "parameters_hash",
+     "author_id"
+    ]
+   },
+   {
+    "name": "stc_rule_bands / stc_rule_date_bands / stc_pv_postcode_zones / stc_pv_zone_ratings / stc_pv_deeming_periods",
+    "fields": [
+     "rule_version_id",
+     "lower_kwh/upper_kwh/factor_share",
+     "installed_from/installed_to/factor",
+     "postcode_from/to char(4) -> zone",
+     "zone -> rating",
+     "deeming years"
+    ]
+   },
+   {
+    "name": "stc_rule_fixtures",
+    "fields": [
+     "rule_version_id",
+     "name",
+     "inputs jsonb",
+     "expected_stcs",
+     "reference_source_id",
+     "reference_captured_on",
+     "last_result",
+     "last_status (not_run|matched|mismatch|error)"
+    ]
+   },
+   {
+    "name": "stc_rule_approvals",
+    "fields": [
+     "rule_version_id",
+     "reviewer_id (not author)",
+     "decision (approved|returned)",
+     "comment",
+     "decided_at"
+    ]
+   },
+   {
+    "name": "products",
+    "fields": [
+     "id",
+     "category (panel|inverter|battery)",
+     "candidate_key unique (normalised)",
+     "current_revision_id",
+     "retired_at"
+    ]
+   },
+   {
+    "name": "product_revisions",
+    "fields": [
+     "product_id",
+     "revision_no",
+     "manufacturer",
+     "brand",
+     "series",
+     "model",
+     "variant",
+     "listing_id unique",
+     "panel_w",
+     "nominal_ac_kw",
+     "mppt_count",
+     "nominal_kwh",
+     "usable_kwh (<= nominal)",
+     "module_count",
+     "serial_unit",
+     "approved_on",
+     "expires_on",
+     "source",
+     "verified_on",
+     "verification_status",
+     "publication (draft|active|retired)",
+     "retired_reason",
+     "import_batch_id"
+    ]
+   },
+   {
+    "name": "catalogue_import_batches",
+    "fields": [
+     "id (EQ-104)",
+     "file_name",
+     "file_key",
+     "source_hash sha256",
+     "status (validating|mapping_required|blocked|ready|committed|cancelled|superseded|failed)",
+     "new/revision/unchanged/blocked counts",
+     "column_mapping",
+     "supersedes_import_id",
+     "committed_by/at"
+    ]
+   },
+   {
+    "name": "catalogue_import_rows",
+    "fields": [
+     "import_id",
+     "row_number",
+     "raw",
+     "parsed",
+     "outcome (insert|revision|unchanged|blocked)",
+     "matched_product_id",
+     "issues[{column,code,problem,correction}]"
+    ]
+   },
+   {
+    "name": "model_requests",
+    "fields": [
+     "tenant_id",
+     "category",
+     "manufacturer",
+     "model",
+     "status (open|created|declined)",
+     "resolved_product_id",
+     "resolution_reason"
+    ]
+   },
+   {
+    "name": "checklist_templates",
+    "fields": [
+     "id",
+     "code (PV|PVB)",
+     "name",
+     "job_type"
+    ]
+   },
+   {
+    "name": "checklist_template_versions",
+    "fields": [
+     "template_id",
+     "version_no",
+     "status (draft|scheduled|published|archived)",
+     "effective_from",
+     "author_id",
+     "approver_id (!= author)",
+     "change_note",
+     "based_on_version_id",
+     "preview_defaults"
+    ]
+   },
+   {
+    "name": "task_definitions",
+    "fields": [
+     "id",
+     "code unique ^[A-Z]{2,4}-\\d{2}$"
+    ]
+   },
+   {
+    "name": "task_definition_versions",
+    "fields": [
+     "task_definition_id",
+     "version_no",
+     "status",
+     "name",
+     "instruction",
+     "display_order",
+     "job_types[]",
+     "stage",
+     "evidence_type",
+     "allowed_role_types[]",
+     "requires_accreditation",
+     "quantity_basis",
+     "quantity_count",
+     "required_before",
+     "site_radius_m",
+     "gps_accuracy_limit_m",
+     "correction_policy",
+     "preview_icon",
+     "preview_group"
+    ]
+   },
+   {
+    "name": "checklist_template_items",
+    "fields": [
+     "template_version_id",
+     "task_definition_version_id",
+     "display_order"
+    ]
+   },
+   {
+    "name": "task_dependencies",
+    "fields": [
+     "task_definition_version_id",
+     "kind (task|check)",
+     "depends_on_task_definition_id",
+     "check_code",
+     "required"
+    ]
+   },
+   {
+    "name": "payment_transactions",
+    "fields": [
+     "id (TX-3519)",
+     "tenant_id",
+     "type (export_payment|credit_purchase|refund)",
+     "billing_event_id",
+     "units",
+     "amount_cents",
+     "status",
+     "provider_payment_ref",
+     "refunded_cents",
+     "investigation_status"
+    ]
+   },
+   {
+    "name": "payment_events",
+    "fields": [
+     "provider_event_id unique",
+     "event_type",
+     "signature_verified",
+     "amount_cents",
+     "matched_transaction_id",
+     "match_status (matched|unmatched|duplicate|ignored)",
+     "resolution",
+     "resolution_reason"
+    ]
+   },
+   {
+    "name": "platform_settings",
+    "fields": [
+     "time_zone",
+     "expiring_status_days 7",
+     "renewal_warning_days 30",
+     "catalogue_expiring_days 90",
+     "fee_preview_sample {pv 65, battery 154}",
+     "default_site_radius_m 50",
+     "default_gps_accuracy_limit_m 20",
+     "stc_rule_required_reviewers 2",
+     "session/lockout/MFA"
+    ]
+   },
+   {
+    "name": "audit_log",
+    "fields": [
+     "occurred_at",
+     "actor_user_id",
+     "workspace",
+     "tenant_id?",
+     "action",
+     "entity_type",
+     "entity_id",
+     "before",
+     "after",
+     "reason",
+     "correlation_id"
+    ]
+   },
+   {
+    "name": "platform_usage_daily (materialised view)",
+    "fields": [
+     "date",
+     "tenant_id",
+     "plan_id",
+     "job_type",
+     "paid_units",
+     "pv_units",
+     "battery_units",
+     "estimated_units",
+     "captured_cents",
+     "refunded_cents",
+     "failed_count"
+    ]
+   }
+  ],
+  "endpoints": [
+   "POST /api/v1/auth/sessions — sign in {email,password,otp,workspace}",
+   "POST /api/v1/auth/sessions/workspace — choose company",
+   "POST /api/v1/auth/handoff — single-use cross-app code",
+   "DELETE /api/v1/auth/sessions/current — sign out",
+   "POST /api/v1/auth/recovery — recovery email (always 202)",
+   "GET /api/v1/platform/me; GET /api/v1/platform/notifications/unread-count",
+   "GET /api/v1/platform/dashboard/summary | paid-units-series | companies-by-plan | jobs-by-status | company-activity",
+   "GET /api/v1/platform/companies (+ /export.csv)",
+   "GET|PATCH /api/v1/platform/companies/:companyId (If-Match; company+subscription+primary admin, reason)",
+   "GET /api/v1/platform/companies/:companyId/usage",
+   "POST /api/v1/platform/companies/:companyId/invitations/resend | reactivate | renew | archive",
+   "GET /api/v1/platform/users; POST /api/v1/platform/users/invitations; PATCH /api/v1/platform/users/:userId",
+   "POST /api/v1/platform/users/:userId/invitations/resend | mfa/reset | sessions/revoke | suspend | reactivate",
+   "GET /api/v1/platform/roles",
+   "GET|POST /api/v1/platform/plans",
+   "GET|POST /api/v1/platform/plans/:planId/versions",
+   "GET|PATCH|DELETE /api/v1/platform/plans/:planId/versions/:versionId (draft only for PATCH/DELETE)",
+   "GET /api/v1/platform/plans/:planId/versions/:versionId/impact",
+   "POST /api/v1/platform/plans/:planId/versions/:versionId/fee-preview",
+   "POST /api/v1/platform/plans/:planId/versions/:versionId/schedule (Idempotency-Key) | cancel",
+   "GET /api/v1/platform/feature-flags",
+   "GET|POST /api/v1/platform/stc-rules/versions; GET|PATCH /api/v1/platform/stc-rules/versions/:id",
+   "GET|POST /api/v1/platform/stc-rules/versions/:id/fixtures; DELETE …/fixtures/:fixtureId",
+   "POST /api/v1/platform/stc-rules/versions/:id/test-runs | submit | approvals",
+   "GET /api/v1/platform/stc-rules/reference-sources; GET /api/v1/platform/stc-rules/controls",
+   "GET /api/v1/platform/catalogue/products (+ /export.csv); GET /api/v1/platform/catalogue/manufacturers",
+   "GET /api/v1/platform/catalogue/products/:productId (+ /revisions); POST /api/v1/platform/catalogue/products",
+   "POST /api/v1/platform/catalogue/products/:productId/revisions (If-Match) | retire | verify | image",
+   "GET /api/v1/platform/catalogue/model-requests; POST …/model-requests/:id/decline",
+   "GET /api/v1/platform/catalogue/imports/template.csv; GET|POST /api/v1/platform/catalogue/imports (multipart, supersedesImportId)",
+   "GET /api/v1/platform/catalogue/imports/:importId (+ /issues, /errors.csv); PUT …/:importId/mapping; DELETE …/:importId",
+   "POST /api/v1/platform/catalogue/imports/:importId/commit (S24, idempotent)",
+   "GET /api/v1/platform/checklist-templates; POST /api/v1/platform/checklist-templates/:templateFamilyId/versions",
+   "GET /api/v1/platform/checklist-templates/versions/:tvId; GET /api/v1/platform/task-definitions?stage=",
+   "GET|PATCH|DELETE /api/v1/platform/checklist-templates/versions/:tvId/definitions/:definitionId; POST …/versions/:tvId/definitions",
+   "POST /api/v1/platform/checklist-templates/versions/:tvId/preview | publish (Idempotency-Key) | approval-requests",
+   "GET /api/v1/platform/transactions (+ /attention, /export.csv); POST /api/v1/platform/payment-events/:eventId/resolve",
+   "GET /api/v1/platform/settings",
+   "Tenant consumers: GET /api/v1/catalogue/products (read-only); POST /api/v1/catalogue/model-requests; POST /api/v1/jobs/:jobId/estimates (422 estimate_unavailable)"
+  ],
+  "rules": [
+   "Sessions are tied to one workspace (platform or company). Both portals use the same sign-in component; switching apps uses a single-use handoff code that expires in 60 s. Admin MFA is required, 5 failed attempts lock the account for 15 min, and sessions time out after 30 min idle.",
+   "platform.* permissions are reserved, enforced by an API guard plus a DB CHECK on tenant role grants. A company session calling any /api/v1/platform route gets 403 (T01 control test).",
+   "Company display status, in priority order: archived, suspended, expired, invited, expiring (7 days or less), active. Renewal warning at 30 days or less; catalogue 'Expiring' at 90 days or less. All thresholds are platform settings.",
+   "Money is stored as integer cents. Cents mode accepts whole numbers up to 100,000; AUD mode accepts at most 2 decimals; both are non-negative and both units are shown. The fee preview sample comes from settings (65 PV + 154 battery = A$87.60). Included units are used on PV first, then battery (proposed).",
+   "Plan versions: one draft per plan, autosaved. Scheduling needs a change note and a preview of affected companies. Effective periods cannot overlap (DB exclusion constraint). Versions activate at 00:00 platform time, and affected primary admins are notified. Quotes and payments keep the version they snapshotted.",
+   "STC rules: a versioned method code plus generic versioned parameter tables (capacity bands, date bands, postcode zones, zone ratings, deeming periods). Publishing stays locked until every calculator fixture matches and rounding is confirmed. The author cannot approve their own version; the number of reviewers is a setting (seed 2). With no verified rule the estimate call returns 422 estimate_unavailable and charging is blocked. A superseded version still applies to installations in its own period.",
+   "Catalogue: every save creates a new immutable revision (If-Match). The normalised candidate key and the listing ID are unique; usable capacity must not exceed nominal. Records are retired with a reason, never deleted. Product type locks once the product is used on a job. Jobs snapshot the productRevisionId. Status order: Retired, Draft, Expired, Unverified/Pending, Expiring, Active.",
+   "CSV import: SHA-256 source hash (a hash that was already committed is rejected); each row gets one outcome (insert, revision, unchanged or blocked); a corrected upload supersedes the old batch; limits are 5 MB / 5,000 rows, UTF-8, ISO dates; commit runs once and is idempotent; Demo-only or unverified rows import as Unverified.",
+   "Task library: route :templateId is the template version id; one draft per template; definitions are copy-on-write versions inside drafts; dependency cycles and impossible counts are rejected; task codes must match ^[A-Z]{2,4}-\\d{2}$ and cannot change after publishing; site radius 10–1000 m (default 50); GPS accuracy limit 1–200 m (default 20, must not exceed the radius); the publisher must not be the author; publishing needs an effective date and a change note; tasks are created at assignment from the version in effect at that time.",
+   "Users & access: there must always be at least one active platform admin, and nobody can suspend or demote themselves. Super Admin may only revoke sessions or suspend company admins for security reasons (reason required, company notified) and never edits company roles or users.",
+   "Transactions: KPIs are cash-basis (captured, refunded, net). Failed and unmatched provider events go to a reconciliation queue; every resolution needs a reason and is audited. No card data is stored or exported.",
+   "Dashboard: never shows customer PII across tenants. An aggregate 'Jobs by status' panel replaces the UI-folder list of recent jobs.",
+   "Every mutation is audited with before/after and a reason. Errors use problem+json. Optimistic locking uses If-Match and returns 409 version_conflict. Schedule, publish, commit and payment calls take an Idempotency-Key. Filters persist in the URL."
+  ],
+  "uiFolderMapping": [
+   "01-Dashboard.jpg -> S02 /dashboard (v3 layout; adds an aggregate 'Jobs by status' panel; the customer-named recent jobs list is dropped; gross revenue becomes net receipts)",
+   "02-Companies.jpg -> S03 /companies (v3 columns; the UI 'Pending' status becomes 'Invited')",
+   "03-Users-Access.jpg -> new UI-03 /users built in v3 style (tabs Platform team and Company administrators; MFA, last sign-in, invite, suspend, revoke sessions)",
+   "04-Plans-Pricing.jpg -> S05 /plans + S06 /plans/:planId/fee (a plan with no active rate version shows 'To be confirmed' with a 'Pending' pill; '(proposed)' means a draft or scheduled version)",
+   "05-Transactions.jpg -> new UI-05 /transactions built in v3 style (KPIs, filters, reconciliation queue; rows open S16 /transactions/:transactionId; DEMO-001/002 kept as seed data)",
+   "06-Equipment-Catalogue.jpg -> S08 /catalogue (UI 'Approval: Unverified' becomes the verification status shown in the Status column and the Listing status filter)",
+   "07-STC-Rules.jpg -> S07 /stc-rules empty state ('Not configured' / 'Pending'; estimate unavailable, charging blocked)",
+   "UI-folder sidebar -> merged v3 navigation: adds Users & access, Transactions, Integrations, Notifications; 'Checklist Templates' = Task library /tasks; 'Audit Log' = Activity /activity; the 'Platform' dropdown becomes a static org card; 08-Checklist-Templates (another group) maps to the S11 templates panel"
+  ],
+  "openQuestions": [
+   "Sign-in: confirm the app domains for the cross-app handoff, and whether one person can hold both platform and company access (workspace switcher vs a static label).",
+   "Password recovery: confirm a public /recover-access page and the MFA-reset path for platform admins.",
+   "Thresholds (7 / 30 / 90 days) were inferred from the sample data; confirm them.",
+   "Should Paid STCs be gross or net of reversals? Is GST charged on service fees?",
+   "Included units: which period they cover, and the order they are used (assumed PV first). Overage options, feature-flag list, extra billing events, and whether PV and battery rates may differ.",
+   "Plan name is stored per version and applied on activation; no proration when a company changes plan (assumed).",
+   "CER method structure and factors must be confirmed by the scheme specialist with reference fixtures. Seed bands (100/60/15%, 14/28/50 kWh) are unverified. Does the author count toward 'Reviewers: 2 required'?",
+   "Template model: are task definitions global with copy-on-write versions? Is the version materialised at assignment? Does template publishing need a second person?",
+   "Which task labels are canonical: Task_matrix or S11 (ARR-01, END-02, PV-04 roles)? Also confirm the preview grouping (previewGroup).",
+   "Dashboard: the UI-folder recent jobs list with customer names was omitted because of the BRD p.4 PII boundary; client to confirm.",
+   "The S04 'Company access' admin item links to Support access; should it link to /users instead?",
+   "ABN: mandatory or optional? Is masking to the last 3 digits enough? Is an ABR lookup needed?",
+   "Catalogue series display ('AX series' vs stored 'AX'); source and licensing of product images; how model requests are handled on the platform side.",
+   "Import limits (5 MB / 5,000 rows, ISO dates); should an expired Active row be blocked or auto-retired?",
+   "Are more platform roles needed (finance, catalogue editor, support), and should roles be editable?",
+   "The Trial plan has no S05 card; it is assumed to show 'To be confirmed' pricing. Does the '52 companies' total exclude archived companies?",
+   "Which reconciliation resolutions on Transactions are allowed, and who approves them (Finance)?",
+   "'Authorised' assignees in the Task matrix are modelled as role + requires_accreditation; which accreditation applies to each task?",
+   "Catalogue seed status: v3 shows Active / Product register, the CSV shows Draft / Demo only, the UI folder shows Unverified. Which applies before any production load?"
+  ]
+ },
+ {
+  "area": "super-admin-2",
+  "specFile": "G:/Client-Project/Solar/STC-SOLAR_Aus/docs/specs/super-admin-2.md",
+  "screens": [
+   {
+    "id": "S14",
+    "title": "STC usage ledger",
+    "route": "/ledger"
+   },
+   {
+    "id": "S14-A",
+    "title": "Credit adjustment review (new)",
+    "route": "/ledger/adjustments/:adjustmentId"
+   },
+   {
+    "id": "S15",
+    "title": "Payment settings",
+    "route": "/payments/settings"
+   },
+   {
+    "id": "S16",
+    "title": "Transaction review",
+    "route": "/transactions/:transactionId"
+   },
+   {
+    "id": "S17",
+    "title": "Email & SMS",
+    "route": "/communications"
+   },
+   {
+    "id": "S17-A",
+    "title": "Edit notification template (new)",
+    "route": "/communications/templates/:templateKey"
+   },
+   {
+    "id": "S18",
+    "title": "Activity log",
+    "route": "/activity"
+   },
+   {
+    "id": "S18-A",
+    "title": "Activity event (new)",
+    "route": "/activity/:eventId"
+   },
+   {
+    "id": "S19",
+    "title": "Platform reports",
+    "route": "/reports"
+   },
+   {
+    "id": "S20",
+    "title": "Support access",
+    "route": "/support-access"
+   },
+   {
+    "id": "S20-A",
+    "title": "Support request, platform view (new, mirrors C51)",
+    "route": "/support-access/:requestId"
+   },
+   {
+    "id": "S21",
+    "title": "Platform settings",
+    "route": "/settings"
+   },
+   {
+    "id": "S22",
+    "title": "Add a company",
+    "route": "/companies/new"
+   },
+   {
+    "id": "S23",
+    "title": "Suspend company",
+    "route": "/companies/:companyId/suspend"
+   },
+   {
+    "id": "S24",
+    "title": "Confirm import",
+    "route": "/catalogue/import/:importId/confirm"
+   },
+   {
+    "id": "S25",
+    "title": "Adjust company credits (alias /ledger/adjust)",
+    "route": "/companies/:companyId/credits/adjust"
+   },
+   {
+    "id": "UI-08",
+    "title": "Checklist templates (new v3 page)",
+    "route": "/checklist-templates"
+   },
+   {
+    "id": "UI-08-A",
+    "title": "Checklist template versions (new)",
+    "route": "/checklist-templates/:templateId"
+   },
+   {
+    "id": "UI-09",
+    "title": "Reports (maps to S19)",
+    "route": "/reports"
+   },
+   {
+    "id": "UI-10",
+    "title": "Audit Log (maps to S18 + S18-A)",
+    "route": "/activity"
+   },
+   {
+    "id": "UI-11",
+    "title": "Notifications: inbox + message log (new v3 page)",
+    "route": "/notifications"
+   },
+   {
+    "id": "UI-12",
+    "title": "Integrations (new v3 page)",
+    "route": "/integrations"
+   },
+   {
+    "id": "UI-12-A",
+    "title": "Integration detail (new, S15 layout)",
+    "route": "/integrations/:integrationKey"
+   },
+   {
+    "id": "UI-13",
+    "title": "Settings (maps to S21)",
+    "route": "/settings"
+   }
+  ],
+  "entities": [
+   {
+    "name": "platform_settings",
+    "fields": [
+     "display_name",
+     "market AU",
+     "timezone (IANA Australia/*)",
+     "currency AUD",
+     "date_format DD/MM/YYYY|D MMM YYYY",
+     "language en-AU",
+     "session_timeout_minutes 15|30|60",
+     "admin_mfa required|required_phishing_resistant",
+     "restricted_modules[]",
+     "support_access_max_minutes (60)",
+     "support_request_lapse_hours (24)",
+     "expiring_threshold_days (7)",
+     "version"
+    ]
+   },
+   {
+    "name": "platform_user / platform_session",
+    "fields": [
+     "full_name",
+     "title",
+     "email",
+     "status invited|active|disabled",
+     "platform_role",
+     "mfa_method totp|passkey",
+     "session.step_up_at (5-min window)",
+     "session.revoked_at"
+    ]
+   },
+   {
+    "name": "job_type",
+    "fields": [
+     "code PV|PVB|BAT|SWH|PRC",
+     "label",
+     "description",
+     "icon",
+     "enabled",
+     "restricted"
+    ]
+   },
+   {
+    "name": "company",
+    "fields": [
+     "code AU-### (never reused)",
+     "legal_name",
+     "trading_name",
+     "abn char(11) null, checksum, unique non-archived",
+     "state enum",
+     "timezone",
+     "status invited|active|suspended|expired|archived (Expiring derived)",
+     "primary_admin_user_id",
+     "recovery_contact_user_id",
+     "suspended_at",
+     "review_on",
+     "version"
+    ]
+   },
+   {
+    "name": "company_subscription",
+    "fields": [
+     "company_id",
+     "plan_version_id (effective at valid_from)",
+     "valid_from",
+     "valid_until",
+     "seat_limit snapshot",
+     "status scheduled|active|ended|cancelled"
+    ]
+   },
+   {
+    "name": "company_access_change",
+    "fields": [
+     "from_status",
+     "to_status",
+     "reason_code subscription_review|payment_overdue|security_incident|company_request|compliance_review|contract_ended|other",
+     "internal_note",
+     "review_on",
+     "revoke_sessions",
+     "impact jsonb {activeUsers,openJobs,unsyncedDevices}",
+     "actor_id",
+     "correlation_id"
+    ]
+   },
+   {
+    "name": "invitation",
+    "fields": [
+     "company_id",
+     "user_id",
+     "email",
+     "token_hash",
+     "expires_at (+7 days)",
+     "accepted_at",
+     "revoked_at",
+     "sent_count"
+    ]
+   },
+   {
+    "name": "credit_account",
+    "fields": [
+     "company_id pk",
+     "available_units CHECK>=0",
+     "reserved_units CHECK>=0",
+     "version"
+    ]
+   },
+   {
+    "name": "ledger_entry (append-only)",
+    "fields": [
+     "reference LE-######",
+     "company_id",
+     "kind credit_purchase|plan_allowance|reservation_hold|reservation_release|reservation_consume|adjustment_add|adjustment_remove|refund_reversal|credit_expiry",
+     "units signed",
+     "amount_cents signed null",
+     "balance_after",
+     "source_type/source_id",
+     "correlation_id"
+    ]
+   },
+   {
+    "name": "credit_reservation",
+    "fields": [
+     "reference RES-####",
+     "company_id",
+     "job_id",
+     "quote_id",
+     "payment_transaction_id",
+     "units",
+     "status active|consumed|released",
+     "release_reason"
+    ]
+   },
+   {
+    "name": "payment_transaction",
+    "fields": [
+     "reference TX-####",
+     "company_id",
+     "kind export_charge|credit_purchase|refund",
+     "environment sandbox|live",
+     "status pending|succeeded|failed|cancelled|expired (label Paid/Refunded)",
+     "settlement gateway|prepaid_credits|mixed",
+     "units signed",
+     "pv_units/battery_units",
+     "pv_rate_cents/battery_rate_cents",
+     "credits_applied_units",
+     "amount_cents signed",
+     "quote_reference",
+     "job_number",
+     "invoice_number",
+     "original_transaction_id",
+     "provider_payment_id",
+     "failure_message redacted",
+     "settled_at",
+     "version"
+    ]
+   },
+   {
+    "name": "payment_event",
+    "fields": [
+     "provider_key",
+     "environment",
+     "provider_event_id unique",
+     "event_type",
+     "signature_status verified|invalid",
+     "amount_cents",
+     "currency",
+     "merchant_id",
+     "payload_redacted",
+     "processing_status processed|duplicate|unmatched|rejected|failed",
+     "matched_transaction_id"
+    ]
+   },
+   {
+    "name": "reconciliation_item",
+    "fields": [
+     "reference REC-####",
+     "kind unmatched_event|amount_mismatch|missing_confirmation|duplicate_charge|daily_difference",
+     "status open|resolved|dismissed",
+     "resolution_note",
+     "resolved_by",
+     "second_reviewer_id"
+    ]
+   },
+   {
+    "name": "refund_request",
+    "fields": [
+     "reference (case ref CS-####) unique",
+     "transaction_id",
+     "amount_cents>0",
+     "units_concerned / pv_units / battery_units",
+     "reason_code incorrect_quantity|duplicate_charge|charged_in_error|export_not_delivered|goodwill|other",
+     "reason_detail",
+     "requested_by",
+     "approver_id != requester",
+     "status awaiting_approval|rejected|withdrawn|processing|succeeded|failed",
+     "provider_refund_id",
+     "refund_transaction_id",
+     "version"
+    ]
+   },
+   {
+    "name": "credit_adjustment",
+    "fields": [
+     "reference (case ref) unique",
+     "company_id",
+     "direction add|remove",
+     "units>0",
+     "reason",
+     "requested_by",
+     "second_reviewer_id != requester",
+     "status awaiting_approval|approved|rejected|withdrawn",
+     "available_before/after",
+     "ledger_entry_id",
+     "version"
+    ]
+   },
+   {
+    "name": "payment_settings / payment_gateway_config",
+    "fields": [
+     "active_environment sandbox|live",
+     "live_enabled_at/by/reason",
+     "per environment: provider_key",
+     "merchant_id",
+     "currency AUD",
+     "api_key_secret_ref + last4",
+     "webhook_secret_ref + last4",
+     "config_status not_configured|untested|passed|failed",
+     "last_test_at",
+     "webhook_signature_status verified|not_received|failing"
+    ]
+   },
+   {
+    "name": "notification_channel_settings",
+    "fields": [
+     "smtp_host",
+     "smtp_port",
+     "smtp_security starttls|tls",
+     "sender_name_pattern ({company} via Solara)",
+     "from_address",
+     "domain_status",
+     "email_api_key_secret_ref + last4",
+     "sms_provider_key",
+     "sms_sender_id",
+     "sms_api_key_secret_ref + last4"
+    ]
+   },
+   {
+    "name": "notification_rule",
+    "fields": [
+     "trigger_key pk",
+     "name",
+     "channels[] push|email|sms",
+     "timing immediate|after_professionals_sign|before_due|reminder_until_done|before_expiry",
+     "timing_hours",
+     "remind_every_hours",
+     "max_reminders",
+     "enabled",
+     "locked",
+     "template_key"
+    ]
+   },
+   {
+    "name": "notification_template / notification_template_version",
+    "fields": [
+     "key",
+     "allowed_variables[]",
+     "allows_signing_link",
+     "version_no",
+     "status draft|published|archived",
+     "title",
+     "body",
+     "sms_text",
+     "push_text",
+     "cta_label",
+     "change_note",
+     "author_id",
+     "published_at"
+    ]
+   },
+   {
+    "name": "notification_message",
+    "fields": [
+     "reference MSG-###",
+     "company_id",
+     "trigger_key",
+     "channel email|sms|push",
+     "recipient_masked",
+     "recipient_hash",
+     "subject_redacted",
+     "status pending|sending|sent|delivered|retry|failed|cancelled",
+     "attempts",
+     "next_attempt_at",
+     "last_error_redacted",
+     "signing_token_id (no links stored)"
+    ]
+   },
+   {
+    "name": "inbox_notification (+ inbox_notification_read)",
+    "fields": [
+     "audience_type user|permission",
+     "recipient_user_id",
+     "recipient_permission",
+     "category approvals|payments|support|delivery|companies|catalogue|templates|system",
+     "severity",
+     "title",
+     "detail",
+     "reference",
+     "target_route",
+     "pill_label",
+     "pill_tone",
+     "dedupe_key",
+     "read_at"
+    ]
+   },
+   {
+    "name": "audit_event (append-only, hash-chained)",
+    "fields": [
+     "occurred_at",
+     "actor_type platform_user|company_user|field_user|signer|system|provider",
+     "actor_display",
+     "company_id",
+     "module enum",
+     "action_key/action_label",
+     "reference_display",
+     "result processed|published|approved|saved|sent|draft|pending|failed|rejected|denied|closed|revoked|expired",
+     "reason",
+     "before/after jsonb (secrets [changed])",
+     "source super_admin_web|company_admin_web|field_app|signing_page|api|worker|provider_webhook",
+     "correlation_id",
+     "request_id",
+     "prev_hash/hash"
+    ]
+   },
+   {
+    "name": "support_access_request (+ support_access_log)",
+    "fields": [
+     "reference SUP-### (= ticket)",
+     "company_id",
+     "scope_type upload_event|delivery_log|invoice_check|job_record|user_access",
+     "job_id",
+     "upload_ref",
+     "duration_minutes 15|20|30|45|60",
+     "reason",
+     "status pending|active|expired|revoked|declined|withdrawn|lapsed",
+     "granted_at",
+     "expires_at",
+     "download_allowed CHECK=false",
+     "log: action resource_viewed|list_viewed|download_attempt, object, result allowed|denied"
+    ]
+   },
+   {
+    "name": "catalogue_import_batch / row / change",
+    "fields": [
+     "reference EQ-###",
+     "source_sha256 unique among published",
+     "row_count/new/revision/unchanged/blocked counts",
+     "status uploaded|validating|validated|blocked|published|failed|superseded",
+     "catalogue_revision_at_validation",
+     "published_by/at",
+     "row.outcome new|revision|unchanged|blocked",
+     "row.errors[{column,message}]",
+     "change.column_name/previous_value/new_value"
+    ]
+   },
+   {
+    "name": "checklist_template / checklist_template_version",
+    "fields": [
+     "name",
+     "job_type_code",
+     "version_no",
+     "status draft|in_review|scheduled|published|archived",
+     "stages_count",
+     "items_count (derived)",
+     "effective_from",
+     "based_on_version_id",
+     "change_note",
+     "author_id",
+     "approver_id != author",
+     "validation_status"
+    ]
+   },
+   {
+    "name": "integration / integration_config",
+    "fields": [
+     "key maps|email_sms|push|payments|file_storage|equipment_data",
+     "status not_connected|sandbox|connected|degraded|outage",
+     "environment",
+     "last_check_at",
+     "last_error_redacted",
+     "consecutive_failures",
+     "settings jsonb",
+     "secret_refs",
+     "secret_last4",
+     "version"
+    ]
+   }
+  ],
+  "endpoints": [
+   "POST /api/v1/auth/step-up — MFA step-up {code}",
+   "POST /api/v1/auth/sign-out — revoke session",
+   "GET /api/v1/platform/companies?search=&status=&limit= — company lookup (shared)",
+   "GET /api/v1/platform/users/approvers?permission= — eligible second reviewers/approvers",
+   "GET /api/v1/platform/notifications/unread-count — header bell",
+   "GET /api/v1/platform/ledger/summary — S14 KPIs (platform.ledger.read)",
+   "GET /api/v1/platform/ledger/entries — S14 union rows",
+   "GET /api/v1/platform/ledger/entries/export.csv",
+   "GET /api/v1/platform/companies/:companyId/credits — balance",
+   "POST /api/v1/platform/companies/:companyId/credit-adjustments — request (platform.ledger.adjust)",
+   "GET /api/v1/platform/credit-adjustments/:adjustmentId",
+   "POST /api/v1/platform/credit-adjustments/:adjustmentId/approve — [step-up] named reviewer (platform.ledger.approve)",
+   "POST /api/v1/platform/credit-adjustments/:adjustmentId/reject",
+   "POST /api/v1/platform/credit-adjustments/:adjustmentId/withdraw",
+   "GET /api/v1/platform/payments/providers",
+   "GET /api/v1/platform/payments/gateway/:environment — masked config",
+   "PUT /api/v1/platform/payments/gateway/:environment — save ([step-up] secrets/live)",
+   "POST /api/v1/platform/payments/gateway/:environment/test",
+   "GET /api/v1/platform/payments/health",
+   "POST /api/v1/platform/payments/live-mode — [step-up] enable/disable live",
+   "POST /api/v1/webhooks/payment — public, signature verified, deduped",
+   "GET /api/v1/platform/transactions?kind=&status=&environment=&companyId=&search=&from=&to=",
+   "GET /api/v1/platform/transactions/:transactionId — detail + timeline + refundable",
+   "POST /api/v1/platform/transactions/:transactionId/verify — provider lookup",
+   "POST /api/v1/platform/transactions/:transactionId/refund-requests (platform.payments.refund)",
+   "POST /api/v1/platform/refund-requests/:refundRequestId/approve — [step-up] named approver",
+   "POST /api/v1/platform/refund-requests/:refundRequestId/reject",
+   "POST /api/v1/platform/refund-requests/:refundRequestId/withdraw",
+   "GET /api/v1/platform/communications/settings",
+   "PUT /api/v1/platform/communications/settings",
+   "POST /api/v1/platform/communications/test — own verified contact only",
+   "GET /api/v1/platform/communications/rules",
+   "PUT /api/v1/platform/communications/rules/:triggerKey",
+   "GET /api/v1/platform/communications/templates/:templateKey",
+   "GET /api/v1/platform/communications/templates/:templateKey/preview",
+   "POST /api/v1/platform/communications/templates/:templateKey/preview — render draft",
+   "PUT /api/v1/platform/communications/templates/:templateKey/draft",
+   "POST /api/v1/platform/communications/templates/:templateKey/publish",
+   "GET /api/v1/platform/notifications?category=&cursor= — own inbox",
+   "POST /api/v1/platform/notifications/:notificationId/read",
+   "POST /api/v1/platform/notifications/read-all",
+   "GET /api/v1/platform/notification-messages — redacted message log",
+   "GET /api/v1/platform/notification-messages/export.csv",
+   "POST /api/v1/platform/notification-messages/:messageId/retry — {channelConfirmed:true}",
+   "GET /api/v1/platform/audit-events (platform.audit.read)",
+   "GET /api/v1/platform/audit-events/:eventId",
+   "GET /api/v1/platform/audit-events/export.csv",
+   "GET /api/v1/platform/reports/summary (platform.reports.read)",
+   "GET /api/v1/platform/reports/paid-units/daily",
+   "GET /api/v1/platform/reports/companies",
+   "GET /api/v1/platform/reports/rate-versions",
+   "GET /api/v1/platform/reports/export.csv?section=",
+   "GET /api/v1/platform/support-access/requests",
+   "POST /api/v1/platform/support-access/requests (platform.support.request)",
+   "GET /api/v1/platform/support-access/requests/:requestId",
+   "POST /api/v1/platform/support-access/requests/:requestId/withdraw",
+   "POST /api/v1/platform/support-access/requests/:requestId/end",
+   "GET /api/v1/platform/support-access/requests/:requestId/resource — scoped read, active grant (platform.support.access)",
+   "GET /api/v1/platform/companies/:companyId/support-access/summary",
+   "Company side: POST /api/v1/support-access/requests/:id/grant|decline|revoke (support.approve)",
+   "GET /api/v1/platform/settings",
+   "PUT /api/v1/platform/settings (platform.settings.manage)",
+   "GET /api/v1/platform/job-types?enabled=",
+   "GET /api/v1/platform/integrations",
+   "GET /api/v1/platform/integrations/:integrationKey",
+   "PUT /api/v1/platform/integrations/:integrationKey",
+   "POST /api/v1/platform/integrations/:integrationKey/test",
+   "POST /api/v1/platform/companies — create + invite (platform.companies.manage)",
+   "GET /api/v1/platform/plans?status=active&effectiveOn= — plan preview (shared)",
+   "GET /api/v1/platform/companies/:companyId/suspension-impact",
+   "POST /api/v1/platform/companies/:companyId/suspend — [step-up]",
+   "GET /api/v1/platform/catalogue/imports/:importId",
+   "GET /api/v1/platform/catalogue/imports/:importId/changes",
+   "POST /api/v1/platform/catalogue/imports/:importId/publish",
+   "POST /api/v1/platform/catalogue/imports/:importId/revalidate",
+   "GET /api/v1/platform/checklist-templates?status=",
+   "GET /api/v1/platform/checklist-templates/:templateId",
+   "POST /api/v1/platform/checklist-templates/:templateId/versions — new draft",
+   "POST /api/v1/platform/checklist-templates/:templateId/versions/:versionId/submit",
+   "POST /api/v1/platform/checklist-templates/:templateId/versions/:versionId/return",
+   "POST /api/v1/platform/checklist-templates/:templateId/versions/:versionId/publish — [step-up], approver != author",
+   "POST /api/v1/platform/checklist-templates/:templateId/versions/:versionId/archive",
+   "GET /api/v1/platform/checklist-templates/:templateId/versions/:versionId/diff?against="
+  ],
+  "rules": [
+   "Money is stored as integer cents and shown as A$ with U+2212 for negatives. KPI cards show whole dollars; everything else shows 2 decimals. Rates show as 40¢ or A$0.40. Times are in the platform time zone with AEDT/AEST computed.",
+   "Every POST takes an Idempotency-Key. Every update sends version; a stale version returns 409 STALE_VERSION. Errors use the scaffold ErrorBody.",
+   "Step-up MFA (5-minute window) is required for: gateway and provider secrets, enabling live payments, suspension, approving adjustments, refunds and template publishes, and changing the session timeout or admin MFA setting.",
+   "The prototype's 'submit → S18' links become: navigate to /activity?ref=<reference> and show a toast.",
+   "The S14 ledger is a read model over TX, RES, case-ref adjustments and LE system entries. Original payments are never edited. A reversal TX is posted only when the provider confirms the refund, not when it is approved.",
+   "An export settled only with credits still creates an A$0.00 TX with settlement prepaid_credits. These are corrected by credit adjustment, not refund.",
+   "Maximum refund = captured − confirmed refunds − open requests. Only one open refund request per transaction. The approver must differ from the requester. The provider idempotency key is the refund request ID.",
+   "A credit adjustment changes the balance only on approval: the account row is locked and the balance re-checked. 'Remove' can never take the balance below zero.",
+   "Gateway secrets are write-only references with the last 4 characters shown. Saving resets the config to untested. Enabling live requires a passed live test, a reason, release-gate confirmation and step-up.",
+   "Webhooks are persisted before they are acknowledged and deduplicated by provider event ID. Mismatches go to the reconciliation queue. A browser return never marks a payment paid.",
+   "The sender name is a pattern ('{company} via Solara'). Test messages go only to the admin's own verified contact. Locked rules (correction, signature, invitation, receipt) cannot be disabled. Publishing a template needs a change note, and queued messages keep their template version.",
+   "Message logs never store bodies or links. A manual retry needs explicit channel confirmation and refuses expired or used signing tokens. Automatic retries make 5 attempts with back-off of 1, 5, 15, 60 and 240 minutes.",
+   "The audit log gives the database role INSERT/SELECT only and is hash-chained. Secrets are logged as '[changed]'. CSV exports are capped at 100k rows and are themselves audited.",
+   "Reports: the operational basis (installation date) changes unit figures only; money stays on the cash basis. The chart is daily up to 62 days, weekly up to 1 year, then monthly.",
+   "Support access: the timer starts at grant, pending requests lapse after 24 h, the maximum is 60 min and there are no extensions. Download is always denied (DB CHECK). Every scoped read is logged. A duplicate pending or active request is blocked.",
+   "Admin MFA cannot be turned off. A time-zone change needs confirmation. Restricted pilot modules cannot be enabled.",
+   "Add company: ABN is optional with an ATO checksum and must be unique among non-archived companies. State sets the default time zone. Valid until defaults to valid from + validity − 1 day. The company stays invited until the admin sets a password and MFA, using a single-use 7-day invitation. A possible-duplicate warning needs explicit override.",
+   "Suspend: the internal note is never sent to the company, which gets only the reason category. A security incident can revoke all sessions. Restricted mode blocks assignments, checkout, credit purchases, paid exports and invites; sign-in and read stay, queued uploads still sync and in-progress capture can finish.",
+   "Confirm import: publish only when the batch is validated, 0 rows are blocked, the hash is new and the catalogue is unchanged since validation (otherwise IMPORT_STALE and revalidate). Publication is one transaction, and Previous is the published catalogue value.",
+   "Checklist templates: one open draft per template, approver ≠ author. Scheduled publication runs at 00:00 platform time and auto-archives the previous version. S13 publish must use the same endpoint.",
+   "Integrations: health check every 5 minutes. 3 consecutive failures = Outage; more than 5% errors over 15 minutes = Degraded. S3 is limited to the Sydney or Melbourne region. Signed URLs last 1–15 minutes.",
+   "Expiring = active with the subscription ending within 7 days (configurable). The header bell opens /notifications. Quick search uses Ctrl K / ⌘ K. Non-production environments show an environment badge."
+  ],
+  "uiFolderMapping": [
+   "08-Checklist-Templates.jpg → UI-08 /checklist-templates (+ UI-08-A /checklist-templates/:templateId). New v3 page. Columns become Template, Items, Stages, Version, Effective from, Last change, Status. Item count comes from task definitions (21/25, not the demo 8/10). The demo banner is dropped.",
+   "09-Reports.jpg → S19 /reports. Paid certificates → Paid STCs; Gross fees → Captured; Refunds → Refunds (A$0.00 when none, never 'Not configured').",
+   "10-Audit-Log.jpg → S18 /activity + S18-A /activity/:eventId. EVENT → Action, ACTOR → Actor, SOURCE → audit_event.source (shown in S18-A and the CSV).",
+   "11-Notifications.jpg → UI-11 /notifications. The Subject/Status rows become the Message log tab (redacted, with safe retry). The page also hosts the inbox the header bell opens.",
+   "12-Integrations.jpg → UI-12 /integrations (+ UI-12-A detail). Real health statuses; Push notifications added. Email & SMS links to /communications, Payment gateway to /payments/settings. The Configuration block moves to S21.",
+   "13-Settings.jpg → S21 /settings. Workspace name → Display name; Timezone and Currency kept; 'Save preferences' → 'Save defaults'. The integration list becomes a 'Connections' panel linking to /integrations.",
+   "Shared UI-folder chrome (COMPLIANCE CLOUD tagline, Platform select, 'Notifications' text button, 'Demo Admin' chip) is replaced by the v3 shell. 'DEMO ENVIRONMENT · AU' becomes a badge shown only outside production.",
+   "v3 sidebar additions in .nav style: Users & access, Checklist templates, Transactions, Integrations, Notifications. Audit Log = Activity, Reports = Reports, Settings = Settings."
+  ],
+  "openQuestions": [
+   "Which payment gateway (procurement)? Built as an adapter plus sandbox simulator; 'Hosted gateway' is a placeholder.",
+   "GST/tax on service fees is undecided. Tax rows stay hidden until a tax policy is configured.",
+   "Refund approval: is the same permission (platform.payments.refund) with a different person enough, or is a separate approve permission needed?",
+   "The sender name shows 'Bayline via Solara' on a platform-wide screen. Assumed to be the pattern '{company} via Solara'. Can companies override it?",
+   "Can suspended or expired companies re-download export packs they already paid for? Assumed yes. Does a lapsed subscription become 'expired' with the same restricted mode? Assumed yes.",
+   "The Expiring threshold is assumed to be 7 days (Coastal Grid at 4 days shows Expiring, Bayline at 14 days shows Active).",
+   "Does S13's 'Publish version 5' go through the UI-08-A submit/approve flow (approver ≠ author)? Coordinate with super-admin-1. Is :templateId in /tasks routes a template version ID?",
+   "Nav labels and order (Activity vs Audit Log), and moving the header bell from S18 to /notifications, need confirming with super-admin-1.",
+   "ABN: checksum only, or a live ABN Lookup integration (not in the BRD p13 list)?",
+   "Support access: 24 h lapse, 60 min maximum and no extensions are assumed. May platform staff see masked tenant delivery logs without a grant? Assumed yes.",
+   "Should catalogue import publication need a second approver, as STC rules and templates do? Assumed a single publisher.",
+   "Plan allowances and credit expiry are modelled as ledger kinds but have no BRD source. Do plans grant allowances, or do credits expire?",
+   "Can unused credit purchases be refunded? Assumed yes, for unused credits only.",
+   "Should enabling live payments be restricted to platform_owner?",
+   "Does the session timeout apply to the web portals only? Assumed yes; the field app follows its own device policy.",
+   "Are case references (CS-/SUP-) typed by staff from an external ticket system, or should a ticketing integration be built?",
+   "Daily reconciliation time (assumed 02:00) and report format depend on the gateway.",
+   "Sample data is inconsistent: the S19 chart sums to about 73.7k against the 82,640 KPI; UI-folder item counts 8/10 differ from the Task matrix 21/25; the S20 reason differs from C51. Everything is derived from data.",
+   "Is 'Across 5 regions' counting states and territories? Assumed yes."
+  ]
+ },
+ {
+  "area": "Company Admin — app shell, dashboard, STC jobs list and filters, 6-step new-job wizard, PV job validation, crew schedule, customers, read-only equipment catalogue (company-admin-1)",
+  "specFile": "G:/Client-Project/Solar/STC-SOLAR_Aus/docs/specs/company-admin-1.md",
+  "screens": [
+   {
+    "id": "C01",
+    "title": "Installation dashboard",
+    "route": "/dashboard"
+   },
+   {
+    "id": "C02",
+    "title": "STC jobs",
+    "route": "/jobs"
+   },
+   {
+    "id": "C33",
+    "title": "Job filters",
+    "route": "/jobs/filters (proposed)"
+   },
+   {
+    "id": "C03",
+    "title": "Job and customer (wizard step 1)",
+    "route": "/jobs/new, /jobs/:jobId/edit/customer"
+   },
+   {
+    "id": "C04",
+    "title": "Installation site (wizard step 2)",
+    "route": "/jobs/:jobId/edit/site"
+   },
+   {
+    "id": "C05",
+    "title": "System equipment (wizard step 3)",
+    "route": "/jobs/:jobId/edit/equipment"
+   },
+   {
+    "id": "C06",
+    "title": "Installation details (wizard step 4)",
+    "route": "/jobs/:jobId/edit/details"
+   },
+   {
+    "id": "C07",
+    "title": "Team and assignments (wizard step 5)",
+    "route": "/jobs/:jobId/edit/team"
+   },
+   {
+    "id": "C08",
+    "title": "Review and assign (wizard step 6)",
+    "route": "/jobs/:jobId/edit/review"
+   },
+   {
+    "id": "C38",
+    "title": "PV job validation",
+    "route": "/jobs/:jobId/edit/validation (proposed)"
+   },
+   {
+    "id": "C31",
+    "title": "Crew schedule",
+    "route": "/schedule"
+   },
+   {
+    "id": "C32",
+    "title": "Customer directory",
+    "route": "/customers"
+   },
+   {
+    "id": "UI-CA-01",
+    "title": "Dashboard (UI folder; resolved to C01 + company switcher)",
+    "route": "/dashboard"
+   },
+   {
+    "id": "UI-CA-02",
+    "title": "STC Jobs (UI folder; resolved to C02)",
+    "route": "/jobs"
+   },
+   {
+    "id": "UI-CA-03",
+    "title": "Customers (UI folder; C32 + new customer detail page)",
+    "route": "/customers, /customers/:customerId"
+   },
+   {
+    "id": "UI-CA-04",
+    "title": "Installation Team (UI folder; maps to C24 in company-admin-3, plus team-candidates contract)",
+    "route": "/team"
+   },
+   {
+    "id": "UI-CA-05",
+    "title": "Equipment Catalogue (read-only list, detail, model requests)",
+    "route": "/catalogue, /catalogue/:productId"
+   },
+   {
+    "id": "UI-JW-01",
+    "title": "Create Job modal (replaced by the wizard)",
+    "route": "/jobs/new"
+   }
+  ],
+  "entities": [
+   {
+    "name": "jobs",
+    "fields": [
+     "jobNumber",
+     "reference",
+     "name",
+     "jobType PV|PVB",
+     "status",
+     "materialVersion",
+     "partnerId",
+     "retailerId",
+     "customerId",
+     "siteId",
+     "clientType",
+     "installationDate",
+     "scheduledStartAt/EndAt",
+     "gridConnection",
+     "nmi",
+     "meterNumber",
+     "gridApplicationRef",
+     "classification",
+     "propertyUse",
+     "buildingStatus",
+     "storeys",
+     "mounting",
+     "deemingPeriodYears",
+     "previousSystem",
+     "previousFailedClaim(+Notes)",
+     "multipleSystemsAtAddress",
+     "meterBoxSeparate",
+     "coesRequired",
+     "notes",
+     "templateVersionId",
+     "wizardStep",
+     "completedSteps",
+     "dcKw",
+     "acKw",
+     "batteryNominalKwh",
+     "batteryUsableKwh",
+     "panelCount",
+     "inverterCount",
+     "batteryModuleCount",
+     "currentEstimateId",
+     "estimatedStcs",
+     "assignedAt/By",
+     "cancelReason",
+     "rowVersion",
+     "proposed: deemingPeriodMode, accountManagerMembershipId, duplicateAcknowledgements"
+    ]
+   },
+   {
+    "name": "job_number_sequences",
+    "fields": [
+     "companyId",
+     "prefix (SL)",
+     "nextValue"
+    ]
+   },
+   {
+    "name": "customers",
+    "fields": [
+     "type",
+     "firstName",
+     "lastName",
+     "organisationName",
+     "abn",
+     "contactName",
+     "email",
+     "phone",
+     "mobile",
+     "missingChannelReason",
+     "proposed missingChannelReasons jsonb",
+     "preferredChannel",
+     "archivedAt",
+     "rowVersion"
+    ]
+   },
+   {
+    "name": "sites / site_pin_history",
+    "fields": [
+     "unitType..postcode",
+     "formattedAddress",
+     "latitude",
+     "longitude",
+     "pinVersion",
+     "pinSource geocoded|manual|device",
+     "pinConfirmedBy/At",
+     "postalSameAsSite",
+     "postalAddress",
+     "history: versionNo, lat, lng, source, reason, changedBy"
+    ]
+   },
+   {
+    "name": "job_equipment",
+    "fields": [
+     "lineNo",
+     "category",
+     "productId",
+     "productVersionId",
+     "snapshot",
+     "snapshotStatus valid|stale|expired",
+     "quantity",
+     "batteryAggregatedControl",
+     "batteryDefaultsChanged",
+     "batterySettings"
+    ]
+   },
+   {
+    "name": "job_team / job_visits / job_tasks / job_state_history",
+    "fields": [
+     "jobRole",
+     "isPrimary",
+     "credentialCheck",
+     "notifiedAt",
+     "removedAt",
+     "visit startsAt/endsAt",
+     "task code, stage, requiredQuantity, applicability, notRequiredReason, assigneeMembershipId, dueAt, status",
+     "fromStatus,toStatus,actor"
+    ]
+   },
+   {
+    "name": "job_assignment_groups (proposed)",
+    "fields": [
+     "jobId",
+     "templateVersionId",
+     "groupCode",
+     "assigneeMembershipId",
+     "dueAt"
+    ]
+   },
+   {
+    "name": "task_assignment_groups (proposed, platform)",
+    "fields": [
+     "templateVersionId",
+     "code",
+     "label",
+     "shortLabel",
+     "kind field|declaration",
+     "jobTypes",
+     "defaultDueTime",
+     "task_definitions.assignmentGroupCode"
+    ]
+   },
+   {
+    "name": "products / product_versions",
+    "fields": [
+     "category",
+     "manufacturer",
+     "brand",
+     "series",
+     "model",
+     "variant",
+     "listingId",
+     "status",
+     "approvedOn",
+     "expiresOn",
+     "panelW",
+     "nominalAcKw",
+     "maxDcLoadingRatio",
+     "nominalKwh",
+     "usableKwh",
+     "serialUnit",
+     "verifiedOn"
+    ]
+   },
+   {
+    "name": "model_requests",
+    "fields": [
+     "reference",
+     "category",
+     "brand",
+     "model",
+     "variant",
+     "listingId",
+     "jobId",
+     "notes",
+     "status open|in_review|added|rejected",
+     "resolutionNote",
+     "productId",
+     "proposed kind missing|correction"
+    ]
+   },
+   {
+    "name": "memberships / credentials",
+    "fields": [
+     "status",
+     "webAccess",
+     "appAccess",
+     "availability",
+     "credential type",
+     "scope",
+     "validFrom",
+     "expiresOn",
+     "status pending|verified|expired|rejected|revoked"
+    ]
+   },
+   {
+    "name": "stc_rule_versions / stc_estimates / rate_versions",
+    "fields": [
+     "parameters.deemingPeriods",
+     "isIllustrative",
+     "estimate status current|superseded|unavailable",
+     "pvStcs",
+     "batteryStcs",
+     "totalStcs",
+     "unavailableReason",
+     "pvRateCents",
+     "batteryRateCents"
+    ]
+   },
+   {
+    "name": "companies.settings / platform_settings",
+    "fields": [
+     "businessHours",
+     "defaultJobPrefix",
+     "proposed defaultJobType",
+     "credentialExpiryWarningDays",
+     "coesRequiredDefault",
+     "platform: serviceAreaStates, listingExpiringDays, pinAddressWarningMetres, jobRoleCredentialRequirements"
+    ]
+   }
+  ],
+  "endpoints": [
+   "GET /api/v1/search",
+   "GET /api/v1/dashboard/summary | /jobs-created | /attention",
+   "GET /api/v1/jobs",
+   "GET /api/v1/jobs/counts",
+   "GET /api/v1/jobs/filter-options",
+   "POST /api/v1/jobs/selection-summary",
+   "GET /api/v1/jobs/export.csv",
+   "POST /api/v1/jobs",
+   "GET|PATCH /api/v1/jobs/{jobId}",
+   "GET /api/v1/jobs/{jobId}/validation",
+   "GET /api/v1/jobs/{jobId}/duplicates",
+   "POST /api/v1/jobs/{jobId}/cancel",
+   "PUT /api/v1/jobs/{jobId}/customer",
+   "GET /api/v1/customers",
+   "GET|PATCH /api/v1/customers/{customerId}",
+   "POST /api/v1/customers/match",
+   "GET /api/v1/geo/address-suggestions",
+   "GET /api/v1/geo/address-details/{placeId}",
+   "PUT /api/v1/jobs/{jobId}/site",
+   "POST /api/v1/sites/{siteId}/pin",
+   "GET /api/v1/sites/{siteId}/pin-history",
+   "GET /api/v1/catalogue/products",
+   "GET /api/v1/catalogue/products/{productId}",
+   "GET /api/v1/catalogue/counts",
+   "GET|POST /api/v1/catalogue/model-requests",
+   "GET|POST /api/v1/jobs/{jobId}/equipment",
+   "PATCH|DELETE /api/v1/jobs/{jobId}/equipment/{lineId}",
+   "GET /api/v1/jobs/{jobId}/rule-options",
+   "GET /api/v1/jobs/{jobId}/team-candidates",
+   "GET|PUT /api/v1/jobs/{jobId}/assignment-plan",
+   "POST /api/v1/jobs/{jobId}/assignments",
+   "POST /api/v1/jobs/{jobId}/reassignments",
+   "GET /api/v1/schedule",
+   "GET /api/v1/auth/memberships",
+   "POST /api/v1/auth/switch-company"
+  ],
+  "rules": [
+   "Drafts are private: the first change creates the draft via POST /jobs and issues a never-reused job number; autosave PATCH with expectedVersion; Continue never blocks on missing fields, only on format errors; assignment is blocked until required items pass (T03)",
+   "Assignment is one transaction: lock and re-validate, pin the published template version, materialise job_tasks once (quantities from equipment and team; conditional tasks become not_required with a reason), apply assignees and dues, create the visit, draft→assigned, outbox notifications + offline package, audit; idempotent",
+   "Credential gating in C07: the job role's required credential must be verified and valid on the installation date, the membership active and app access enabled for field roles; pending, expired, missing or out-of-scope blocks assignment (T04)",
+   "Equipment comes only from the read-only Super Admin catalogue as dated snapshots, revalidated at the installation date; missing models are requested, never typed; system totals are computed by the server; loading warnings only against a verified limit",
+   "Never hardcode regulatory values: deeming options and estimates come from published, verified rule versions; otherwise 'Estimate unavailable' (never zero) and charging is blocked",
+   "C02 selection fee = captured fee, or pvStcs×pvRateCents + batteryStcs×batteryRateCents in integer cents, GST excluded, computed server-side",
+   "Grid branch: stand-alone disables NMI, meter and grid reference; a grid/equipment conflict shows an alert but never blocks the save; NMI is masked",
+   "Changing the site pin after assignment needs a reason, versions the pin, notifies the team and refreshes the job package; captures keep their original pin version",
+   "Search text is kept out of URLs and logs (history state); status colours always carry an icon and text; day-first dates, AUD, Australia/Melbourne time",
+   "Edit-after-assignment and reassignment need a reason, bump materialVersion where material, and notify former and new owners"
+  ],
+  "uiFolderMapping": [
+   "01-Company-Admin/01-Dashboard.jpg → C01 (/dashboard); greeting, weekly bars, Job status panel and demo banner dropped; Company dropdown becomes the company switcher; all UI-folder nav modules kept in the sidebar",
+   "01-Company-Admin/02-STC-Jobs.jpg → C02 (/jobs); status select replaced by tabs + filters + C33; Export CSV kept; STC- prefix → tenant prefix SL-",
+   "01-Company-Admin/03-Customers.jpg → C32 (/customers) + new /customers/:customerId detail page",
+   "01-Company-Admin/04-Installation-Team.jpg → C24 Team members (/team, company-admin-3); 'Pending verification' = credential status pending; candidate contract for C07/C31 defined here",
+   "01-Company-Admin/05-Equipment-Catalogue.jpg → new read-only /catalogue and /catalogue/:productId in S08/S09 style; 'Unverified' → 'Pending verification'; request-a-missing-model modal",
+   "03-Job-Workflow/01-Create-Job.jpg → C03–C08 wizard + C38; per-field mapping table in UI-JW-01 (panel qty/rating and battery kWh come from catalogue lines; free-text installer → C07 picker)"
+  ],
+  "openQuestions": [
+   "Job number prefix SL (v3) vs STC (UI folder); editable per tenant?",
+   "Add a Drafts tab to C02, and does 'All' exclude drafts and cancelled jobs?",
+   "Discard draft = soft cancel; retention?",
+   "Arrival and expected-finish inputs (proposed in C07) required for assignment?",
+   "Customer success manager field (jobs.accountManagerMembershipId) — where captured?",
+   "Who maintains the partner and retailer lists?",
+   "Outside-VIC addresses: warn or block?",
+   "Assignment groups need a new platform table (task_assignment_groups) — confirm the groups, short labels and field/declaration split",
+   "Template pinned at assignment with 409 TEMPLATE_CHANGED — confirm against T01",
+   "field_lead job role vs isPrimary lead installer",
+   "Required credential per job role and scope (PV vs PVB; state electrical licence)",
+   "Missing-channel reasons storage and list; postal address on site vs customer",
+   "Selection fee GST display and label",
+   "'Field teams' KPI definition; dashboard date semantics",
+   "CSV export permission (no jobs.export code) and columns",
+   "Pending-verification products: warn or block assignment?",
+   "Map and geocoder provider and licensing",
+   "Schedule slot derivation and availability/leave data format",
+   "Multi-company users and company switcher",
+   "CER enumerations (storeys, mounting, building status, deeming) need specialist confirmation",
+   "NMI checksum validation and unmasked visibility",
+   "Naming alignment across the sibling specs (statuses, permission codes, grid enum, search text in URL)",
+   "Duplicate detection thresholds",
+   "Meter box and COES questions added to C06 to drive ARR-04 and DOC-01"
+  ]
+ },
+ {
+  "area": "field-app-2 (Flutter field app M29-M56, plus the public customer signing web steps for M39/M40/M41/M54 and the M37 link-send flow)",
+  "specFile": "G:/Client-Project/Solar/STC-SOLAR_Aus/docs/specs/field-app-2.md",
+  "screens": [
+   {
+    "id": "M29",
+    "title": "Completion selfie",
+    "route": "app: EvidenceCameraScreen (END-02 variant, front camera) -> M47"
+   },
+   {
+    "id": "M30",
+    "title": "Compliance review",
+    "route": "app: ComplianceReviewScreen (modes stage_evidence, correction_escalation, site_review, declaration_issue, design_mismatch) -> M48"
+   },
+   {
+    "id": "M31",
+    "title": "Offline mode",
+    "route": "app: OfflineModeScreen (local queue only)"
+   },
+   {
+    "id": "M32",
+    "title": "Activate account",
+    "route": "app: ActivateAccountScreen (invitation app link /activate?token= or manual) -> M02"
+   },
+   {
+    "id": "M33",
+    "title": "Site contacts",
+    "route": "app: SiteContactsScreen + TeamContactSheet"
+   },
+   {
+    "id": "M34",
+    "title": "Technician tasks",
+    "route": "app: TechnicianTasksScreen (checklist, technician view)"
+   },
+   {
+    "id": "M35",
+    "title": "Correction submitted",
+    "route": "app: CorrectionSubmittedScreen (after M16 resubmission)"
+   },
+   {
+    "id": "M36",
+    "title": "Electrical checks",
+    "route": "app: ElectricalChecksScreen (checklist, electrician view) + DocumentStatusSheet"
+   },
+   {
+    "id": "M37",
+    "title": "Request signature",
+    "route": "app: RequestSignatureScreen (sends web link /sign/:token) -> M17"
+   },
+   {
+    "id": "M38",
+    "title": "Installer signature cleared",
+    "route": "app: DeclarationSignScreen cleared state (also for M44/M53)"
+   },
+   {
+    "id": "M39",
+    "title": "Request a change",
+    "route": "app: CustomerChangeRequestScreen (Customer mode) | web /sign/:token?step=change"
+   },
+   {
+    "id": "M40",
+    "title": "Customer signature cleared",
+    "route": "app: CustomerSignatureScreen cleared state | web /sign/:token?step=sign"
+   },
+   {
+    "id": "M41",
+    "title": "Session closed",
+    "route": "app: CustomerSessionClosedScreen | web /sign/closed"
+   },
+   {
+    "id": "M42",
+    "title": "Upcoming visits",
+    "route": "app: AssignedJobsScreen tab Upcoming + PrepareOfflineSheet"
+   },
+   {
+    "id": "M43",
+    "title": "Completed visits",
+    "route": "app: AssignedJobsScreen tab Completed + CompletedJobScreen (read-only)"
+   },
+   {
+    "id": "M44",
+    "title": "Designer sign-off",
+    "route": "app: DeclarationSignScreen designer variant"
+   },
+   {
+    "id": "M45",
+    "title": "Start evidence",
+    "route": "app: EvidenceReviewScreen ARR-01 variant"
+   },
+   {
+    "id": "M46",
+    "title": "Mid-stage evidence",
+    "route": "app: EvidenceReviewScreen MID-01 variant"
+   },
+   {
+    "id": "M47",
+    "title": "Completion evidence",
+    "route": "app: EvidenceReviewScreen END-02 variant -> M51 when the lead has nothing missing"
+   },
+   {
+    "id": "M48",
+    "title": "Evidence on hold",
+    "route": "app: EvidenceOnHoldScreen"
+   },
+   {
+    "id": "M49",
+    "title": "Scan PV label",
+    "route": "app: SerialScanScreen PV-04 variant -> M55"
+   },
+   {
+    "id": "M50",
+    "title": "Inverter evidence",
+    "route": "app: EquipmentEvidenceScreen inverter variant"
+   },
+   {
+    "id": "M51",
+    "title": "Before you leave",
+    "route": "app: BeforeYouLeaveScreen (field hand-off) -> M56"
+   },
+   {
+    "id": "M52",
+    "title": "Upload COES",
+    "route": "app: UploadDocumentScreen COES variant (document picker only) -> M56 document variant"
+   },
+   {
+    "id": "M53",
+    "title": "Electrician sign-off",
+    "route": "app: DeclarationSignScreen electrician variant"
+   },
+   {
+    "id": "M54",
+    "title": "Expired link",
+    "route": "app: SigningLinkUnavailableScreen | web /sign/:token (any unusable token, identical page)"
+   },
+   {
+    "id": "M55",
+    "title": "Panel captured",
+    "route": "app: PanelScanResultScreen"
+   },
+   {
+    "id": "M56",
+    "title": "Sent to the office",
+    "route": "app: SubmissionReceiptScreen (field_work | document | document_queued)"
+   }
+  ],
+  "entities": [
+   {
+    "name": "field_submission (new)",
+    "fields": [
+     "job_id",
+     "submitted_by_user_id",
+     "device_id",
+     "client_submission_id (unique per tenant)",
+     "device_time",
+     "submitted_at",
+     "device_summary jsonb",
+     "server_summary jsonb",
+     "held_issue_ids",
+     "reviewer_user_id",
+     "status submitted|superseded"
+    ]
+   },
+   {
+    "name": "issue (ext; = company-admin-2 review_issue)",
+    "fields": [
+     "reference AUD-/HOLD-/REQ-",
+     "type correction|compliance_hold|site_review|declaration_issue|design_mismatch|serial_duplicate",
+     "reason_code (+stage_missed, original_damaged, ...)",
+     "details",
+     "raised_via office|field|customer",
+     "raised_by_user_id",
+     "client_request_id",
+     "signature_request_id",
+     "escalated_from_issue_id",
+     "status open|waiting_for_assignee|resubmitted|under_assessment|resolved|cancelled",
+     "resolution records_accepted|eligibility_unresolved|withdrawn|corrected|no_change",
+     "resolution_note",
+     "blocks_approval"
+    ]
+   },
+   {
+    "name": "signature_request (ext)",
+    "fields": [
+     "role installer|designer|electrician|customer",
+     "status locked|pending|link_sent|signed|declined|expired|revoked|superseded|not_required",
+     "decline_reason_code",
+     "decline_comment",
+     "declined_at"
+    ]
+   },
+   {
+    "name": "signing_token (ext)",
+    "fields": [
+     "token_hash",
+     "mode remote|handover",
+     "channel",
+     "ttl_hours",
+     "sent_to_masked",
+     "expires_at",
+     "used_at",
+     "revoked_at",
+     "revoked_reason resend|used|material_change|cancelled|locked",
+     "verification_required",
+     "otp_attempts",
+     "renewal_request_count",
+     "last_renewal_requested_at"
+    ]
+   },
+   {
+    "name": "signing_renewal_request (new)",
+    "fields": [
+     "signing_token_id",
+     "requested_at",
+     "ip_hash",
+     "outcome notified|already_signed|rate_limited|unknown_token|job_inactive"
+    ]
+   },
+   {
+    "name": "job_document (ext)",
+    "fields": [
+     "group coes|stc_form|other|system_design",
+     "series_id",
+     "version",
+     "version_label",
+     "file_name",
+     "size_bytes",
+     "mime_type",
+     "sha256",
+     "scan_status",
+     "review_status pending|reviewed|returned|superseded",
+     "return_reason",
+     "is_default",
+     "certificate_reference",
+     "issue_date",
+     "source field_app|web",
+     "client_document_id",
+     "job_task_id",
+     "supersedes_document_id"
+    ]
+   },
+   {
+    "name": "invitation (ext of company-admin-3)",
+    "fields": [
+     "token_hash",
+     "code_hash",
+     "channel",
+     "expires_at 72h",
+     "status pending|accepted|expired|revoked|bounced|locked",
+     "code_attempts",
+     "locked_at",
+     "accepted_device_id"
+    ]
+   },
+   {
+    "name": "job (ext)",
+    "fields": [
+     "status draft|assigned|in_progress|checks|rework|approved|exported|on_hold|cancelled",
+     "reviewer_user_id",
+     "field_submitted_at",
+     "latest_field_submission_id"
+    ]
+   },
+   {
+    "name": "task_definition_version (ext)",
+    "fields": [
+     "stage_label",
+     "time_sensitive",
+     "handoff_group installation_stages|panel_serials|inverter_serials|battery_modules|other|none",
+     "camera_default",
+     "correction_policy",
+     "location_policy"
+    ]
+   },
+   {
+    "name": "task_slot (ext)",
+    "fields": [
+     "kind photo|selfie|label_photo|serial|installed_view",
+     "unit_no",
+     "label",
+     "equipment_line_id",
+     "installer_user_id",
+     "status"
+    ]
+   },
+   {
+    "name": "declaration_template_version (ext)",
+    "fields": [
+     "role",
+     "wording",
+     "consent_text",
+     "version",
+     "prerequisite_task_codes"
+    ]
+   },
+   {
+    "name": "job_team_member (ext)",
+    "fields": [
+     "role",
+     "is_lead",
+     "due_at",
+     "assignment_summary"
+    ]
+   },
+   {
+    "name": "customer (ext)",
+    "fields": [
+     "display_name",
+     "first_name",
+     "email",
+     "mobile_e164",
+     "phone"
+    ]
+   },
+   {
+    "name": "settings (new keys)",
+    "fields": [
+     "signing.link_ttl_options_hours [24,48,72,168]",
+     "signing.link_ttl_hours 24",
+     "signing.link_sends_per_hour 5",
+     "signing.renewal_requests_per_day 3",
+     "field.upcoming_days 14",
+     "field.completed_days 30",
+     "field.prepare_offline_max_jobs 10",
+     "document.max_size_mb 25",
+     "invitation.code_attempts 5",
+     "company field.share_team_phone",
+     "company default_reviewer_user_id"
+    ]
+   },
+   {
+    "name": "local_document (client, new)",
+    "fields": [
+     "client_document_id",
+     "encrypted path",
+     "sha256",
+     "size",
+     "mime",
+     "group",
+     "certificate_reference",
+     "issue_date",
+     "state queued|uploading|synced|failed"
+    ]
+   }
+  ],
+  "endpoints": [
+   "GET /api/v1/field/invitations/{token} — invitation summary (M32) — public token, rate-limited",
+   "POST /api/v1/field/invitations/activate — activate or accept invitation, register device (M32) — public; 5 code attempts",
+   "GET /api/v1/field/time — connectivity probe and server clock (M31)",
+   "GET /api/v1/field/jobs?scope=upcoming|completed&cursor= — M42/M43 lists — jobs.assigned.read",
+   "GET /api/v1/field/jobs/{jobId}/package — prepare offline jobs (M42) — assigned; ETag",
+   "GET /api/v1/field/jobs/{jobId}/contacts — M33 — jobs.assigned.read (+contacts.assigned_job.read for phones)",
+   "GET /api/v1/field/jobs/{jobId}/checklist?view=technician|electrician — M34/M36 rows, nextAction, COES, signature",
+   "GET /api/v1/field/jobs/{jobId}/equipment/{equipmentLineId} — M50 inverter evidence rows",
+   "POST /api/v1/field/tasks/{taskId}/compliance-holds — M30 stage evidence hold -> 201 {issueId, reference HOLD-184, status under_assessment}; 409 HOLD_EXISTS/TASK_COMPLETE",
+   "POST /api/v1/field/issues/{issueId}/escalations — M30 from M15 -> hold",
+   "POST /api/v1/field/jobs/{jobId}/site-review-requests — M30 site_review (reused)",
+   "POST /api/v1/field/signature-requests/{requestId}/issues — M30 declaration_issue/design_mismatch (reused)",
+   "GET /api/v1/field/issues/{issueId} — M48 hold status, M35 re-open",
+   "POST /api/v1/field/issues/{issueId}/resubmissions — response drives M35 (extended body)",
+   "GET /api/v1/field/jobs/{jobId}/handoff — M51 completeness rows",
+   "POST /api/v1/field/jobs/{jobId}/field-submissions — M51 submit -> job checks; 409 FIELD_WORK_INCOMPLETE/OPEN_CORRECTION/ALREADY_SUBMITTED; 403 NOT_FIELD_LEAD",
+   "GET /api/v1/field/jobs/{jobId}/field-submissions/latest — M56 re-open",
+   "GET /api/v1/field/signature-requests/{requestId} — M44/M53 (+canSign, blockedReason)",
+   "POST /api/v1/field/signature-requests/{requestId}/signatures — M44/M53 confirm; 409 DOCUMENT_CHANGED/ALREADY_SIGNED; 403 CREDENTIAL_INVALID/PREREQUISITES_UNMET",
+   "GET /api/v1/field/jobs/{jobId}/customer-signing/link-options — M37 prefill (contacts read-only, ttl options, active link)",
+   "POST /api/v1/field/jobs/{jobId}/customer-signing/links — M37 send; revokes previous tokens; 409 CUSTOMER_LOCKED; 429",
+   "GET /api/v1/field/jobs/{jobId}/documents?group= — M36 DocumentStatusSheet",
+   "POST /api/v1/field/jobs/{jobId}/documents/uploads — M52 presigned upload",
+   "POST /api/v1/field/jobs/{jobId}/documents — M52 register new COES version (scan pending, review pending)",
+   "GET /api/v1/field/documents/{documentId}/download-url — view document (access logged)",
+   "Reused evidence/serial endpoints: POST /field/tasks/{taskId}/attempts, POST /field/uploads, POST /field/uploads/{id}/complete, POST /field/tasks/{taskId}/assets, GET /field/assets/{assetId}, POST /field/tasks/{taskId}/capture-events, GET /field/serials/duplicate-check, POST /field/tasks/{taskId}/serials",
+   "GET /api/v1/signing/{token} — load signing session; 410 -> M54",
+   "POST /api/v1/signing/{token}/decline — M39 {reasonCode, comment} -> 204",
+   "POST /api/v1/signing/{token}/close — M41 idempotent",
+   "POST /api/v1/signing/{token}/renewal-requests — M54 -> always 202, no body",
+   "POST /api/v1/field/notifications/{id}/read — M48 opened from alert"
+  ],
+  "rules": [
+   "A compliance hold (HOLD-) blocks further capture on the held task and final approval, but not field hand-off of other work (assumption F2-Q1); no retake, backdating or upload is ever offered for a passed stage.",
+   "M30 first searches the device queue for a genuine original; if found it routes to sync instead of escalating.",
+   "Only the field lead (job_team_member.is_lead) can submit field work; submit requires no missing items except held ones, no open un-resubmitted correction, an empty queue for the job and a connection; the server re-validates distinct counts and closes current-stage-only stages.",
+   "M51 summary rows come from a new task_definition_version.handoff_group; any other incomplete required group appears as an extra red row; a 0-required group is never shown as complete.",
+   "Technician rows are red when an incomplete task is time_sensitive (labels accessible only before mounting), otherwise blue; green only after server acknowledgement.",
+   "Team rows on M33 open a contact sheet, never another member's task or declaration screens; team phones are hidden unless company setting field.share_team_phone; contacts are purged when the assignment ends.",
+   "M37 recipient email and mobile are read-only from the customer record (no redirecting links); channel options are limited to contacts on record; TTL options 24/48/72 h/7 days, default 24 h; sending revokes earlier tokens (reason resend); 5 sends per hour.",
+   "A customer decline (M39) consumes the token, sets signature_request declined with reason and comment, creates a REQ- issue and notifies the reviewer and lead installer.",
+   "M54 is identical for expired, used, revoked, unknown and locked tokens; 'Request a new link' always returns 202, notifies the installer only for unsigned requests on active jobs, never auto-resends, and is limited to 3 per token per day.",
+   "Clearing a signature (M38/M40) keeps no stroke data and resets consent to unticked; nothing is audited until confirm.",
+   "The electrician's signature requires the template prerequisite tasks (e.g. ARR-03), not the COES upload; the designer's requires the current design document; credentials must be valid on the installation date.",
+   "COES upload uses the OS document picker only (PDF/JPG/PNG, max 25 MB, SHA-256, malware scan); certificate reference 3-40 characters; issue date not in the future (warning if before installation); each upload is a new version, earlier versions are kept, and it becomes default only on reviewer acceptance.",
+   "Activation: 6-digit code, 5 attempts, then the invitation locks; password minimum 12 characters with a breached-password check; enumeration-safe errors; an existing Solara user accepts with their current password.",
+   "PV scans save immediately on tap (frame kept) and show M55 with a running count; 'Rescan this panel' discards unsynced records or supersedes them per correction policy.",
+   "Prepare offline jobs downloads packages for up to 10 visits in the next 7 days; the completed list covers 30 days, read-only, with no customer names.",
+   "The prototype-only controls are not built: M37 'Preview expired link' and the demo hrefs (M33 team rows, M42->M13, M43 self-link, camera side buttons).",
+   "Do not seed panel serial 250384761029: it duplicates battery module 05 in the sample."
+  ],
+  "uiFolderMapping": [
+   "No UI-folder (Solara_Admin_UI_JPEG) files are assigned to field-app-2, and the folder contains no field-app screens.",
+   "Related admin counterparts owned by company-admin-2: 03-Job-Workflow/07-Signatures.jpg (per-role Request signature cards; field side M37, M44, M53); 03-Job-Workflow/08-Documents.jpg (Certificate of Electrical Safety chooser; field side M52, v3 COES versioning governs); 03-Job-Workflow/09-Audit.jpg (lists issues and holds raised from M30)."
+  ],
+  "openQuestions": [
+   "F2-Q1 Does an open compliance hold block field hand-off or only approval (assumed: only the task and approval)?",
+   "F2-Q2 Who assesses holds, and is a second reviewer needed to mark eligibility unresolved?",
+   "F2-Q3 Separate issue reference sequences AUD-/HOLD-/REQ- versus company-admin-2 using AUD- for all.",
+   "F2-Q4 Approval of the M30 reason lists and the per-role declaration correction reasons.",
+   "F2-Q5 Field lead only submits field work; should technicians submit their own portion?",
+   "F2-Q6 Confirm the M51 handoff_group template field and the extra red rows.",
+   "F2-Q7 Confirm the time_sensitive flag per task code (drives red versus blue rows).",
+   "F2-Q8 PV scan saves immediately (M55) versus a confirm-before-save step like battery M14.",
+   "F2-Q9 Should a same-job, cross-model repeated serial raise a review flag?",
+   "F2-Q10 Confirm read-only recipient contacts on M37 (no redirecting links).",
+   "F2-Q11 Link TTL options and the resend limit; can the field resend after a decline?",
+   "F2-Q13 Reset consent after clearing a signature.",
+   "F2-Q14 Add Clear to M44/M53; date format long versus short.",
+   "F2-Q15 Electrician prerequisites exclude the COES upload.",
+   "F2-Q16/17 COES file types and size, camera document scanning, STC form roles, issue-date rule against ESV guidance.",
+   "F2-Q18 Team phone sharing default off; the customer phone needs contacts.assigned_job.read.",
+   "F2-Q19/20 Manual activation mode, cross-company accept, password policy, MFA for field users.",
+   "F2-Q23 New job.reviewer_user_id (Assigned to) needs a reviewer field in the company-admin job wizard.",
+   "F2-Q25 Permission keys issues.raise and contacts.assigned_job.read are missing from the company-admin-3 catalogue; map the other field keys.",
+   "F2-Q26 Canonical job status enum (checks/rework vs in_review/correction_needed) and issue vs review_issue naming.",
+   "F2-Q27 One set of stage labels (BRD p.8 vs task matrix).",
+   "F2-Q29 Confirm the installer-only 'Return to app' link on the customer-facing M41."
+  ]
+ }
+]

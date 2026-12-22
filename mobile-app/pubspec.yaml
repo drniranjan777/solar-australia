@@ -1,0 +1,87 @@
+name: solara_field
+description: "Solara field app for installers, technicians and signers"
+publish_to: 'none'
+
+# build-name is the app version shown on M01/M24 and sent as device.appVersion;
+# build-number is the store build. Override with --build-name / --build-number.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Material Design widgets (decoupled from package:flutter/material.dart, which Flutter 3.47 deprecated).
+  material_ui: ^1.14.0
+  # State and navigation.
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.1
+  # Network.
+  dio: ^5.11.1
+  connectivity_plus: ^7.3.2
+  # Device identity, secure storage and the encrypted offline store.
+  flutter_secure_storage: ^11.2.0
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  sqlite3: ^3.9.3
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  device_info_plus: ^13.3.0
+  package_info_plus: ^10.2.2
+  uuid: ^4.7.0
+  # Formatting (en-AU dates and times).
+  intl: ^0.20.3
+  # Device permissions and capture plugins.
+  permission_handler: ^13.1.1
+  geolocator: ^14.0.1
+  camera: ^0.12.2
+  mobile_scanner: ^7.5.1
+  # Lucide icons, as used by the design prototype.
+  lucide_icons_flutter: ^4.0.5
+  # Evidence integrity: SHA-256 of originals and AES-256-GCM files.
+  crypto: ^3.0.7
+  cryptography: ^2.9.0
+  # Uploads after the app was closed (Android WorkManager, iOS BGProcessingTask).
+  workmanager: ^0.10.10
+  # Opens the dialler and the maps app (M04, M33). Never used for evidence.
+  url_launcher: ^6.3.3
+  # Site time zones: evidence times are shown as local time at the site.
+  timezone: ^0.11.2
+  # Fingerprint, face or screen lock before Customer mode is left (M41).
+  local_auth: ^3.0.4
+  # System document picker for job documents (M52). Never used for evidence.
+  file_selector: ^1.1.0
+  # Shows the full declaration (M19) and design documents (M25) inside the app.
+  pdfx: ^2.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.2
+  drift_dev: ^2.36.0
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/fonts/OFL.txt
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+
+# package:sqlite3 bundles SQLite through build hooks. Select the SQLCipher build so the
+# offline evidence store is encrypted at rest (replaces the end-of-life sqlcipher_flutter_libs).
+# The app refuses to open the store if `PRAGMA cipher_version` reports no cipher.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlcipher

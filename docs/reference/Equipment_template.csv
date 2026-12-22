@@ -1,0 +1,4 @@
+﻿category,manufacturer,brand,series,model,variant,listing_id,panel_w,nominal_ac_kw,mppt_count,nominal_kwh,usable_kwh,serial_unit,approved_on,expires_on,source,verified_on,status,version
+Panel,Aurora Works,Aurora Works,AX,AX-500,AX5,DEMO-AX-500,500,,,,,panel,2025-06-03,2028-06-03,Demo only,2026-12-15,Draft,3
+Inverter,Kindred Power,Kindred Power,Hybrid,KP10,KP,DEMO-KP10,,10,2,,,inverter,2025-04-12,2028-04-12,Demo only,2026-12-15,Draft,1
+Battery,Baycell,Baycell,Stack,BC-5,BC05,DEMO-BC-5,,,,5.2,5,module,2025-06-21,2028-06-21,Demo only,2026-12-15,Draft,1

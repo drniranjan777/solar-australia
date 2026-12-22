@@ -1,0 +1,76 @@
+SOLARA   /   SOLAR INSTALLATION & STC MANAGEMENT
+Melbourne, Australia    •    Design review v3    •    17 December 2026
+Prepared by Nexonweb Solution
+
+OPEN THE DESIGNS
+
+1. Extract the complete ZIP before opening any files. Keep the folders together.
+2. Start with Solar_STC_UI_Preview.pdf for a 22-page walkthrough of 36 screens.
+3. Open 02_Prototype/index.html in a desktop browser. Everything loads locally.
+   Use a wide browser window for the two web portals. The mobile screens also open
+   inside the prototype. No account, installation or server is required.
+4. Search by ID or screen name. Follow the buttons, tabs and selected rows.
+   Left and right arrow keys step through the screen index. Press Esc or choose
+   All screens to return. Use your browser’s Back button to retrace a journey.
+
+WHAT TO TRY
+
+• Pricing. Open S06 and change the two rates. Try 40 cents per unit, then switch
+  to Australian dollars. With 65 PV and 154 battery units, the sample fee is A$87.60.
+  Open S07 for quantity rules and S14 for the ledger. The fee is separate from
+  the example external certificate value. The prototype uses no live STC calculator.
+
+• Shared configuration. Open S08 and search the six sample product rows. Select a
+  category, inspect a model or open S10 to download the import template. S11–S13
+  show how the platform owner publishes a checklist for all companies.
+
+• Team and site. C26 and C50 show custom company roles. C25 invites a member.
+  Start at C03. Continue through the six steps to C08 and assign the job.
+  In C05, search for AX-500, KP10 or BC-5. In C02, use the first column to
+  change the selected job count, STC total and illustrative fee.
+
+• Field evidence. Start at M06 for check-in. Use the shutter on M27 and review
+  the map and timestamp on M45. M28 and M29 show the other installation stages.
+  Compare the technician, designer and electrician views on M34, M25 and M36.
+  M09, M13, M30 and M31 show location, sync and evidence problems.
+
+• Missing battery serial. Start at C12 and request a correction. Follow C15,
+  C40, M15, M16 and M35. The original scan is recovered from the upload queue.
+  Open C18 for office review, then C44 and C45 to verify the sixth module.
+  A missed historic installation stage follows the separate M30 review path.
+
+• Customer signing. M17 opens the private handover journey through M19–M21.
+  M37 shows the remote invitation. M54 illustrates an expired link.
+
+• Final export. Open C19 and review C22, C47, C23 and C48 in sequence.
+  C36 shows a failed payment. C46 and C49 illustrate prepaid credit purchase.
+
+WHAT IS INCLUDED
+
+01_BRD         Editable Word BRD and matching PDF. See p. 3 for the timecoded
+               review, p. 16 for acceptance tests and p. 18 for decisions.
+02_Prototype   Offline HTML, editable screen definitions, CSS, scripts, local
+               images, fonts and licence notices. S.js, C.js and M.js contain
+               the screen markup. Shared styles live in assets/style.css.
+03_Screens     132 full-page JPEGs. S01–S25 cover Super Admin and shared sign-in,
+               C01–C51 cover Company Admin, M01–M56 cover the app and signing.
+04_Handoff     Screen register, proposed task matrix, equipment import example,
+               acceptance test log and visual design tokens. CSV files use UTF-8.
+               Treat model names, listing IDs, serials and postcodes as text.
+               Replace the fictitious equipment rows before preparing real imports.
+
+REVIEW BOUNDARIES
+
+Solara is a working name. This is a clickable design prototype with preset screen
+states. Form changes reset when navigating. Some controls illustrate future
+behaviour. Sample rows may lead to the same representative job or product.
+No personal information should be entered. No real camera, GPS, accounts,
+payments, signatures, messages, uploads, registry submissions or databases are
+connected. The site photographs are synthetic, maps are schematic and serial
+numbers are illustrative. Use the proposed 50 m radius and 20 m accuracy limit
+only as examples. Validate the checklist, catchment, prices and rules before build.
+
+The pilot covers solar PV and solar PV with batteries. Standalone batteries,
+water heaters, PRC processing, trading and government lodgement are deferred.
+The intended stack is React with Vite, Flutter, Node.js and PostgreSQL.
+

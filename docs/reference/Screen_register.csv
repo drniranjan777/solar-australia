@@ -1,0 +1,133 @@
+﻿ID,Surface,Screen,Purpose / sample state,BRD pages,Prototype route,JPEG file
+S01,Super Admin,Admin sign in,Shared web access for both portals,4,index.html#S01,S01_Admin_sign_in.jpg
+S02,Super Admin,Platform overview,December performance across all Australian companies.,5,index.html#S02,S02_Platform_overview.jpg
+S03,Super Admin,Companies,"Manage company access, subscription validity and usage.",5,index.html#S03,S03_Companies.jpg
+S04,Super Admin,Bayline Solar,AU-042    /    Victoria    /    Active since 1 January 2026,5,index.html#S04,S04_Bayline_Solar.jpg
+S05,Super Admin,Plans & pricing,"Configure access, validity and charges for each subscription.",5,index.html#S05,S05_Plans_pricing.jpg
+S06,Super Admin,Set the STC fee,Growth   /   Draft version 4   /   AUD,"5, 11–12",index.html#S06,S06_Set_the_STC_fee.jpg
+S07,Super Admin,STC calculation rules,Publish verified methods for estimating PV and battery quantities.,"5, 11–12",index.html#S07,S07_STC_calculation_rules.jpg
+S08,Super Admin,Equipment catalogue,Manage the models that every company can select when creating a job.,6,index.html#S08,S08_Equipment_catalogue.jpg
+S09,Super Admin,Product details,Panel   /   AX-500   /   Catalogue record v3,6,index.html#S09,S09_Product_details.jpg
+S10,Super Admin,Import equipment,"Upload a CSV file, resolve conflicts and confirm what will be published.",6,index.html#S10,S10_Import_equipment.jpg
+S11,Super Admin,Task library,Publish standard tasks for all companies. Only Super Admin can edit this library.,6,index.html#S11,S11_Task_library.jpg
+S12,Super Admin,Task definition,Solar and storage   /   Draft v5   /   Shared across all companies,6,index.html#S12,S12_Task_definition.jpg
+S13,Super Admin,Preview checklist,"Solar and storage   /   v5 draft   /   22 panels, one inverter and six battery modules",6,index.html#S13,S13_Preview_checklist.jpg
+S14,Super Admin,STC usage ledger,"Trace every paid unit, reservation, reversal and credit adjustment.","5, 11–12",index.html#S14,S14_STC_usage_ledger.jpg
+S15,Super Admin,Payment settings,Configure the gateway and check payment notifications.,"5, 11–12",index.html#S15,S15_Payment_settings.jpg
+S16,Super Admin,Transaction review,TX-3519   /   Bayline Solar   /   Export paid,"5, 11–12",index.html#S16,S16_Transaction_review.jpg
+S17,Super Admin,Email & SMS,"Set up sender identities, reminders and delivery tracking.",5,index.html#S17,S17_Email_SMS.jpg
+S18,Super Admin,Activity log,Administrative changes and redacted provider events for 17 December.,5,index.html#S18,S18_Activity_log.jpg
+S19,Super Admin,Platform reports,"Review paid volume, net receipts and adjustments by rate version.","5, 11–12",index.html#S19,S19_Platform_reports.jpg
+S20,Super Admin,Support access,Tenant evidence remains private unless the company grants temporary access.,5,index.html#S20,S20_Support_access.jpg
+S21,Super Admin,Platform settings,"Control business defaults, localisation and administrator access.",5,index.html#S21,S21_Platform_settings.jpg
+S22,Super Admin,Add a company,Onboard a new organisation and invite its primary administrator.,5,index.html#S22,S22_Add_a_company.jpg
+S23,Super Admin,Suspend company,Review how this change affects Bayline Solar.,5,index.html#S23,S23_Suspend_company.jpg
+S24,Super Admin,Confirm import,The corrected file has passed validation.,6,index.html#S24,S24_Confirm_import.jpg
+S25,Super Admin,Adjust company credits,Create a traceable correction. Certificate estimates remain unchanged.,"5, 11–12",index.html#S25,S25_Adjust_company_credits.jpg
+C01,Company Admin,Installation dashboard,"Thursday, 17 December 2026   •   Melbourne, VIC",7,index.html#C01,C01_Installation_dashboard.jpg
+C02,Company Admin,STC jobs,"View installations, check evidence status and prepare export packs.",7,index.html#C02,C02_STC_jobs.jpg
+C03,Company Admin,Job and customer,New STC job    /    SL-1048    /    Step 1 of 6,7,index.html#C03,C03_Job_and_customer.jpg
+C04,Company Admin,Installation site,New STC job    /    SL-1048    /    Step 2 of 6,7,index.html#C04,C04_Installation_site.jpg
+C05,Company Admin,System equipment,New STC job    /    SL-1048    /    Step 3 of 6,7,index.html#C05,C05_System_equipment.jpg
+C06,Company Admin,Installation details,New STC job    /    SL-1048    /    Step 4 of 6,7,index.html#C06,C06_Installation_details.jpg
+C07,Company Admin,Team and assignments,New STC job    /    SL-1048    /    Step 5 of 6,7,index.html#C07,C07_Team_and_assignments.jpg
+C08,Company Admin,Review and assign,New STC job    /    SL-1048    /    Step 6 of 6,7,index.html#C08,C08_Review_and_assign.jpg
+C09,Company Admin,Linden Road solar,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,7,index.html#C09,C09_Linden_Road_solar.jpg
+C10,Company Admin,Installation team,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,7,index.html#C10,C10_Installation_team.jpg
+C11,Company Admin,Equipment and serials,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,7,index.html#C11,C11_Equipment_and_serials.jpg
+C12,Company Admin,Evidence requirements,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C12,C12_Evidence_requirements.jpg
+C13,Company Admin,Photos and serials,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C13,C13_Photos_and_serials.jpg
+C14,Company Admin,Battery module 05,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C14,C14_Battery_module_05.jpg
+C15,Company Admin,Request a correction,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C15,C15_Request_a_correction.jpg
+C16,Company Admin,Signatures,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C16,C16_Signatures.jpg
+C17,Company Admin,Job documents,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C17,C17_Job_documents.jpg
+C18,Company Admin,Review queue,Resolve returned items and check job readiness before approval.,9–10,index.html#C18,C18_Review_queue.jpg
+C19,Company Admin,Report and export,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C19,C19_Report_and_export.jpg
+C20,Company Admin,Indicative STC estimate,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,11–12,index.html#C20,C20_Indicative_STC_estimate.jpg
+C21,Company Admin,Billing and usage,Bayline Solar   /   Growth plan   /   Valid until 31 December 2026,11–12,index.html#C21,C21_Billing_and_usage.jpg
+C22,Company Admin,Review payment,SL-1048   /   First approved export   /   Quote valid until 14:30 AEDT,11–12,index.html#C22,C22_Review_payment.jpg
+C23,Company Admin,Payment confirmed,The payment provider has verified TX-3519. Your final pack is ready.,11–12,index.html#C23,C23_Payment_confirmed.jpg
+C24,Company Admin,Team members,"Manage access, credentials and availability across your company.","4, 13",index.html#C24,C24_Team_members.jpg
+C25,Company Admin,Invite a team member,"Grant a role, specify the permitted device and check credentials.","4, 13",index.html#C25,C25_Invite_a_team_member.jpg
+C26,Company Admin,Roles & permissions,Create custom roles within Bayline Solar. Platform settings remain restricted.,"4, 13",index.html#C26,C26_Roles_permissions.jpg
+C27,Company Admin,Operations reports,"Track job progress, evidence completeness and rework by crew.","4, 13",index.html#C27,C27_Operations_reports.jpg
+C28,Company Admin,Company settings,"Manage your company profile, contacts and alert preferences.","4, 13",index.html#C28,C28_Company_settings.jpg
+C29,Company Admin,Notifications,Review updates and requests requiring company approval.,"4, 13",index.html#C29,C29_Notifications.jpg
+C30,Company Admin,Job activity,"SL-1048   /   Original records, corrections and export history",9–10,index.html#C30,C30_Job_activity.jpg
+C31,Company Admin,Crew schedule,Thursday 17 December    /    All installers    /    Melbourne local time,7,index.html#C31,C31_Crew_schedule.jpg
+C32,Company Admin,Customer directory,Find an existing customer to reuse their contact and site details.,7,index.html#C32,C32_Customer_directory.jpg
+C33,Company Admin,Job filters,"Search by installation, team, review outcome and business partner.",7,index.html#C33,C33_Job_filters.jpg
+C34,Company Admin,Safety certificate,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,9–10,index.html#C34,C34_Safety_certificate.jpg
+C35,Company Admin,Invoice INV-881,Bayline Solar   /   Platform service charge   /   Sample receipt,11–12,index.html#C35,C35_Invoice_INV_881.jpg
+C36,Company Admin,Payment unsuccessful,The report remains approved and locked for export.,11–12,index.html#C36,C36_Payment_unsuccessful.jpg
+C37,Company Admin,Account security,"Review sign-in methods, active sessions and recovery options.","4, 13",index.html#C37,C37_Account_security.jpg
+C38,Company Admin,PV job validation,New PV installation    /    Draft SL-1050    /    Two required items,7,index.html#C38,C38_PV_job_validation.jpg
+C39,Company Admin,Site overview,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,8–10,index.html#C39,C39_Site_overview.jpg
+C40,Company Admin,Correction sent,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,8–10,index.html#C40,C40_Correction_sent.jpg
+C41,Company Admin,Installed array,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,8–10,index.html#C41,C41_Installed_array.jpg
+C42,Company Admin,Inverter and battery,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,8–10,index.html#C42,C42_Inverter_and_battery.jpg
+C43,Company Admin,Send a signing link,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,8–10,index.html#C43,C43_Send_a_signing_link.jpg
+C44,Company Admin,Review resubmission,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,8–10,index.html#C44,C44_Review_resubmission.jpg
+C45,Company Admin,Verify module 06,SL-1048    /    Linden Road solar    /    PV + battery    /    17 Dec 2026,8–10,index.html#C45,C45_Verify_module_06.jpg
+C46,Company Admin,Buy STC credits,Purchase service units for future exports under the Growth plan.,10–12,index.html#C46,C46_Buy_STC_credits.jpg
+C47,Company Admin,Payment pending,Waiting for the payment provider to confirm the transaction.,10–12,index.html#C47,C47_Payment_pending.jpg
+C48,Company Admin,Final pack preview,SL-1048   /   v2   /   Exported on 17 Dec 2026 at 14:13 AEDT,10–12,index.html#C48,C48_Final_pack_preview.jpg
+C49,Company Admin,Credit purchase receipt,Simulated verified purchase   /   CR-301,10–12,index.html#C49,C49_Credit_purchase_receipt.jpg
+C50,Company Admin,Create a custom role,Choose the minimum permissions needed by this team member.,4–5,index.html#C50,C50_Create_a_custom_role.jpg
+C51,Company Admin,Support request,SUP-081    /    Bayline Solar    /    Awaiting company approval,4–5,index.html#C51,C51_Support_request.jpg
+M01,Field app & signing,Field sign in,Mobile login and invitation activation,"4, 8",index.html#M01,M01_Field_sign_in.jpg
+M02,Field app & signing,Device permissions,First-run device permissions,"4, 8",index.html#M02,M02_Device_permissions.jpg
+M03,Field app & signing,My day,Installer home with urgent tasks and next appointment,"8–9, 13",index.html#M03,M03_My_day.jpg
+M04,Field app & signing,Job details,"Assigned job, dispatch details and directions","8–9, 13",index.html#M04,M04_Job_details.jpg
+M05,Field app & signing,Job checklist,Red incomplete items and green completed tasks,"8–9, 13",index.html#M05,M05_Job_checklist.jpg
+M06,Field app & signing,Site check-in,Confirm site position and GPS accuracy before capture,"8–9, 13",index.html#M06,M06_Site_check_in.jpg
+M07,Field app & signing,Property photo,Camera-only site capture with live GPS and time,"8–9, 13",index.html#M07,M07_Property_photo.jpg
+M08,Field app & signing,Review photo,"Photo, map, accuracy and capture time together","8–9, 13",index.html#M08,M08_Review_photo.jpg
+M09,Field app & signing,Location alert,Out-of-range position and permission recovery,"8–9, 13",index.html#M09,M09_Location_alert.jpg
+M10,Field app & signing,Battery serials,Expected versus received module count,"8–9, 13",index.html#M10,M10_Battery_serials.jpg
+M11,Field app & signing,Scan serial,Barcode or QR scan with retained evidence image,"8–9, 13",index.html#M11,M11_Scan_serial.jpg
+M12,Field app & signing,Duplicate serial,Prevent the same serial from filling two slots,"8–9, 13",index.html#M12,M12_Duplicate_serial.jpg
+M13,Field app & signing,Sync centre,"Offline queue, original timestamps and upload retry","8–9, 13",index.html#M13,M13_Sync_centre.jpg
+M14,Field app & signing,Scan result,"Serial with photo, map and location","8–9, 13",index.html#M14,M14_Scan_result.jpg
+M15,Field app & signing,Correction request,"One task returned with reason, assignee and due time","8–9, 13",index.html#M15,M15_Correction_request.jpg
+M16,Field app & signing,Resubmit task,Restore the original record without overwriting earlier work,"8–9, 13",index.html#M16,M16_Resubmit_task.jpg
+M17,Field app & signing,Signatures,Role-specific declaration status and customer handover,"4, 10",index.html#M17,M17_Signatures.jpg
+M18,Field app & signing,Installer declaration,Finger signature and consent version,"4, 10",index.html#M18,M18_Installer_declaration.jpg
+M19,Field app & signing,Customer review,Restricted handover or web link for the customer,"4, 10",index.html#M19,M19_Customer_review.jpg
+M20,Field app & signing,Customer signature,Consent and on-device signature,"4, 10",index.html#M20,M20_Customer_signature.jpg
+M21,Field app & signing,Signing complete,Confirmation and end of private customer session,"4, 10",index.html#M21,M21_Signing_complete.jpg
+M22,Field app & signing,Assigned jobs,"Today, upcoming and completed work","8–9, 13",index.html#M22,M22_Assigned_jobs.jpg
+M23,Field app & signing,Alerts,Installer notifications linked to specific tasks,"8–9, 13",index.html#M23,M23_Alerts.jpg
+M24,Field app & signing,My profile,Credentials and device security,"4, 8",index.html#M24,M24_My_profile.jpg
+M25,Field app & signing,Designer review,"Designer scope, technical review and declaration","4, 10",index.html#M25,M25_Designer_review.jpg
+M26,Field app & signing,Field help,Recovery paths for on-site problems,"8–9, 13",index.html#M26,M26_Field_help.jpg
+M27,Field app & signing,Start selfie,Installer and property identifier at setup,"8–9, 13",index.html#M27,M27_Start_selfie.jpg
+M28,Field app & signing,Mid-stage selfie,Actual racking visible in the installer selfie,"8–9, 13",index.html#M28,M28_Mid_stage_selfie.jpg
+M29,Field app & signing,Completion selfie,Capture the actual final stage safely,"8–9, 13",index.html#M29,M29_Completion_selfie.jpg
+M30,Field app & signing,Compliance review,Block historic retakes and escalate unresolved evidence,"8–9, 13",index.html#M30,M30_Compliance_review.jpg
+M31,Field app & signing,Offline mode,Preserve the original GPS and time before sync,"8–9, 13",index.html#M31,M31_Offline_mode.jpg
+M32,Field app & signing,Activate account,Company invitation and verification,"4, 8",index.html#M32,M32_Activate_account.jpg
+M33,Field app & signing,Site contacts,Assigned team and approved customer contact,"4, 8",index.html#M33,M33_Site_contacts.jpg
+M34,Field app & signing,Technician tasks,Technician-specific photo and serial checklist,"8–9, 13",index.html#M34,M34_Technician_tasks.jpg
+M35,Field app & signing,Correction submitted,Task-level resubmission receipt and version history,"8–9, 13",index.html#M35,M35_Correction_submitted.jpg
+M36,Field app & signing,Electrical checks,Electrical review and external certificate handoff,"4, 10",index.html#M36,M36_Electrical_checks.jpg
+M37,Field app & signing,Request signature,Email or SMS single-use customer link,"4, 10",index.html#M37,M37_Request_signature.jpg
+M38,Field app & signing,Installer signature cleared,Empty signature pad after clearing,"4, 10",index.html#M38,M38_Installer_signature_cleared.jpg
+M39,Field app & signing,Request a change,Customer declines incorrect details,"4, 10",index.html#M39,M39_Request_a_change.jpg
+M40,Field app & signing,Customer signature cleared,Empty signature pad after clearing,"4, 10",index.html#M40,M40_Customer_signature_cleared.jpg
+M41,Field app & signing,Session closed,Private customer exit without job navigation,"4, 10",index.html#M41,M41_Session_closed.jpg
+M42,Field app & signing,Upcoming visits,Upcoming assigned jobs,"8–9, 13",index.html#M42,M42_Upcoming_visits.jpg
+M43,Field app & signing,Completed visits,Read-only prior job list,"8–9, 13",index.html#M43,M43_Completed_visits.jpg
+M44,Field app & signing,Designer sign-off,Role-bound signature and consent,"4, 10",index.html#M44,M44_Designer_sign_off.jpg
+M45,Field app & signing,Start evidence,Original stage evidence with distance and local time,"8–9, 13",index.html#M45,M45_Start_evidence.jpg
+M46,Field app & signing,Mid-stage evidence,Original stage evidence with distance and local time,"8–9, 13",index.html#M46,M46_Mid_stage_evidence.jpg
+M47,Field app & signing,Completion evidence,Original stage evidence with distance and local time,"8–9, 13",index.html#M47,M47_Completion_evidence.jpg
+M48,Field app & signing,Evidence on hold,A missing proof blocks final submission,"8–9, 13",index.html#M48,M48_Evidence_on_hold.jpg
+M49,Field app & signing,Scan PV label,Panel serial workflow for technicians,"8–9, 13",index.html#M49,M49_Scan_PV_label.jpg
+M50,Field app & signing,Inverter evidence,Inverter label and serial requirements,"8–9, 13",index.html#M50,M50_Inverter_evidence.jpg
+M51,Field app & signing,Before you leave,Local readiness check and field handoff,"8–9, 13",index.html#M51,M51_Before_you_leave.jpg
+M52,Field app & signing,Upload COES,Attach an externally issued safety document,"4, 10",index.html#M52,M52_Upload_COES.jpg
+M53,Field app & signing,Electrician sign-off,Role-bound signature and consent,"4, 10",index.html#M53,M53_Electrician_sign_off.jpg
+M54,Field app & signing,Expired link,No private data when the signing token expires,"4, 10",index.html#M54,M54_Expired_link.jpg
+M55,Field app & signing,Panel captured,Final panel accepted and linked to label,"8–9, 13",index.html#M55,M55_Panel_captured.jpg
+M56,Field app & signing,Sent to the office,Confirmation of uploaded work awaiting checks,"8–9, 13",index.html#M56,M56_Sent_to_the_office.jpg
