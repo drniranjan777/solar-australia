@@ -65,7 +65,7 @@ export class FileMailDriver implements MailDriver {
   }
 }
 
-/** Production: SMTP (e.g. Amazon SES) through nodemailer. 5xx replies are permanent, others are retried. */
+/** Production: SMTP (e.g. Mailtrap or Amazon SES) through nodemailer. 5xx replies are permanent, others are retried. */
 export class SmtpMailDriver implements MailDriver {
   readonly name = 'smtp';
   private transport?: nodemailer.Transporter;
@@ -100,6 +100,8 @@ export class SmtpMailDriver implements MailDriver {
       host: this.cfg.SMTP_HOST,
       port: this.cfg.SMTP_PORT,
       secure: this.cfg.SMTP_SECURE,
+      // Never send the provider password over an unencrypted connection. A local catcher has no login.
+      requireTLS: !this.cfg.SMTP_SECURE && !!this.cfg.SMTP_USER && isProductionLike(this.cfg),
       auth: this.cfg.SMTP_USER ? { user: this.cfg.SMTP_USER, pass: this.cfg.SMTP_PASS ?? '' } : undefined,
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
