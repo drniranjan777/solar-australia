@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { FileText, Lock, Pencil, Save, Send } from 'lucide-react';
@@ -55,12 +55,16 @@ const schema = z
     fromAddress: z.string().trim().email('Enter a valid email address.'),
     emailKey: z.string(),
     smsProvider: z.enum(['sandbox', 'twilio']),
-    senderId: z.string().trim().refine((v) => SENDER_ID.test(v), 'Use 3–11 letters, digits or spaces, or a number in +61 format.'),
+    senderId: z.string().trim(),
     smsKey: z.string(),
   })
   .superRefine((v, ctx) => {
     const port = Number(v.smtpPort);
     if (port < 1 || port > 65535) ctx.addIssue({ code: 'custom', path: ['smtpPort'], message: 'Use a port between 1 and 65535.' });
+    // Sandbox sends nothing, so SMS can be left unset while only email is in use.
+    if ((v.smsProvider !== 'sandbox' || v.senderId) && !SENDER_ID.test(v.senderId)) {
+      ctx.addIssue({ code: 'custom', path: ['senderId'], message: 'Use 3–11 letters, digits or spaces, or a number in +61 format.' });
+    }
     if (v.emailKey && v.emailKey.trim().length < 8) ctx.addIssue({ code: 'custom', path: ['emailKey'], message: 'This key looks too short.' });
     if (v.smsKey && v.smsKey.trim().length < 8) ctx.addIssue({ code: 'custom', path: ['smsKey'], message: 'This key looks too short.' });
   });
@@ -106,6 +110,7 @@ function ProviderSettings({ settings, onReload }: { settings: CommunicationSetti
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: defaultsOf(settings) });
   const { register, handleSubmit, formState, setError, reset, control } = form;
   const e = formState.errors;
+  const smsSandbox = useWatch({ control, name: 'smsProvider' }) === 'sandbox';
 
   useEffect(() => {
     reset(defaultsOf(settings));
@@ -123,7 +128,7 @@ function ProviderSettings({ settings, onReload }: { settings: CommunicationSetti
         apiKey: v.emailKey.trim() || undefined,
         rowVersion: settings.email.rowVersion,
       },
-      sms: { provider: v.smsProvider, senderId: v.senderId, apiKey: v.smsKey.trim() || undefined, rowVersion: settings.sms.rowVersion },
+      sms: { provider: v.smsProvider, senderId: v.senderId || undefined, apiKey: v.smsKey.trim() || undefined, rowVersion: settings.sms.rowVersion },
     };
     const run = () => saveSettings.mutateAsync(body);
     try {
@@ -215,7 +220,7 @@ function ProviderSettings({ settings, onReload }: { settings: CommunicationSetti
                 render={({ field }) => <Select options={settings.smsProviders} disabled={!canManage} value={field.value} onChange={(ev) => field.onChange(ev.target.value)} onBlur={field.onBlur} name={field.name} />}
               />
             </Field>
-            <Field label="Sender ID" name="senderId" required hint="3–11 letters or digits, or a number in +61 format." error={e.senderId?.message}>
+            <Field label="Sender ID" name="senderId" required={!smsSandbox} hint={`3–11 letters or digits, or a number in +61 format.${smsSandbox ? ' Leave blank if you don’t use SMS.' : ''}`} error={e.senderId?.message}>
               <TextInput autoComplete="off" disabled={!canManage} {...register('senderId')} />
             </Field>
             <Field label="Auth token" name="smsKey" hint={keyHint(settings.sms.apiKey.configured, settings.sms.apiKey.last4)} error={e.smsKey?.message}>

@@ -167,7 +167,8 @@ export interface EmailSettingsInput {
 
 export interface SmsSettingsInput {
   provider: SmsProvider;
-  senderId: string;
+  /** Optional with Sandbox. */
+  senderId?: string;
   apiKey?: string;
   rowVersion: number;
 }
