@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderSite } from '../test/server';
+import { renderAccount, renderSite } from '../test/server';
 
 const goTo = vi.hoisted(() => vi.fn());
 vi.mock('../lib/navigate', () => ({ goTo }));
@@ -14,7 +14,7 @@ beforeEach(() => goTo.mockClear());
 describe('sign in', () => {
   it('hands over to Company Admin', async () => {
     const user = userEvent.setup();
-    const { sent } = renderSite('/login', { 'POST /auth/login': HANDOFF });
+    const { sent } = renderAccount('/sign-in', { 'POST /auth/login': HANDOFF });
     await user.type(await screen.findByLabelText('Work email'), 'priya@example.test');
     await user.type(screen.getByLabelText('Password'), PASSWORD);
     await user.click(screen.getByLabelText('Keep me signed in on this device'));
@@ -25,7 +25,7 @@ describe('sign in', () => {
 
   it('shows a refusal and clears the password', async () => {
     const user = userEvent.setup();
-    renderSite('/login', { 'POST /auth/login': { status: 401, body: { code: 'INVALID_CREDENTIALS', message: 'Those details don’t match our records.' } } });
+    renderAccount('/sign-in', { 'POST /auth/login': { status: 401, body: { code: 'INVALID_CREDENTIALS', message: 'Those details don’t match our records.' } } });
     await user.type(await screen.findByLabelText('Work email'), 'priya@example.test');
     await user.type(screen.getByLabelText('Password'), 'wrong');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
@@ -36,7 +36,7 @@ describe('sign in', () => {
 
   it('asks which company, then for a code', async () => {
     const user = userEvent.setup();
-    const { sent } = renderSite('/login', {
+    const { sent } = renderAccount('/sign-in', {
       'POST /auth/login': { body: { status: 'select_company', selectionToken: 's1', companies: [{ companyId: 'c1', code: 'A', tradingName: 'Bayline Solar', status: 'active', roleNames: [] }] } },
       'POST /auth/select-company': { body: { status: 'mfa_required', challengeToken: 'm1', method: 'totp' } },
       'POST /auth/mfa/verify': HANDOFF,
@@ -54,7 +54,7 @@ describe('sign in', () => {
 
   it('emails a sign-in link without needing the password', async () => {
     const user = userEvent.setup();
-    const { sent } = renderSite('/login', { 'POST /auth/sign-in-link': { status: 202 } });
+    const { sent } = renderAccount('/sign-in', { 'POST /auth/sign-in-link': { status: 202 } });
     await user.click(await screen.findByRole('button', { name: 'Email me a sign-in link' }));
     expect(await screen.findByText('Enter your work email.')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Work email'), 'priya@example.test');
@@ -65,7 +65,7 @@ describe('sign in', () => {
 
   it('spends an emailed link only on a click', async () => {
     const user = userEvent.setup();
-    const { sent } = renderSite('/login/link?token=sl_1', { 'POST /auth/sign-in-link/exchange': HANDOFF });
+    const { sent } = renderAccount('/login/link?token=sl_1', { 'POST /auth/sign-in-link/exchange': HANDOFF });
     const button = await screen.findByRole('button', { name: 'Sign in' });
     expect(sent('/auth/sign-in-link/exchange')).toEqual([]);
     expect(window.location.search).toBe('');
@@ -75,10 +75,39 @@ describe('sign in', () => {
   });
 });
 
+describe('company accounts on the Company Admin host', () => {
+  it('returns to the page asked for before signing in', async () => {
+    const user = userEvent.setup();
+    renderAccount('/sign-in?next=%2Fjobs%3Fpage%3D2&reason=expired', { 'POST /auth/login': HANDOFF });
+    expect(await screen.findByText('Your session ended. Sign in again.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Work email'), 'priya@example.test');
+    await user.type(screen.getByLabelText('Password'), PASSWORD);
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith(`${HANDOFF.body.redirectUrl}&next=%2Fjobs%3Fpage%3D2`));
+  });
+
+  it('links to sign-up here and to the website for its pages', async () => {
+    renderAccount('/login');
+    expect(await screen.findByRole('link', { name: 'Create a company account' })).toHaveAttribute('href', '/sign-up');
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', 'https://www.example.test/privacy'));
+    expect(screen.getByRole('link', { name: 'SolaraBridge home' })).toHaveAttribute('href', 'https://www.example.test/');
+  });
+
+  it.each(['/login', '/sign-up', '/reset-password?token=pr_1', '/login/link?token=sl_1', '/sign-up/confirm?token=su_1'])('the website forwards %s', async (path) => {
+    renderSite(path);
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith(`https://app.example.test${path}`));
+  });
+
+  it('the website’s Sign in opens Company Admin', async () => {
+    renderSite('/help');
+    await waitFor(() => expect(screen.getAllByRole('link', { name: 'Sign in' }).map((a) => a.getAttribute('href'))).toEqual(['https://app.example.test', 'https://app.example.test']));
+  });
+});
+
 describe('password reset', () => {
   it('sends the link and can send it again', async () => {
     const user = userEvent.setup();
-    const { sent } = renderSite('/forgot-password', { 'POST /auth/password/forgot': { status: 202 } });
+    const { sent } = renderAccount('/forgot-password', { 'POST /auth/password/forgot': { status: 202 } });
     await user.type(await screen.findByLabelText('Work email'), 'priya@example.test');
     await user.click(screen.getByRole('button', { name: 'Send reset link' }));
     expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
@@ -90,7 +119,7 @@ describe('password reset', () => {
 
   it('saves the new password and signs in', async () => {
     const user = userEvent.setup();
-    const { sent } = renderSite('/reset-password?token=pr_1', {
+    const { sent } = renderAccount('/reset-password?token=pr_1', {
       'POST /auth/password/reset/check': { body: { email: 'priya@example.test' } },
       'POST /auth/password/reset': { status: 204 },
       'POST /auth/login': HANDOFF,
@@ -112,7 +141,7 @@ describe('password reset', () => {
   });
 
   it('offers a new link when the old one is spent', async () => {
-    renderSite('/reset-password?token=old', { 'POST /auth/password/reset/check': { status: 400, body: { code: 'RESET_INVALID', message: 'This reset link or code is not valid or has expired. Request a new one.' } } });
+    renderAccount('/reset-password?token=old', { 'POST /auth/password/reset/check': { status: 400, body: { code: 'RESET_INVALID', message: 'This reset link or code is not valid or has expired. Request a new one.' } } });
     expect(await screen.findByRole('link', { name: 'Send a new link' })).toHaveAttribute('href', '/forgot-password');
   });
 });
@@ -138,7 +167,7 @@ describe('company sign-up', () => {
 
   it('fills the names from the ABN, sends the form and keeps it for "Change"', { timeout: 20_000 }, async () => {
     const user = userEvent.setup({ delay: null });
-    const { sent } = renderSite('/sign-up', { 'GET /website/abn/51824753556': lookup, 'POST /website/signups': { status: 202, body: { email: 'priya@example.test', linkHours: 24 } } });
+    const { sent } = renderAccount('/sign-up', { 'GET /website/abn/51824753556': lookup, 'POST /website/signups': { status: 202, body: { email: 'priya@example.test', linkHours: 24 } } });
     await user.type(await screen.findByLabelText('ABN'), '51824753556');
     await user.click(screen.getByRole('button', { name: 'Find company' }));
     expect(await screen.findByText('Active ABN, registered for GST')).toBeInTheDocument();
@@ -160,7 +189,7 @@ describe('company sign-up', () => {
 
   it('clears the ABN error once the number is right', async () => {
     const user = userEvent.setup();
-    renderSite('/sign-up', {}, { abnLookup: false });
+    renderAccount('/sign-up', {}, { abnLookup: false });
     await user.click(await screen.findByRole('button', { name: 'Create company account' }));
     expect(await screen.findByText('Check the ABN. It has 11 digits.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Find company' })).toBeNull();
@@ -170,7 +199,7 @@ describe('company sign-up', () => {
 
   it('lets people type the names when the register is down', async () => {
     const user = userEvent.setup();
-    renderSite('/sign-up', { 'GET /website/abn/51824753556': { body: { ...lookup.body, status: 'unavailable', legalName: null, businessNames: [], gstRegistered: null } } });
+    renderAccount('/sign-up', { 'GET /website/abn/51824753556': { body: { ...lookup.body, status: 'unavailable', legalName: null, businessNames: [], gstRegistered: null } } });
     await user.type(await screen.findByLabelText('ABN'), '51824753556');
     await user.click(screen.getByRole('button', { name: 'Find company' }));
     expect(await screen.findByText(/can’t reach the ABN register/)).toBeInTheDocument();
@@ -178,14 +207,14 @@ describe('company sign-up', () => {
   });
 
   it('points to a demo while sign-up is closed', async () => {
-    renderSite('/sign-up', {}, { signupEnabled: false });
+    renderAccount('/sign-up', {}, { signupEnabled: false });
     expect(await screen.findByRole('link', { name: 'Book a demo' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Create company account' })).toBeNull();
   });
 
   it('turns on the account from the emailed link', async () => {
     const user = userEvent.setup();
-    const { sent } = renderSite('/sign-up/confirm?token=su_1', {
+    const { sent } = renderAccount('/sign-up/confirm?token=su_1', {
       'POST /website/signups/confirm': ({ body }) => (body.password === PASSWORD ? { status: 201, body: { email: 'priya@example.test', tradingName: 'Wattle Ridge Solar' } } : { status: 400, body: { code: 'VALIDATION_FAILED', message: 'Check the form.', fieldErrors: { password: ['That password isn’t right.'] } } }),
       'POST /auth/login': HANDOFF,
     });

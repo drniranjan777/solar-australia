@@ -72,14 +72,14 @@ export default function ResetPasswordPage() {
       if (!link.email) throw new Error('No email address to sign in with.');
       accept(await api.login(link.email, v.password, true));
     } catch {
-      void navigate('/login', { replace: true, state: { ...(link.email ? { email: link.email } : {}), notice: 'Your new password is saved. Sign in with it.' } });
+      void navigate('/sign-in', { replace: true, state: { ...(link.email ? { email: link.email } : {}), notice: 'Your new password is saved. Sign in with it.' } });
     }
   });
 
   if (step) {
     return (
       <AuthLayout>
-        <SignInSteps step={step} accept={accept} restart={() => void navigate('/login', { replace: true })} />
+        <SignInSteps step={step} accept={accept} restart={() => void navigate('/sign-in', { replace: true })} />
       </AuthLayout>
     );
   }

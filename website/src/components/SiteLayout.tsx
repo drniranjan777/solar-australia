@@ -2,7 +2,8 @@ import { Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import suburb from '../assets/suburb.svg';
-import { ButtonLink, Logo } from './ui';
+import { useWebsiteConfig } from '../app/config';
+import { ButtonAnchor, ButtonLink, Logo, SkipLink } from './ui';
 
 const NAV = [
   ['Platform', '/#platform'],
@@ -12,21 +13,20 @@ const NAV = [
   ['Help', '/help'],
 ] as const;
 
+/** Opens Company Admin: the dashboard for people already signed in, its sign-in page for everyone else. */
+const SIGN_IN = '/login';
+const useSignInUrl = () => useWebsiteConfig().config?.companyAppUrl ?? SIGN_IN;
+
 const FOOTER = [
   ['Product', [['Platform', '/#platform'], ['How it works', '/#how-it-works'], ['Installer app', '/#installer-app']]],
-  ['Support', [['Help centre', '/help'], ['Contact', '/contact'], ['Sign in', '/login']]],
+  ['Support', [['Help centre', '/help'], ['Contact', '/contact'], ['Sign in', SIGN_IN]]],
   ['Legal', [['Privacy', '/privacy'], ['Terms', '/terms'], ['Security', '/security']]],
 ] as const;
-
-export const SkipLink = () => (
-  <a href="#main" className="sr-only z-50 rounded-lg bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
-    Skip to content
-  </a>
-);
 
 function Header() {
   const [open, setOpen] = useState(false);
   const { key } = useLocation();
+  const signInUrl = useSignInUrl();
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [key]);
   useEffect(() => {
@@ -52,9 +52,9 @@ function Header() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
-          <ButtonLink to="/login" variant="secondary">
+          <ButtonAnchor href={signInUrl} variant="secondary">
             Sign in
-          </ButtonLink>
+          </ButtonAnchor>
           <ButtonLink to="/#book-a-demo">Book a demo</ButtonLink>
         </div>
         <button ref={toggle} type="button" className="-mr-2 grid h-11 w-11 place-items-center rounded-lg text-navy lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
@@ -70,9 +70,9 @@ function Header() {
               </Link>
             ))}
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <ButtonLink to="/login" variant="secondary">
+              <ButtonAnchor href={signInUrl} variant="secondary">
                 Sign in
-              </ButtonLink>
+              </ButtonAnchor>
               <ButtonLink to="/#book-a-demo" onClick={() => setOpen(false)}>
                 Book a demo
               </ButtonLink>
@@ -85,6 +85,7 @@ function Header() {
 }
 
 function Footer() {
+  const signInUrl = useSignInUrl();
   return (
     <footer className="on-navy bg-navy text-sm leading-[22px] text-on-navy">
       <div className="page-wrap pt-14 pb-8 lg:pt-20">
@@ -100,9 +101,15 @@ function Footer() {
                 <ul className="space-y-3">
                   {links.map(([label, to]) => (
                     <li key={label}>
-                      <Link to={to} className="underline-offset-4 hover:text-white hover:underline">
-                        {label}
-                      </Link>
+                      {to === SIGN_IN ? (
+                        <a href={signInUrl} className="underline-offset-4 hover:text-white hover:underline">
+                          {label}
+                        </a>
+                      ) : (
+                        <Link to={to} className="underline-offset-4 hover:text-white hover:underline">
+                          {label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

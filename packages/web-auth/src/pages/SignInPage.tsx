@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
-import { AlertCircle, AlertTriangle, Building2, CircleCheck, Info, ShieldCheck } from 'lucide-react';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { AlertCircle, AlertTriangle, CircleCheck, Info, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@solara/api-client/react';
 import type { SignInOutcome } from '@solara/api-client';
-import { Alert, Button, Field, FormErrorSummary, OtpInput, PasswordInput, TextInput, buttonClassName, type Tone, type IconComponent } from '@solara/ui';
+import { Alert, Button, Field, FormErrorSummary, OtpInput, PasswordInput, TextInput, type Tone, type IconComponent } from '@solara/ui';
 import { AuthPage } from '../components/AuthPage';
 import { SelectCompanyDialog } from '../components/SelectCompanyDialog';
 import { fieldMessage, readError, referenceText, type AuthError } from '../api/errors';
@@ -48,7 +48,7 @@ export function signInErrorBanner(error: AuthError, surface: Surface): Banner {
     case 'INVALID_CREDENTIALS':
       return { tone: 'r', icon: AlertCircle, title: 'Sign-in failed', text: 'The email or password is incorrect.' };
     case 'ACCOUNT_LOCKED':
-      return { tone: 'r', icon: AlertCircle, title: 'Account temporarily locked', text: 'Too many attempts. Try again in 15 minutes or recover access.' };
+      return { tone: 'r', icon: AlertCircle, title: 'Account temporarily locked', text: 'Too many attempts. Try again in 15 minutes.' };
     case 'WORKSPACE_DENIED':
       return { tone: 'y', icon: AlertTriangle, title: 'No access to this workspace', text: `Your account can’t open ${workspace}.` };
     case 'NO_WEB_ACCESS':
@@ -81,7 +81,10 @@ export interface SignInPageProps {
   environment?: string | null;
 }
 
-/** S01 Admin sign in: shared by both portals; Enter opens this app's own workspace. */
+/**
+ * S01 Admin sign in. Each portal signs in only to its own workspace (user decision, 22 Dec 2026): Super Admin uses this
+ * page, Company Admin has the account pages of `website/src/account`.
+ */
 export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignInPageProps) {
   const auth = useAuth();
   const navigate = useNavigate();
@@ -90,11 +93,11 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
   const next = safeNext(params.get('next'), homePath);
   const reason = params.get('reason');
 
-  const [submitting, setSubmitting] = useState<Surface | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [banner, setBanner] = useState<Banner | null>(null);
-  const [selection, setSelection] = useState<{ token: string; companies: CompanyChoiceView[]; surface: Surface } | null>(null);
+  const [selection, setSelection] = useState<{ token: string; companies: CompanyChoiceView[] } | null>(null);
   /** Only while the server uses a second factor (WEB_MFA_ENABLED): the password was right, a code is still needed. */
-  const [challenge, setChallenge] = useState<{ token: string; surface: Surface } | null>(null);
+  const [challenge, setChallenge] = useState<{ token: string } | null>(null);
   const [selectionError, setSelectionError] = useState<string | null>(null);
   const passwordRef = useRef<HTMLInputElement | null>(null);
 
@@ -107,14 +110,14 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
   // Fields are disabled while a request runs, so focus moves to Password only after the pending state clears.
   const [focusPasswordRequest, setFocusPasswordRequest] = useState(0);
   useEffect(() => {
-    if (focusPasswordRequest > 0 && submitting === null) passwordRef.current?.focus();
+    if (focusPasswordRequest > 0 && !submitting) passwordRef.current?.focus();
   }, [focusPasswordRequest, submitting]);
 
   if (auth.status === 'authenticated' && auth.me && auth.me.surface === ownSurface) {
     return <Navigate to={next} replace />;
   }
 
-  const finish = async (outcome: SignInOutcome, surface: Surface): Promise<void> => {
+  const finish = async (outcome: SignInOutcome): Promise<void> => {
     switch (outcome.kind) {
       case 'authenticated':
         setSelection(null);
@@ -125,15 +128,15 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
         return;
       case 'select_company':
         setSelectionError(null);
-        setSelection({ token: outcome.selectionToken, companies: outcome.companies as CompanyChoiceView[], surface });
+        setSelection({ token: outcome.selectionToken, companies: outcome.companies as CompanyChoiceView[] });
         return;
       case 'mfa_required':
-        setChallenge({ token: outcome.challengeToken, surface });
+        setChallenge({ token: outcome.challengeToken });
         return;
     }
   };
 
-  const fail = (error: unknown, surface: Surface) => {
+  const fail = (error: unknown) => {
     const info = readError(error);
     if (info.code === 'VALIDATION_FAILED' || info.status === 400) {
       const emailError = fieldMessage(info, 'email', 'login');
@@ -142,7 +145,7 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
       if (passwordError) setError('password', { type: 'server', message: passwordError });
       if (emailError || passwordError) return;
     }
-    setBanner(signInErrorBanner(info, surface));
+    setBanner(signInErrorBanner(info, ownSurface));
     if (info.code === 'INVALID_CREDENTIALS' || info.code === 'ACCOUNT_LOCKED') {
       // Keep the email; clear the password (S01 states).
       setValue('password', '');
@@ -150,38 +153,28 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
     }
   };
 
-  const submitFor = (surface: Surface) =>
-    handleSubmit(async (values) => {
-      setSubmitting(surface);
-      setBanner(null);
-      try {
-        const outcome = await auth.signIn({ email: values.email, password: values.password, surface });
-        await finish(outcome, surface);
-      } catch (error) {
-        fail(error, surface);
-      } finally {
-        setSubmitting(null);
-      }
-    });
-
-  const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
-    // Enter in a field opens this app's own workspace (S01).
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
-      event.preventDefault();
-      if (!submitting) void submitFor(ownSurface)();
+  const submit = handleSubmit(async (values) => {
+    setSubmitting(true);
+    setBanner(null);
+    try {
+      await finish(await auth.signIn({ email: values.email, password: values.password, surface: ownSurface }));
+    } catch (error) {
+      fail(error);
+    } finally {
+      setSubmitting(false);
     }
-  };
+  });
 
   const chooseCompany = async (companyId: string) => {
     if (!selection) return;
     try {
       const outcome = await auth.selectCompany(selection.token, companyId);
-      await finish(outcome, selection.surface);
+      await finish(outcome);
     } catch (error) {
       const info = readError(error);
       if (info.code === 'SELECTION_EXPIRED') {
         setSelection(null);
-        setBanner(signInErrorBanner(info, selection.surface));
+        setBanner(signInErrorBanner(info, ownSurface));
         setValue('password', '');
         return;
       }
@@ -196,38 +189,20 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
     try {
       const outcome = await auth.verifyMfa({ challengeToken: challenge.token, code });
       setChallenge(null);
-      await finish(outcome, challenge.surface);
+      await finish(outcome);
       return null;
     } catch (error) {
       const info = readError(error);
       if (info.code === 'MFA_CODE_INVALID') return MESSAGES.codeMismatch;
       setChallenge(null);
-      fail(error, challenge.surface);
+      fail(error);
       return null;
     }
   };
 
-  const busy = submitting !== null;
+  const busy = submitting;
   const passwordField = register('password');
   const shown = banner ?? reasonBanner;
-
-  const workspaceButton = (surface: Surface) => {
-    const isCompany = surface === 'company';
-    return (
-      <Button
-        key={surface}
-        variant={isCompany ? 'primary' : 'secondary'}
-        icon={isCompany ? Building2 : ShieldCheck}
-        block
-        pending={submitting === surface}
-        pendingLabel="Signing in…"
-        disabled={busy && submitting !== surface}
-        onClick={() => void submitFor(surface)()}
-      >
-        {isCompany ? 'Open Company Admin' : 'Open Super Admin'}
-      </Button>
-    );
-  };
 
   if (challenge) {
     return (
@@ -238,14 +213,14 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
   }
 
   return (
-    <AuthPage eyebrow="Secure workspace" title="Welcome back" description="Choose an administrator workspace to continue." environment={environment}>
+    <AuthPage eyebrow="Secure workspace" title="Welcome back" description={`Sign in to ${SURFACE_LABEL[ownSurface]}.`} environment={environment}>
       {shown ? (
         <Alert tone={shown.tone} icon={shown.icon} title={shown.title} live={shown.tone === 'r' ? 'assertive' : 'polite'} data-testid="sign-in-banner">
           {shown.text}
           {shown.reference ? <small className="reference">{shown.reference}</small> : null}
         </Alert>
       ) : null}
-      <form className="stack" noValidate onKeyDown={onKeyDown} onSubmit={(event) => { event.preventDefault(); if (!busy) void submitFor(ownSurface)(); }} aria-label="Sign in">
+      <form className="stack" noValidate onSubmit={(event) => { event.preventDefault(); if (!busy) void submit(); }} aria-label="Sign in">
         <FormErrorSummary errors={formState.errors} submitCount={formState.submitCount} />
         <div className="grid" style={{ ['--cols' as string]: 1 }}>
           <Field label="Work email" name="email" error={formState.errors.email?.message} required>
@@ -264,11 +239,9 @@ export function SignInPage({ app, homePath = DEFAULT_HOME, environment }: SignIn
             />
           </Field>
         </div>
-        {workspaceButton('company')}
-        {workspaceButton('platform')}
-        <Link to="/recover-access" className={buttonClassName('link')}>
-          Recover access
-        </Link>
+        <Button type="submit" variant="primary" icon={ShieldCheck} block pending={busy} pendingLabel="Signing in…">
+          Sign in
+        </Button>
       </form>
       <SelectCompanyDialog
         open={selection !== null}

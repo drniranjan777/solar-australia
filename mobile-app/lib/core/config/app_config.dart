@@ -78,7 +78,7 @@ class AppConfig {
   );
 
   /// The hosted API, used by every build that does not pass `API_BASE_URL`.
-  static const String defaultApiBaseUrl = 'https://solar.tallygen.com/api/v1';
+  static const String defaultApiBaseUrl = 'https://company.solarabridge.com/api/v1';
 
   /// Reads the `--dart-define` values and validates them.
   factory AppConfig.fromEnvironment() {

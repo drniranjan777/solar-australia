@@ -1,5 +1,5 @@
 import { LoaderCircle, Check, type LucideIcon } from 'lucide-react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { createContext, use, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import logoColour from '../assets/logo-web.svg';
 import logoWhite from '../assets/logo-web-reversed.svg';
@@ -18,6 +18,26 @@ const buttonClass = (variant: Variant, size: Size, extra = '') =>
 export function ButtonLink({ variant = 'primary', size = 'md', className, ...rest }: LinkProps & { variant?: Variant; size?: Size; className?: string }) {
   return <Link className={buttonClass(variant, size, className)} {...rest} />;
 }
+
+/** ButtonLink for another host or a page outside this app's router. */
+export function ButtonAnchor({ variant = 'primary', size = 'md', className, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant; size?: Size }) {
+  return <a className={buttonClass(variant, size, className)} {...rest} />;
+}
+
+/** Website address for the account pages, which another host serves; null on the website itself. */
+export const SiteBase = createContext<string | null>(null);
+
+/** Link to a website page that also works from the account pages. */
+export function SiteLink({ to, ...rest }: Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { to: string }) {
+  const base = use(SiteBase);
+  return base === null ? <Link to={to} {...rest} /> : <a href={`${base}${to}`} {...rest} />;
+}
+
+export const SkipLink = () => (
+  <a href="#main" className="sr-only z-50 rounded-lg bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+    Skip to content
+  </a>
+);
 
 export function Button({
   variant = 'primary',
@@ -46,9 +66,9 @@ export function Button({
 
 export function Logo({ reversed = false, className = '' }: { reversed?: boolean; className?: string }) {
   return (
-    <Link to="/" className={`inline-block shrink-0 ${className}`} aria-label="SolaraBridge home">
+    <SiteLink to="/" className={`inline-block shrink-0 ${className}`} aria-label="SolaraBridge home">
       <img src={reversed ? logoWhite : logoColour} alt="" width={169} height={58} className="h-[46px] w-auto md:h-[58px]" />
-    </Link>
+    </SiteLink>
   );
 }
 

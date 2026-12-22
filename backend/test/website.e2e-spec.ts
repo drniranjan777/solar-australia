@@ -25,7 +25,7 @@ describe('Website (e2e)', () => {
     });
     await new Promise<void>((resolve) => abr.listen(0, '127.0.0.1', resolve));
     t = await createTestApp({
-      env: { WEB_MFA_ENABLED: 'false', ABR_GUID: 'test-guid', ABR_API_BASE_URL: `http://127.0.0.1:${(abr.address() as AddressInfo).port}`, WEBSITE_URL: 'https://www.example.test' },
+      env: { WEB_MFA_ENABLED: 'false', ABR_GUID: 'test-guid', ABR_API_BASE_URL: `http://127.0.0.1:${(abr.address() as AddressInfo).port}`, WEBSITE_URL: 'https://www.example.test', COMPANY_ADMIN_URL: 'https://company.example.test' },
     });
     const owner = await createPlatformAdmin(t);
     const res = await post('/auth/login').send({ login: owner.email, password: owner.password, surface: 'platform', clientApp: 'super-admin' });
@@ -88,7 +88,7 @@ describe('Website (e2e)', () => {
     const res = await post('/website/signups').send(form());
     expect(res.status).toBe(202);
     const mail = await message('website.signup_confirm', 'mia@coastline.example');
-    expect(mail!.confirmUrl).toMatch(/^https:\/\/www\.example\.test\/sign-up\/confirm\?token=su_/);
+    expect(mail!.confirmUrl).toMatch(/^https:\/\/company\.example\.test\/sign-up\/confirm\?token=su_/);
     const token = tokenOf(mail!.confirmUrl);
     const before = await post('/auth/login').send({ login: 'mia@coastline.example', password: PASSWORD, surface: 'company', clientApp: 'website' });
     expect(before.status).toBe(401);
@@ -151,7 +151,7 @@ describe('Website (e2e)', () => {
     const { admin } = await createCompanyWithAdmin(t);
     await post('/auth/password/forgot').send({ login: admin.email, delivery: 'link', clientApp: 'website' });
     const { resetUrl } = (await message('auth.password_reset_link', admin.email!))!;
-    expect(resetUrl).toMatch(/^https:\/\/www\.example\.test\/reset-password\?token=/);
+    expect(resetUrl).toMatch(/^https:\/\/company\.example\.test\/reset-password\?token=/);
     const token = tokenOf(resetUrl);
     expect((await post('/auth/password/reset/check').send({ token })).body).toEqual({ email: admin.email });
     expect((await post('/auth/password/reset/check').send({ token: 'nope' })).status).toBeGreaterThanOrEqual(400);

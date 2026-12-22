@@ -31,7 +31,7 @@ export { QrCode, type QrCodeProps } from './components/QrCode';
 // Helpers
 export { createAuthEndpoints, useAuthEndpoints, authKeys, type AuthEndpoints } from './api/authEndpoints';
 export { readError, type AuthError } from './api/errors';
-export { safeNext, DEFAULT_HOME } from './lib/navigation';
+export { safeNext, browser, DEFAULT_HOME } from './lib/navigation';
 export { newPasswordSchema, otpSchema, emailSchema, passwordChecks, MESSAGES as AUTH_MESSAGES } from './lib/validation';
 export { APP_SURFACE, SURFACE_LABEL } from './types';
 export type { SecurityOverview, AccountSession, MfaEnrolment, MfaMethod, InvitationSummary, CompanyChoiceView, LoginAccess, TermsDocument, TermsStatus, MeTerms, TermsAcceptance } from './types';

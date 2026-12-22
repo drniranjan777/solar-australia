@@ -64,7 +64,7 @@ export const envSchema = z.object({
   CORS_ORIGINS: csv('http://localhost:5173,http://localhost:5174,http://localhost:5175'),
   COMPANY_ADMIN_URL: z.string().default('http://localhost:5173'),
   SUPER_ADMIN_URL: z.string().default('http://localhost:5174'),
-  /** Public website (website/): sign-up confirmation, sign-in and password reset links open there. */
+  /** Public website (website/). Company sign-up, sign-in and password reset links open on COMPANY_ADMIN_URL. */
   WEBSITE_URL: z.string().default('http://localhost:5175'),
   PUBLIC_API_URL: z.string().default('http://localhost:3000'),
   /** Base URL for customer signing links; the token is appended. */

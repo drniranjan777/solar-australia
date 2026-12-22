@@ -19,7 +19,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1   # local bac
 
 | Define | Default | Purpose |
 | --- | --- | --- |
-| `API_BASE_URL` | `https://solar.tallygen.com/api/v1` | REST base URL including `/api/v1`. Pass a local address to work against a local backend. |
+| `API_BASE_URL` | `https://company.solarabridge.com/api/v1` | REST base URL including `/api/v1`. Pass a local address to work against a local backend. |
 | `APP_ENV` | `development` | `development`, `staging` or `production`. Non-production builds show the environment on M01 and M24. |
 | `OFFLINE_SESSION_MAX_HOURS` | `72` | Offline allowance until the office value (`field.offlineSessionMaxHours`, from `GET /field/me`) is known. |
 | `APP_LINK_SCHEME` | `solara` | Custom scheme for invitation (`solara://activate?token=…`) and reset (`solara://reset-password?…`) links. |

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { AcceptInvitationPage } from './pages/AcceptInvitationPage';
 import { HandoffPage } from './pages/HandoffPage';
@@ -14,14 +15,16 @@ export interface AuthRoutesOptions {
   homePath?: string;
   /** Environment name for the non-production alert (default VITE_SOLARA_ENVIRONMENT or the Vite mode). */
   environment?: string;
+  /** Replaces the sign-in and password reset pages in a portal that has its own (Company Admin). */
+  accountPage?: ReactNode;
 }
 
 /** Public auth routes of a portal (mount outside RequireAuth). */
-export function authRoutes({ app, homePath = DEFAULT_HOME, environment }: AuthRoutesOptions): RouteObject[] {
+export function authRoutes({ app, homePath = DEFAULT_HOME, environment, accountPage }: AuthRoutesOptions): RouteObject[] {
   return [
-    { path: '/sign-in', element: <SignInPage app={app} homePath={homePath} environment={environment} />, handle: { title: 'Sign in' } },
-    { path: '/recover-access', element: <RecoverAccessPage environment={environment} />, handle: { title: 'Recover access' } },
-    { path: '/reset-password', element: <ResetPasswordPage environment={environment} />, handle: { title: 'Reset your password' } },
+    { path: '/sign-in', element: accountPage ?? <SignInPage app={app} homePath={homePath} environment={environment} />, handle: { title: 'Sign in' } },
+    { path: '/recover-access', element: accountPage ?? <RecoverAccessPage environment={environment} />, handle: { title: 'Recover access' } },
+    { path: '/reset-password', element: accountPage ?? <ResetPasswordPage environment={environment} />, handle: { title: 'Reset your password' } },
     { path: '/invitations/:token', element: <AcceptInvitationPage homePath={homePath} environment={environment} />, handle: { title: 'Invitation' } },
     { path: '/verify-email', element: <VerifyRecoveryEmailPage environment={environment} />, handle: { title: 'Confirm recovery address' } },
     { path: '/auth/handoff', element: <HandoffPage homePath={homePath} environment={environment} />, handle: { title: 'Signing in' } },

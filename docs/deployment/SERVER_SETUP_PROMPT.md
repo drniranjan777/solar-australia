@@ -1,11 +1,12 @@
-# Prompt: server setup and deployment of Solara on solar.tallygen.com
+# Prompt: server setup and deployment of Solara on solarabridge.com
 
 Give everything below the line to the agent (for example Claude Code) that has SSH access to the server.
 
 ---
 
 You are a senior DevOps engineer. Set up an Ubuntu server on Bluehost and deploy the Solara platform from
-https://github.com/drniranjan777/solar-australia so that it is reachable over HTTPS at **solar.tallygen.com**.
+https://github.com/drniranjan777/solar-australia so that it is reachable over HTTPS at **solarabridge.com** (public
+website), **company.solarabridge.com** (Company Admin) and **superadmin.solarabridge.com** (Super Admin).
 Work step by step, check each step before the next, and stop to ask me before anything that costs money,
 deletes data, opens a firewall port other than 22, 80 and 443, or needs a secret I have not given you.
 
@@ -18,10 +19,10 @@ A monorepo (npm workspaces, Node >= 22.12):
 | `backend` | NestJS REST API, prefix `/api/v1`, Swagger at `/api/docs` | `npm run build -w backend` → `backend/dist` | `node dist/main.js` (API) and `node dist/worker.js` (background worker) |
 | `company-admin` | React + Vite portal for installer companies, also serves the public customer signing page at `/sign` | `npm run build -w company-admin` → `company-admin/dist` | static files |
 | `super-admin` | React + Vite portal for platform staff | `npm run build -w super-admin` → `super-admin/dist` | static files |
-| `website` | React + Vite public website: marketing pages, sign-in, password reset, company sign-up | `npm run build -w website` → `website/dist` | static files |
+| `website` | React + Vite public website: marketing pages. Its sign-in, password reset and sign-up pages are built into `company-admin` and served by that host | `npm run build -w website` → `website/dist` | static files |
 | `packages/*` | shared UI, API client and auth code used by the portals | built as part of the portals | — |
 | `database/migrations` | SQL migrations `0000`–`0003` (schema, row-level security, `solara_app` role) | — | `npm run db:migrate` |
-| `mobile-app` | Flutter field app | not built on the server | talks to `https://solar.tallygen.com/api/v1` |
+| `mobile-app` | Flutter field app | not built on the server | talks to `https://company.solarabridge.com/api/v1` |
 
 Read `backend/.env.example` before writing any configuration: every variable is validated at start-up
 (`backend/src/config/env.ts`). With `APP_ENV=staging` or `production` the API refuses to start with the
@@ -34,12 +35,13 @@ own host name and Nginx proxies `/api` on all of them:
 
 | Host | Serves |
 | --- | --- |
-| `solar.tallygen.com` | Company Admin (`company-admin/dist`), the signing page `/sign`, `/api/*` → API, `/api/docs` |
-| `admin.solar.tallygen.com` | Super Admin (`super-admin/dist`), `/api/*` → API |
-| `www.solar.tallygen.com` (suggested: ask me which host the website gets) | Public website (`website/dist`), `/api/*` → API |
+| `company.solarabridge.com` | Company Admin (`company-admin/dist`), the signing page `/sign`, `/api/*` → API, `/api/docs` |
+| `superadmin.solarabridge.com` | Super Admin (`super-admin/dist`), `/api/*` → API |
+| `solarabridge.com` | Public website (`website/dist`), `/api/*` → API |
+| `www.solarabridge.com` | 301 redirect to `https://solarabridge.com` |
 
 All are single-page apps: unknown paths fall back to `index.html`, but `/api/` must never fall back.
-The API listens on `127.0.0.1:3000` only. If `admin.solar.tallygen.com` cannot be created, tell me before
+The API listens on `127.0.0.1:3000` only. If `superadmin.solarabridge.com` cannot be created, tell me before
 choosing another layout: serving Super Admin under a path needs code changes (Vite `base` and router basename).
 
 ## 3. Before you start: check and ask
@@ -48,8 +50,8 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    run Node services; if that is what it is, stop and tell me.
 2. Report Ubuntu version, CPU, RAM, free disk. Recommend at least 2 vCPU, 4 GB RAM (add 2 GB swap if less),
    40 GB disk.
-3. DNS: I must create A records for `solar.tallygen.com`, `admin.solar.tallygen.com` and the website host pointing at the
-   server's public IP (in the DNS of `tallygen.com`). Tell me the IP, then check with `dig` before requesting
+3. DNS: I must create A records for `solarabridge.com`, `www`, `company` and `superadmin` pointing at the server's
+   public IP (in the DNS of `solarabridge.com`; leave its MX and TXT records alone). Tell me the IP, then check with `dig` before requesting
    certificates.
 4. Repository access: if the repository is private, create a read-only **deploy key** on the server
    (`ssh-keygen -t ed25519`), show me the public key and wait while I add it under the repository's
@@ -96,13 +98,13 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    WEB_MFA_ENABLED=false                # portals sign in with a password only; true adds an authenticator code
    COOKIE_SECURE=true
    TRUST_PROXY=1
-   CORS_ORIGINS=https://solar.tallygen.com,https://admin.solar.tallygen.com,https://www.solar.tallygen.com
-   COMPANY_ADMIN_URL=https://solar.tallygen.com
-   SUPER_ADMIN_URL=https://admin.solar.tallygen.com
-   WEBSITE_URL=https://www.solar.tallygen.com   # sign-up, sign-in and reset links open here
+   CORS_ORIGINS=https://solarabridge.com,https://company.solarabridge.com,https://superadmin.solarabridge.com
+   COMPANY_ADMIN_URL=https://company.solarabridge.com   # sign-up, sign-in and reset links open here
+   SUPER_ADMIN_URL=https://superadmin.solarabridge.com
+   WEBSITE_URL=https://solarabridge.com
    # ABR_GUID=<free ABN Lookup GUID>            # fills in company names on sign-up; without it people type them
-   PUBLIC_API_URL=https://solar.tallygen.com
-   SIGNING_BASE_URL=https://solar.tallygen.com/sign
+   PUBLIC_API_URL=https://company.solarabridge.com
+   SIGNING_BASE_URL=https://company.solarabridge.com/sign
    STORAGE_DRIVER=local
    STORAGE_LOCAL_DIR=/opt/solara/storage
    WORKERS_IN_PROCESS=false
@@ -137,8 +139,12 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    `index.html`. gzip on.
 2. Security headers: HSTS (after HTTPS works), `X-Content-Type-Options nosniff`, `Referrer-Policy
    strict-origin-when-cross-origin`, `X-Frame-Options DENY`.
-3. `certbot --nginx -d solar.tallygen.com -d admin.solar.tallygen.com -d www.solar.tallygen.com`, redirect HTTP to HTTPS, and check
+3. `certbot --nginx -d solarabridge.com -d www.solarabridge.com -d company.solarabridge.com -d superadmin.solarabridge.com`, redirect HTTP to HTTPS, and check
    that automatic renewal works (`certbot renew --dry-run`).
+4. If the server used to run on `solar.tallygen.com`: field apps built before the move still call
+   `https://solar.tallygen.com/api/v1`. Keep that host, its DNS record and its certificate, and keep proxying `/api/` there
+   (never redirect it) until every phone has a newer build. Redirect its other paths to `https://company.solarabridge.com`
+   with path and query string kept.
 
 ## 8. Deploy script and updates
 
@@ -158,9 +164,9 @@ the access log off for `/sign` and `/api/v1/signing`).
 
 Verify and show me the result of each:
 
-1. `https://solar.tallygen.com` loads Company Admin; `https://admin.solar.tallygen.com` loads Super Admin;
-   the website host loads the public site and its sign-in opens Company Admin; all have valid certificates and HTTP redirects to HTTPS.
-2. `https://solar.tallygen.com/api/docs` shows Swagger (tell me if it should be hidden in production).
+1. `https://company.solarabridge.com` loads Company Admin; `https://superadmin.solarabridge.com` loads Super Admin;
+   `https://solarabridge.com` loads the public site and its Sign in opens `https://company.solarabridge.com`; Super Admin's sign-in offers no company sign-in; all have valid certificates and HTTP redirects to HTTPS.
+2. `https://company.solarabridge.com/api/docs` shows Swagger (tell me if it should be hidden in production).
 3. Sign-in works on both portals (with demo accounts only if I allowed the demo seed); refreshing the page
    keeps the session (the refresh cookie is `Secure`, `SameSite=Strict`, path `/api/v1/auth`).
 4. A file upload and download work, and the file lands in `/opt/solara/storage`.
@@ -171,5 +177,5 @@ Verify and show me the result of each:
 Finish with: the server's IP and versions installed, where each file and secret lives, how to deploy, roll
 back and restore, what is still not live (Stripe, SMS, push, S3, map tiles, antivirus, real email), and the
 field app build command:
-`flutter build apk --release --dart-define=APP_ENV=staging` (the app uses `https://solar.tallygen.com/api/v1` by default)
+`flutter build apk --release --dart-define=APP_ENV=staging` (the app uses `https://company.solarabridge.com/api/v1` by default)
 (production store builds also need the upload key in `mobile-app/android/key.properties`).

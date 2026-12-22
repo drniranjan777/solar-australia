@@ -1333,6 +1333,10 @@
     overflow: hidden;
   }
 
+  .panel.flush > .between:has(> .panel-title) {
+    padding: 20px 23px 0;
+  }
+
   .panel.dark,
   .dark {
     background: var(--dark);

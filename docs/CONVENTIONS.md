@@ -26,7 +26,7 @@ never from constants in UI code.
 | `packages/api-client/` | `@solara/api-client`: types generated from `backend/openapi.json` + a typed `openapi-fetch` client with token refresh |
 | `super-admin/` | React + Vite Super Admin portal (port 5174) |
 | `company-admin/` | React + Vite Company Admin portal (port 5173), also hosts the public customer signing page `/sign/:token` (API `/api/v1/signing/:token/...`) |
-| `website/` | React + Vite public website (port 5175): home, pricing, help, contact, legal, sign-in, password reset, company sign-up. Own navy and orange design (logo colours), no session; see `website/README.md` |
+| `website/` | React + Vite public website (port 5175): home, pricing, help, contact, legal, plus the company account pages (sign-in, password reset, sign-up) that Company Admin serves. Own navy and orange design (logo colours), no session; see `website/README.md` |
 | `mobile-app/` | Flutter field app (Android + iOS) |
 | `docs/` | BRD extract, design references, specs, architecture, this file, `DEVELOPMENT_PROGRESS.md` (repo root) |
 
