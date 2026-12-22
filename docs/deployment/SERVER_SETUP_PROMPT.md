@@ -114,7 +114,9 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    logs. `ENCRYPTION_KEY` must never change after data exists: losing it makes encrypted fields unreadable.
 3. Providers: until I give you accounts, keep `PAYMENTS_PROVIDER=sandbox`, `SMS_DRIVER=console`,
    `PUSH_DRIVER=log`, `GEOCODER=mock`, `ANTIVIRUS_DRIVER=none`, and set `MAIL_DRIVER=smtp` only once I give
-   SMTP details (otherwise `console`). Set `PAYMENTS_SANDBOX_WEBHOOK_SECRET` to a random value. List which
+   SMTP details (otherwise `console`). For Mailtrap: `SMTP_HOST=live.smtp.mailtrap.io`, `SMTP_PORT=587`,
+   `SMTP_USER=api`, `SMTP_PASS=<API token>`, `SMTP_SECURE=false`, `MAIL_FROM=Solara Bridge <no-reply@solarabridge.com>`.
+   The From address in Super Admin > Communications overrides `MAIL_FROM` and needs the same verified domain. Set `PAYMENTS_SANDBOX_WEBHOOK_SECRET` to a random value. List which
    providers are still not live in your final report.
 4. Build: `npm run build` at the root (API, both portals and the website). Portals call `/api/v1` on their own origin,
    so leave `VITE_API_URL` unset. Optional: `VITE_SOLARA_ENVIRONMENT=staging`, `VITE_MAP_TILE_URL` if I give

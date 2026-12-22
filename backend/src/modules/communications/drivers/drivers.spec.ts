@@ -1,4 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto';
+import { createServer, type AddressInfo } from 'node:net';
 import { loadConfig } from '../../../config/env';
 import { DeliveryError } from './driver.types';
 import { createMailDriver } from './mail.drivers';
@@ -26,6 +27,43 @@ describe('driver selection', () => {
       code: 'PROVIDER_NOT_CONFIGURED',
       permanent: true,
     });
+  });
+});
+
+describe('SmtpMailDriver', () => {
+  /** A mail server that offers no STARTTLS and records what it is sent. */
+  async function plainServer(): Promise<{ port: number; received: string[]; close: () => void }> {
+    const received: string[] = [];
+    const server = createServer((socket) => {
+      socket.on('error', () => undefined);
+      socket.write('220 plain.test ESMTP\r\n');
+      socket.on('data', (chunk) => {
+        const line = chunk.toString();
+        received.push(line);
+        if (/^EHLO/i.test(line)) socket.write('250-plain.test\r\n250 AUTH PLAIN LOGIN\r\n');
+        else if (/^QUIT/i.test(line)) socket.end('221 bye\r\n');
+        else socket.write('502 not supported\r\n');
+      });
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    return { port: (server.address() as AddressInfo).port, received, close: () => server.close() };
+  }
+
+  it.each([
+    ['production', false],
+    ['development', true],
+  ])('in %s, sends the login without encryption: %s', async (appEnv, sent) => {
+    const server = await plainServer();
+    try {
+      const driver = createMailDriver({
+        ...cfg({ MAIL_DRIVER: 'smtp', SMTP_HOST: '127.0.0.1', SMTP_PORT: String(server.port), SMTP_USER: 'api', SMTP_PASS: 'not-a-real-token' }),
+        APP_ENV: appEnv as 'production' | 'development',
+      });
+      await expect(driver.send({ reference: 'MSG-1', to: 'a@b.test', subject: 's', text: 't', html: 'h' })).rejects.toBeInstanceOf(DeliveryError);
+      expect(server.received.some((line) => /^AUTH/i.test(line))).toBe(sent);
+    } finally {
+      server.close();
+    }
   });
 });
 
