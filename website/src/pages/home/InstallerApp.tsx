@@ -4,7 +4,7 @@ import { Eyebrow, TickRow } from '../../components/ui';
 
 export function InstallerApp() {
   return (
-    <section id="installer-app" aria-labelledby="app-title" className="mx-auto max-w-[1328px] md:px-6">
+    <section data-rise id="installer-app" aria-labelledby="app-title" className="mx-auto max-w-[1328px] md:px-6">
       <div className="relative overflow-hidden bg-panel px-5 py-14 md:rounded-[36px] md:px-12 lg:py-[72px] xl:px-[100px]">
         <img src={hexLight} alt="" className="absolute -top-[265px] -left-[185px] hidden w-[400px] lg:block" />
         <img src={hexLight} alt="" className="absolute right-[250px] -bottom-[196px] hidden w-[400px] lg:block" />

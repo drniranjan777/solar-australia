@@ -32,7 +32,7 @@ export function BookDemo() {
   const { form, submit, sentTo, formError } = useEnquiry('demo');
   const { errors, isSubmitting } = form.formState;
   return (
-    <section id="book-a-demo" aria-labelledby="demo-title" className="mx-auto max-w-[1328px] md:px-6">
+    <section data-rise id="book-a-demo" aria-labelledby="demo-title" className="mx-auto max-w-[1328px] md:px-6">
       <div className="relative overflow-hidden bg-orange px-5 py-14 text-navy md:rounded-[36px] md:px-[72px] md:py-[72px]">
         <img src={hexOrange} alt="" className="absolute top-[214px] left-[469px] hidden w-[230px] lg:block" />
         <div className="relative grid gap-8 lg:grid-cols-[1fr_480px] lg:items-center lg:gap-16">

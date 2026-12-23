@@ -21,7 +21,7 @@ export function QuestionList({ items, openFirst = false, name }: { items: readon
 
 export function Faq() {
   return (
-    <section aria-labelledby="faq-title" className="page-wrap grid gap-6 lg:grid-cols-[minmax(0,500px)_1fr] lg:gap-20">
+    <section data-rise aria-labelledby="faq-title" className="page-wrap grid gap-6 lg:grid-cols-[minmax(0,500px)_1fr] lg:gap-20">
       <div>
         <Eyebrow>FAQ</Eyebrow>
         <h2 id="faq-title" className="text-h2">

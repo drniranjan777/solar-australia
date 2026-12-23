@@ -94,3 +94,88 @@
     line-height: 30px;
   }
 }
+
+/* Hero illustration: the full 1440 x 664 drawing, or its middle where the side cards would be too small to read. */
+.hero-scene {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-navy);
+  aspect-ratio: 460 / 620;
+  > svg {
+    position: absolute;
+    overflow: visible;
+    /* Shows x 490 to 950, y 44 to 664 of the drawing. */
+    width: calc(100% * 1440 / 460);
+    left: calc(100% * -490 / 460);
+    bottom: 0;
+  }
+  @media (width >= 48rem) {
+    aspect-ratio: 860 / 620;
+    > svg {
+      width: calc(100% * 1440 / 860);
+      left: calc(100% * -290 / 860);
+    }
+  }
+  @media (width >= 64rem) {
+    aspect-ratio: auto;
+    > svg {
+      position: relative;
+      left: 0;
+      width: 100%;
+      max-width: 1920px;
+      margin-inline: auto;
+    }
+  }
+}
+
+/* Sections fade up when reached (lib/motion.ts adds the classes). */
+.rise {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.7s ease-out;
+}
+.rise-in {
+  opacity: 1;
+  transform: none;
+}
+@media print {
+  .rise {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* "How it works": the line, the sun and the numbers run together once the track is reached. */
+@keyframes track-line {
+  from {
+    width: 0;
+  }
+}
+@keyframes track-sun {
+  from {
+    left: -26px;
+  }
+}
+@keyframes track-stop {
+  from {
+    background-color: var(--color-navy-soft);
+    color: var(--color-on-navy);
+  }
+}
+.run-wait,
+.run {
+  .track-line {
+    animation: track-line 3.2s linear both;
+  }
+  .track-sun {
+    animation: track-sun 3.2s linear both;
+  }
+  .track-stop {
+    animation: track-stop 0.3s ease both;
+  }
+}
+.run-wait * {
+  animation-play-state: paused !important;
+}

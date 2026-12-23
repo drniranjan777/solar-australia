@@ -4,7 +4,7 @@ import { Eyebrow } from '../../components/ui';
 const ITEMS: ReadonlyArray<readonly [LucideIcon, string, string]> = [
   [Camera, 'On-site selfies', 'Job setup, mid-installation, and testing and commissioning.'],
   [ScanBarcode, 'Serial numbers', 'Panels, batteries and inverters, matched to the job.'],
-  [BatteryCharging, 'Battery labels', 'Geotagged photos of critical labelling, required since 1 March 2026.'],
+  [BatteryCharging, 'Battery labels', 'Geotagged label photos, required since 1 March 2026.'],
   [FileCheck, 'Electrical certificate', 'Read automatically and compared with the testing date.'],
   [PenLine, 'Written statements', 'Signed by the designer, installer and retailer.'],
   [BadgeCheck, 'Accreditation', 'SAA numbers and electrician licences, checked by state.'],
@@ -22,7 +22,7 @@ export function Evidence() {
       </div>
       <ul className="grid content-start gap-x-8 gap-y-8 sm:grid-cols-2">
         {ITEMS.map(([Icon, title, text]) => (
-          <li key={title} className="flex gap-[18px]">
+          <li key={title} data-rise className="flex gap-[18px]">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-peach text-navy">
               <Icon size={24} strokeWidth={1.8} aria-hidden />
             </span>
