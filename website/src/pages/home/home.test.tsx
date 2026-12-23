@@ -58,6 +58,37 @@ describe('hero scene', () => {
   });
 });
 
+describe('hero layouts', () => {
+  /** Answers max-width queries for a screen this wide. */
+  const screenWidth = (px: number) =>
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
+      const max = /max-width: ([\d.]+)px/.exec(query);
+      return { matches: max ? px <= Number(max[1]) : false, media: query, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
+    });
+
+  it.each([
+    ['phone', 390, '0 0 390 628'],
+    ['tablet', 820, '0 0 820 610'],
+    ['desktop', 1440, '0 0 1440 664'],
+  ])('keeps every check and the claim inside the drawing on a %s', async (_, px, viewBox) => {
+    screenWidth(px);
+    renderSite('/');
+    const svg = (await screen.findByText('REC Registry')).closest('svg')!;
+    expect(svg).toHaveAttribute('viewBox', viewBox);
+    const [, , width, height] = viewBox.split(' ').map(Number) as [number, number, number, number];
+    const checks = [...svg.querySelectorAll<SVGElement>('[data-check]')];
+    expect(checks).toHaveLength(5);
+    for (const { dataset } of checks) {
+      expect(Number(dataset.x)).toBeGreaterThan(40);
+      expect(Number(dataset.x)).toBeLessThan(width - 40);
+      expect(Number(dataset.y)).toBeGreaterThan(40);
+    }
+    const ring = svg.querySelector('[data-part="ring"]')!;
+    expect(Number(ring.getAttribute('x')) + Number(ring.getAttribute('width'))).toBeLessThan(width);
+    expect(Number(ring.getAttribute('y')) + Number(ring.getAttribute('height'))).toBeLessThan(height);
+  });
+});
+
 describe('sections on scroll', () => {
   it('appear once they are reached', async () => {
     const reach = stubObserver();

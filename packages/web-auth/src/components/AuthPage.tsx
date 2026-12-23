@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AuthLayout } from '@solara/ui';
+import { useWebsiteUrl } from '../api/authEndpoints';
 import { EnvironmentAlert } from './EnvironmentAlert';
 
 export interface AuthPageProps {
@@ -12,8 +13,9 @@ export interface AuthPageProps {
 
 /** S01 split layout with the right-hand stack: eyebrow, big title, intro, content, environment notice. */
 export function AuthPage({ eyebrow, title, description, environment, children }: AuthPageProps) {
+  const websiteUrl = useWebsiteUrl();
   return (
-    <AuthLayout>
+    <AuthLayout homeHref={websiteUrl}>
       {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
       <h1 className="big" style={{ margin: 0 }}>
         {title}

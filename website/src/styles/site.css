@@ -95,39 +95,6 @@
   }
 }
 
-/* Hero illustration: the full 1440 x 664 drawing, or its middle where the side cards would be too small to read. */
-.hero-scene {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-navy);
-  aspect-ratio: 460 / 620;
-  > svg {
-    position: absolute;
-    overflow: visible;
-    /* Shows x 490 to 950, y 44 to 664 of the drawing. */
-    width: calc(100% * 1440 / 460);
-    left: calc(100% * -490 / 460);
-    bottom: 0;
-  }
-  @media (width >= 48rem) {
-    aspect-ratio: 860 / 620;
-    > svg {
-      width: calc(100% * 1440 / 860);
-      left: calc(100% * -290 / 860);
-    }
-  }
-  @media (width >= 64rem) {
-    aspect-ratio: auto;
-    > svg {
-      position: relative;
-      left: 0;
-      width: 100%;
-      max-width: 1920px;
-      margin-inline: auto;
-    }
-  }
-}
-
 /* Sections fade up when reached (lib/motion.ts adds the classes). */
 .rise {
   opacity: 0;

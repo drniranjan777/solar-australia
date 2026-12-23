@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { ApiClient } from '@solara/api-client';
-import { useApiClient } from '@solara/api-client/react';
+import { useApiClient, useAuth } from '@solara/api-client/react';
 import type { AccountSession, InvitationSummary, MfaEnrolment, MfaMethod, SecurityOverview, TermsAcceptance, TermsStatus } from '../types';
 
 /**
@@ -38,6 +39,19 @@ export function useAuthEndpoints(): AuthEndpoints {
   return useMemo(() => createAuthEndpoints(client), [client]);
 }
 
+/** Public website address (the API's WEBSITE_URL) for the logo. Undefined until known and after sign-in, when the logo is a plain picture. */
+export function useWebsiteUrl(): string | undefined {
+  const client = useApiClient();
+  const signedIn = useAuth().status === 'authenticated';
+  const { data } = useQuery({
+    queryKey: authKeys.website,
+    queryFn: async () => (await client.request<{ websiteUrl?: string } | undefined>('/website/config'))?.websiteUrl || null,
+    staleTime: Infinity,
+    enabled: !signedIn,
+  });
+  return signedIn ? undefined : (data ?? undefined);
+}
+
 /** Query keys (CONVENTIONS §3: ['<module>', ...]). */
 export const authKeys = {
   all: ['auth'] as const,
@@ -45,6 +59,7 @@ export const authKeys = {
   sessions: ['auth', 'sessions'] as const,
   invitation: (token: string) => ['auth', 'invitation', token] as const,
   terms: ['auth', 'terms'] as const,
+  website: ['auth', 'website'] as const,
 };
 
 export { once, resetOnceCache } from '../lib/once';

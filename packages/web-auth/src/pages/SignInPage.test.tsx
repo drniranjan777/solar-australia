@@ -29,6 +29,22 @@ describe('SignInPage (S01)', () => {
     expect(screen.queryByTestId('environment-alert')).not.toBeInTheDocument();
   });
 
+  it('links the logo to the public website', async () => {
+    state.request.mockResolvedValue({ websiteUrl: 'https://www.example.test' });
+    renderSignIn('super-admin');
+    for (const link of await screen.findAllByRole('link', { name: 'Solara Bridge website' })) {
+      expect(link).toHaveAttribute('href', 'https://www.example.test');
+    }
+    expect(state.request).toHaveBeenCalledWith('/website/config');
+  });
+
+  it('keeps a plain logo while the website address is unknown', async () => {
+    state.request.mockRejectedValue(apiError(503, 'UNAVAILABLE'));
+    renderSignIn('super-admin');
+    await waitFor(() => expect(state.request).toHaveBeenCalled());
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
   it('shows the non-production environment alert', () => {
     renderSignIn('company-admin', '/sign-in', 'staging');
     const alert = screen.getByTestId('environment-alert');

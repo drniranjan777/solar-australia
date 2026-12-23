@@ -1588,6 +1588,13 @@ created and it stays "Not configured". A real SMS provider still needs a Sender 
 ### Animated home page (23 December 2026)
 
 The website home page follows the "Animated home page" design: `HeroScene` (the sun ticks each evidence check, playing
-only while on screen; the design's pause button was removed at the user's request), the navy "How it works" band with its running track, and sections that fade up
+only while on screen; the design's pause button was removed at the user's request;
+phones and tablets have their own arrangement of the scene in `heroLayout.ts` instead of the design's crop), the navy "How it works" band with its running track, and sections that fade up
 once when reached (`website/src/lib/motion.ts`). With reduced motion set, everything shows in its finished state. No new
 packages, APIs or settings.
+
+## Status note (logo on the sign-in pages, 23 Dec 2026)
+
+The logo on Super Admin's sign-in, recovery and invitation pages opens the public website, as it already did on the company
+sign-in and sign-up pages. The address comes from `WEBSITE_URL` through `GET /website/config`. After sign-in the logo still
+opens the portal's own home. No migration and no new setting.

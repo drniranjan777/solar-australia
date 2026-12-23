@@ -1,7 +1,10 @@
 import { useId, type InputHTMLAttributes, type Ref } from 'react';
 import hexOrange from '../../assets/hex-orange.svg';
-import { Button } from '../../components/ui';
+import { Button, textLink } from '../../components/ui';
 import { useEnquiry } from '../../components/useEnquiry';
+
+/** Where demo bookings are arranged from. */
+const DEMO_EMAIL = 'demo@solarabridge.com';
 
 function DemoField({ label, error, ref, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string | undefined; ref?: Ref<HTMLInputElement> }) {
   const id = useId();
@@ -45,7 +48,13 @@ export function BookDemo() {
           {sentTo ? (
             <div role="status" className="rounded-2xl bg-white p-6">
               <h3 className="text-[22px] leading-[30px]">Thanks. We’ll be in touch</h3>
-              <p className="mt-2 break-words text-body">We’ll call or email {sentTo} to pick a time.</p>
+              <p className="mt-2 break-words text-body">
+                We’ll call you or email from{' '}
+                <a href={`mailto:${DEMO_EMAIL}`} className={textLink}>
+                  {DEMO_EMAIL}
+                </a>{' '}
+                to pick a time.
+              </p>
             </div>
           ) : (
             <form noValidate onSubmit={submit} aria-labelledby="demo-title" className="space-y-3">
