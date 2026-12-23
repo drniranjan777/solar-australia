@@ -119,9 +119,13 @@ void main() {
       expect(redirect(auth, '/permissions'), isNull);
     });
 
-    test('tabs and permissions are allowed; public and unknown paths go home', () {
+    test('finished device setup leads home', () {
+      expect(redirect(AuthSignedIn(me: me), Routes.permissions), Routes.home);
+    });
+
+    test('tabs and permissions from the profile are allowed; public and unknown paths go home', () {
       final auth = AuthSignedIn(me: me);
-      for (final path in ['/home', '/jobs', '/sync', '/alerts', '/profile', '/permissions']) {
+      for (final path in ['/home', '/jobs', '/sync', '/alerts', '/profile', Routes.permissionsFromProfile]) {
         expect(redirect(auth, path), isNull, reason: path);
       }
       for (final path in ['/', '/sign-in', '/activate?token=x', '/reset-password', '/nowhere']) {
