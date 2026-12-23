@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import portrait from '../../assets/installer-portrait.jpg';
 import { prefersReducedMotion } from '../../lib/motion';
 import { Stars, Suburb } from './HeroBackdrop';
@@ -68,27 +68,25 @@ function PhotoRow({ label, value, y, x, width, from }: { label: string; value: s
   );
 }
 
-/** Plays the scene while it is on screen. With reduced motion it starts paused on the finished state. */
+/** Plays the scene while it is on screen. With reduced motion it shows the finished state. */
 function useHeroPlayback() {
   const svg = useRef<SVGSVGElement>(null);
-  const clock = useRef(0);
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
 
   useEffect(() => {
     if (!svg.current) return;
     const paint = createPainter(svg.current, STCS);
-    if (!playing) {
-      if (clock.current === 0) clock.current = FINISHED;
-      paint(clock.current);
+    if (prefersReducedMotion()) {
+      paint(FINISHED);
       return;
     }
+    let clock = 0;
     let request = 0;
     let last = 0;
     const tick = (now: number) => {
       // A long gap (tab in the background, scene off screen) resumes instead of jumping ahead.
-      clock.current += last ? Math.min(60, now - last) : 0;
+      clock += last ? Math.min(60, now - last) : 0;
       last = now;
-      paint(clock.current);
+      paint(clock);
       request = requestAnimationFrame(tick);
     };
     const start = () => {
@@ -100,7 +98,7 @@ function useHeroPlayback() {
       cancelAnimationFrame(request);
       request = 0;
     };
-    paint(clock.current);
+    paint(clock);
     if (!('IntersectionObserver' in window)) {
       start();
       return stop;
@@ -111,113 +109,97 @@ function useHeroPlayback() {
       observer.disconnect();
       stop();
     };
-  }, [playing]);
-
-  const toggle = useCallback(() => {
-    setPlaying((p) => {
-      if (!p && prefersReducedMotion() && clock.current === FINISHED) clock.current = 0;
-      return !p;
-    });
   }, []);
-  return { svg, playing, toggle };
+  return svg;
 }
 
 /** Hero illustration (design: Animated home page). Small screens show the middle of the same drawing. */
 export function HeroScene() {
-  const { svg, playing, toggle } = useHeroPlayback();
+  const svg = useHeroPlayback();
   return (
-    <div className="relative">
-      <figure aria-label="Example: a solar and battery job with its selfies, serial numbers, labels, certificate and signatures checked, ready to claim" className="hero-scene">
-        <svg ref={svg} viewBox="0 0 1440 664" fill="none" className="font-sans" aria-hidden focusable="false">
-          <defs>
-            <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="664" gradientUnits="userSpaceOnUse">
-              <stop stopColor={NAVY} />
-              <stop offset="1" stopColor="#08295C" />
-            </linearGradient>
-            <linearGradient id="hero-day" x1="0" y1="0" x2="0" y2="664" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#1557B0" />
-              <stop offset="1" stopColor="#6FA8E8" />
-            </linearGradient>
-            <radialGradient id="hero-glow" cx="0" cy="0" r="330" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#FFB14D" stopOpacity={0.75} />
-              <stop offset=".35" stopColor={ORANGE} stopOpacity={0.28} />
-              <stop offset="1" stopColor={ORANGE} stopOpacity={0} />
-            </radialGradient>
-            <clipPath id="hero-trail">
-              <rect data-part="trail-clip" x="0" y="0" width="1440" height="664" />
-            </clipPath>
-            <clipPath id="hero-photo">
-              <rect x="524" y="214" width="392" height="262" rx="14" />
-            </clipPath>
-          </defs>
+    <figure aria-label="Example: a solar and battery job with its selfies, serial numbers, labels, certificate and signatures checked, ready to claim" className="hero-scene">
+      <svg ref={svg} viewBox="0 0 1440 664" fill="none" className="font-sans" aria-hidden focusable="false">
+        <defs>
+          <linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="664" gradientUnits="userSpaceOnUse">
+            <stop stopColor={NAVY} />
+            <stop offset="1" stopColor="#08295C" />
+          </linearGradient>
+          <linearGradient id="hero-day" x1="0" y1="0" x2="0" y2="664" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#1557B0" />
+            <stop offset="1" stopColor="#6FA8E8" />
+          </linearGradient>
+          <radialGradient id="hero-glow" cx="0" cy="0" r="330" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#FFB14D" stopOpacity={0.75} />
+            <stop offset=".35" stopColor={ORANGE} stopOpacity={0.28} />
+            <stop offset="1" stopColor={ORANGE} stopOpacity={0} />
+          </radialGradient>
+          <clipPath id="hero-trail">
+            <rect data-part="trail-clip" x="0" y="0" width="1440" height="664" />
+          </clipPath>
+          <clipPath id="hero-photo">
+            <rect x="524" y="214" width="392" height="262" rx="14" />
+          </clipPath>
+        </defs>
 
-          {/* The sky and ground run past the drawing so very wide screens stay filled. */}
-          <rect x="-1440" width="4320" height="664" fill="url(#hero-sky)" />
-          <rect data-part="day" x="-1440" width="4320" height="664" fill="url(#hero-day)" opacity={0.12} />
-          <Stars />
-          <g stroke="#1B3D73" strokeWidth={1.5}>
-            {ORBITS.map((d) => (
-              <path key={d} d={d} />
-            ))}
-          </g>
-          <g data-part="glow">
-            <circle r="330" fill="url(#hero-glow)" />
-          </g>
-          <path d={BRIDGE} fill="#1B3D73" />
-          <g data-part="trail" clipPath="url(#hero-trail)">
-            <path d={BRIDGE} fill={ORANGE} />
-          </g>
-          {CHECKPOINTS.map(({ label, x, y }) => (
-            <circle key={label} cx={x} cy={y} r={15} fill={NAVY} stroke="#4A689A" strokeWidth={2} />
+        {/* The sky and ground run past the drawing so very wide screens stay filled. */}
+        <rect x="-1440" width="4320" height="664" fill="url(#hero-sky)" />
+        <rect data-part="day" x="-1440" width="4320" height="664" fill="url(#hero-day)" opacity={0.12} />
+        <Stars />
+        <g stroke="#1B3D73" strokeWidth={1.5}>
+          {ORBITS.map((d) => (
+            <path key={d} d={d} />
           ))}
-          <g data-part="sun">
-            <path data-part="rays" d={RAYS} stroke="#FFC46B" strokeWidth={3} strokeLinecap="round" />
-            <circle r={27} fill="#FFB02E" />
-            <circle r={20} fill="#FFD073" />
-          </g>
-          <Suburb />
-          {CHECKPOINTS.map(({ label, at, x, y, anchor }) => (
-            <g key={label}>
-              <g data-check={at} data-x={x} data-y={y} transform={`translate(${x} ${y})`}>
-                <circle r={20} fill="#fff" />
-                <Tick d="M-7.2.4l4.8 5 9.6-10.8" />
-              </g>
-              <text x={x + LABEL_OFFSET[anchor][0]} y={y + LABEL_OFFSET[anchor][1]} textAnchor={anchor} fontSize={17} fontWeight={600} fill="#fff" className="font-display">
-                {label}
-              </text>
+        </g>
+        <g data-part="glow">
+          <circle r="330" fill="url(#hero-glow)" />
+        </g>
+        <path d={BRIDGE} fill="#1B3D73" />
+        <g data-part="trail" clipPath="url(#hero-trail)">
+          <path d={BRIDGE} fill={ORANGE} />
+        </g>
+        {CHECKPOINTS.map(({ label, x, y }) => (
+          <circle key={label} cx={x} cy={y} r={15} fill={NAVY} stroke="#4A689A" strokeWidth={2} />
+        ))}
+        <g data-part="sun">
+          <path data-part="rays" d={RAYS} stroke="#FFC46B" strokeWidth={3} strokeLinecap="round" />
+          <circle r={27} fill="#FFB02E" />
+          <circle r={20} fill="#FFD073" />
+        </g>
+        <Suburb />
+        {CHECKPOINTS.map(({ label, at, x, y, anchor }) => (
+          <g key={label}>
+            <g data-check={at} data-x={x} data-y={y} transform={`translate(${x} ${y})`}>
+              <circle r={20} fill="#fff" />
+              <Tick d="M-7.2.4l4.8 5 9.6-10.8" />
             </g>
-          ))}
+            <text x={x + LABEL_OFFSET[anchor][0]} y={y + LABEL_OFFSET[anchor][1]} textAnchor={anchor} fontSize={17} fontWeight={600} fill="#fff" className="font-display">
+              {label}
+            </text>
+          </g>
+        ))}
 
-          <SideCard x={90} eyebrow="Job SB-2044" title="Solar and battery, Penrith" rows={['Installer accreditation current', 'Electrician licensed in NSW']} />
-          <g>
-            <rect x="510" y="200" width="420" height="372" rx="22" fill="#fff" />
-            <g clipPath="url(#hero-photo)">
-              <image href={portrait} x="524" y="214" width="392" height="262" preserveAspectRatio="xMidYMid slice" />
-              <g data-part="scan" opacity={0}>
-                <rect x="524" y="0" width="392" height="46" fill="#FFB14D" opacity={0.28} />
-                <rect x="524" y="44" width="392" height="3" fill={ORANGE} />
-              </g>
+        <SideCard x={90} eyebrow="Job SB-2044" title="Solar and battery, Penrith" rows={['Installer accreditation current', 'Electrician licensed in NSW']} />
+        <g>
+          <rect x="510" y="200" width="420" height="372" rx="22" fill="#fff" />
+          <g clipPath="url(#hero-photo)">
+            <image href={portrait} x="524" y="214" width="392" height="262" preserveAspectRatio="xMidYMid slice" />
+            <g data-part="scan" opacity={0}>
+              <rect x="524" y="0" width="392" height="46" fill="#FFB14D" opacity={0.28} />
+              <rect x="524" y="44" width="392" height="3" fill={ORANGE} />
             </g>
-            <rect x="652" y="238" width="136" height="192" rx="12" stroke="#fff" strokeWidth={2.5} />
-            <g data-from={0.34}>
-              <rect x="645" y="437" width="150" height="28" rx="8" fill="#fff" />
-              <text x="720" y="455.5" fontSize={13} fontWeight={500} fill={NAVY} textAnchor="middle">
-                Face matches Daniel
-              </text>
-            </g>
-            <PhotoRow label="Job setup selfie" value="On site, 8:42 am" y={508} x={792} width={118} from={0.22} />
-            <PhotoRow label="Location" value="12 m from address" y={544} x={780} width={130} from={0.29} />
           </g>
-          <SideCard moving x={1060} eyebrow="REC Registry" title="Ready to claim" rows={['All evidence attached', `${STCS} STCs calculated`]} />
-        </svg>
-      </figure>
-      <button
-        type="button"
-        onClick={toggle}
-        className="absolute right-3 bottom-3 min-h-9 rounded-full border border-white/40 bg-navy/60 px-3.5 text-[13px] leading-none font-medium text-white hover:bg-navy focus-visible:outline-orange lg:top-5 lg:right-[max(24px,calc((100%-1280px)/2))] lg:bottom-auto"
-      >
-        {playing ? 'Pause animation' : 'Play animation'}
-      </button>
-    </div>
+          <rect x="652" y="238" width="136" height="192" rx="12" stroke="#fff" strokeWidth={2.5} />
+          <g data-from={0.34}>
+            <rect x="645" y="437" width="150" height="28" rx="8" fill="#fff" />
+            <text x="720" y="455.5" fontSize={13} fontWeight={500} fill={NAVY} textAnchor="middle">
+              Face matches Daniel
+            </text>
+          </g>
+          <PhotoRow label="Job setup selfie" value="On site, 8:42 am" y={508} x={792} width={118} from={0.22} />
+          <PhotoRow label="Location" value="12 m from address" y={544} x={780} width={130} from={0.29} />
+        </g>
+        <SideCard moving x={1060} eyebrow="REC Registry" title="Ready to claim" rows={['All evidence attached', `${STCS} STCs calculated`]} />
+      </svg>
+    </figure>
   );
 }
