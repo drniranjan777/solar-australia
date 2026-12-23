@@ -52,6 +52,8 @@ String? resolveRedirect({
     case AuthSignedIn(:final needsDeviceSetup):
       if (needsDeviceSetup) return path == Routes.permissions ? null : Routes.permissions;
       if (path.startsWith(Routes.customerPrefix)) return Routes.home;
+      // Device setup has just been finished: leave M02, unless it was opened from Profile or Help.
+      if (path == Routes.permissions && uri.queryParameters['from'] != 'profile') return Routes.home;
       if (Routes.isSignedIn(path)) return null;
       return Routes.home;
   }

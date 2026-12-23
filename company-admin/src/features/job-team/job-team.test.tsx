@@ -19,7 +19,7 @@ vi.mock('@solara/web-auth', () => ({
   isStepUpCancelled: () => false,
   StepUpProvider: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock('../jobs/wizard/PinMap', () => ({ default: () => null }));
+vi.mock('../maps/PinMap', () => ({ default: () => null }));
 
 interface Call {
   method: string;

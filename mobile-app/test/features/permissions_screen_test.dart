@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:solara_field/core/database/app_database.dart';
 import 'package:solara_field/core/sync/queue_kinds.dart';
 import 'package:solara_field/features/auth/application/auth_controller.dart';
+import 'package:solara_field/features/jobs/presentation/home/today_screen.dart';
 import 'package:solara_field/features/permissions/domain/device_permission.dart';
 import 'package:solara_field/features/permissions/presentation/permissions_screen.dart';
 
@@ -160,6 +161,30 @@ void main() {
     expect(items.every((i) => i.state == QueueItemState.queued), isTrue);
     expect(env.adapter.to('/auth/consents'), isEmpty);
 
+    await env.dispose(tester);
+  });
+
+  testWidgets('first run: the home screen opens once everything is allowed', (tester) async {
+    final env = TestEnv(permissions: {
+      for (final permission in DevicePermission.values) permission: PermissionAccess.notRequested,
+    })
+      ..useServer();
+    await env.storeSession();
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(env.wrapApp());
+    await pumpUntilFound(tester, find.byType(PermissionsScreen));
+
+    // Allowed one by one on the rows, then Continue.
+    for (final permission in DevicePermission.values) {
+      await tester.tap(find.byKey(Key('permission.${permission.name}')));
+      await env.settle(tester);
+    }
+    await tester.tap(find.byKey(const Key('permissions.continue')));
+    await env.settle(tester, pumps: 40);
+
+    expect(find.byType(PermissionsScreen), findsNothing);
+    expect(find.byType(TodayScreen), findsOneWidget);
     await env.dispose(tester);
   });
 }

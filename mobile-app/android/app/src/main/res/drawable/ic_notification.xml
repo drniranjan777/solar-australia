@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo hexagon in one colour: the status bar uses only the shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="400"
+    android:viewportHeight="400">
+    <group
+        android:translateX="50"
+        android:translateY="28.4">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M149.8 0L299.8 88.5V254.6L149.8 343.2L0 253.5V89.9ZM149.8 323.3L282.6 245V173.4L142.4 92.3V23.8L22.6 95L144.2 166.6V320.2ZM159.6 24.8V83.2L282.6 154V97.5ZM17.6 111.6V229L119.6 171.2ZM126.6 309.8V186.6L22.4 247.3Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M142.7 104.4L271.5 178.4V244.4L142.7 170.8Z" />
+    </group>
+</vector>

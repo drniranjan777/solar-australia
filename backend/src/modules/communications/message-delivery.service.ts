@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, exists, gt, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { decryptSecret } from '../../common/utils/crypto';
 import { config } from '../../config/env';
 import { OutboxEvent } from '../../core/outbox/outbox.service';
@@ -22,6 +22,7 @@ import {
   type MessageRecipientType,
   notificationRules,
   platformSettings,
+  sessions,
   type SmsProviderConfig,
   users,
 } from '../../database/schema';
@@ -416,7 +417,21 @@ export class MessageDeliveryService {
           await tx
             .select({ token: devices.pushToken })
             .from(devices)
-            .where(and(eq(devices.userId, user.id), isNull(devices.revokedAt), isNotNull(devices.pushToken), ...(companyId ? [eq(devices.companyId, companyId)] : [])))
+            .where(
+              and(
+                eq(devices.userId, user.id),
+                isNull(devices.revokedAt),
+                isNotNull(devices.pushToken),
+                // A phone where nobody is signed in any more must not show this person's messages.
+                exists(
+                  tx
+                    .select({ one: sql`1` })
+                    .from(sessions)
+                    .where(and(eq(sessions.deviceId, devices.id), eq(sessions.userId, user.id), isNull(sessions.revokedAt), gt(sessions.expiresAt, new Date()))),
+                ),
+                ...(companyId ? [eq(devices.companyId, companyId)] : []),
+              ),
+            )
         )
           .map((d) => d.token)
           .filter((t): t is string => !!t)

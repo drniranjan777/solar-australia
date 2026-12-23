@@ -307,10 +307,30 @@ class FakeBackgroundSync implements BackgroundSyncScheduler {
 class FakePushGateway implements PushGateway {
   final StreamController<void> _signals = StreamController<void>.broadcast();
 
+  final StreamController<String> tokenChanges = StreamController<String>.broadcast();
+  final StreamController<void> openings = StreamController<void>();
+
+  /// Current address; null as without a push provider.
+  String? token;
+  int forgotten = 0;
+
   void signal() => _signals.add(null);
 
   @override
   Stream<void> get signals => _signals.stream;
+
+  @override
+  Stream<String> get tokens => Stream.multi((events) {
+        if (token case final token?) events.add(token);
+        final changes = tokenChanges.stream.listen(events.add);
+        events.onCancel = changes.cancel;
+      });
+
+  @override
+  Stream<void> get opened => openings.stream;
+
+  @override
+  Future<void> forget() async => forgotten++;
 }
 
 /// In-memory field API behind a [FakeHttpAdapter], following

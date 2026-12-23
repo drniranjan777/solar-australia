@@ -135,6 +135,15 @@ describe('FcmPushDriver', () => {
     });
   });
 
+  it('uses the configured provider address and asks for immediate display', async () => {
+    const fetchFn = jest.fn(async (url: string) => (url.includes('oauth2') ? jsonResponse(200, { access_token: 't', expires_in: 3600 }) : jsonResponse(200, { name: 'm' })));
+    const driver = new FcmPushDriver(cfg({ PUSH_DRIVER: 'fcm', FCM_SERVICE_ACCOUNT_JSON: account, FCM_API_BASE_URL: 'http://127.0.0.1:9099/' }), fetchFn as unknown as typeof fetch);
+    await driver.send({ reference: 'MSG-1', tokens: ['a'], title: 't', body: 'b', data: {} });
+    const [url, init] = fetchFn.mock.calls[1] as unknown as [string, RequestInit];
+    expect(url).toBe('http://127.0.0.1:9099/v1/projects/solara-test/messages:send');
+    expect(JSON.parse(init.body as string)).toMatchObject({ message: { android: { priority: 'HIGH' }, apns: { payload: { aps: { sound: 'default' } } } } });
+  });
+
   it('retries when the provider is overloaded', async () => {
     const fetchFn = jest.fn(async (url: string) => (url.includes('oauth2') ? jsonResponse(200, { access_token: 't', expires_in: 3600 }) : jsonResponse(503, { error: { status: 'UNAVAILABLE' } })));
     const driver = new FcmPushDriver(cfg({ PUSH_DRIVER: 'fcm', FCM_SERVICE_ACCOUNT_JSON: account }), fetchFn as unknown as typeof fetch);

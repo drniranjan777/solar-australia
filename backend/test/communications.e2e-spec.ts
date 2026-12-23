@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { NotifierService } from '../src/core/notifications/notifier.service';
-import { companies, devices, memberships, messageDeliveries, messageTemplates, messageTemplateVersions, notifications, outboxEvents, users } from '../src/database/schema';
+import { companies, devices, memberships, messageDeliveries, messageTemplates, messageTemplateVersions, notifications, outboxEvents, sessions, users } from '../src/database/schema';
 import { CommunicationsModule } from '../src/modules/communications/communications.module';
 import { DeliveryError, MAIL_TRANSPORT, type MailDriver } from '../src/modules/communications/drivers/driver.types';
 import { createTestApp, TestApp } from './support/test-app';
@@ -63,7 +63,21 @@ describe('communications: message.send delivery', () => {
       ]);
       const membershipId = randomUUID();
       await tx.insert(memberships).values({ id: membershipId, companyId, userId: avaId, status: 'active', webAccess: true, appAccess: true });
-      await tx.insert(devices).values({ userId: avaId, companyId, membershipId, installationId: 'install-1', platform: 'android', pushToken: 'push-token-1' });
+      const [device] = await tx
+        .insert(devices)
+        .values({ userId: avaId, companyId, membershipId, installationId: 'install-1', platform: 'android', pushToken: 'push-token-1' })
+        .returning({ id: devices.id });
+      await tx.insert(sessions).values({
+        userId: avaId,
+        surface: 'field',
+        client: 'android',
+        companyId,
+        membershipId,
+        deviceId: device!.id,
+        refreshTokenHash: 'push-test-session',
+        familyId: randomUUID(),
+        expiresAt: new Date(Date.now() + 3_600_000),
+      });
     });
     await addTemplate(t, 'test.invitation', {
       title: '{{inviterName}} invited you to {{companyName}}',
@@ -147,6 +161,18 @@ describe('communications: message.send delivery', () => {
       recipientMasked: 'No mobile number',
       cancelReason: expect.stringContaining('no mobile number'),
     });
+  });
+
+  it('sends no push to a phone whose user has signed out', async () => {
+    const push = { channel: 'push' as const, to: { userId: avaId }, templateKey: 'test.invitation', companyId, variables: { companyName: 'Bayline Solar', inviterName: 'Nina', code: '1' } };
+    const revoke = (values: { revokedAt: Date | null; revokedReason: 'sign_out' | null }) =>
+      t.db.systemTx((tx) => tx.update(sessions).set(values).where(eq(sessions.refreshTokenHash, 'push-test-session')));
+    await revoke({ revokedAt: new Date(), revokedReason: 'sign_out' });
+    await send(push);
+    await t.drainOutbox();
+    expect(await lastDelivery()).toMatchObject({ channel: 'push', recipientMasked: 'No registered device' });
+    expect((await lastDelivery()).status).not.toBe('sent');
+    await revoke({ revokedAt: null, revokedReason: null });
   });
 
   it('sends SMS and push through the console and log drivers', async () => {

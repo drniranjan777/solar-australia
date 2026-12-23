@@ -22,7 +22,7 @@ vi.mock('@solara/web-auth', () => ({
   isStepUpCancelled: () => false,
   StepUpProvider: ({ children }: { children: ReactNode }) => children,
 }));
-vi.mock('../jobs/wizard/PinMap', () => ({ default: () => null }));
+vi.mock('../maps/PinMap', () => ({ default: () => null }));
 
 const calls: Call[] = [];
 const ALL = ['jobs.read', 'estimates.read', 'estimates.calculate', 'estimates.reconcile'];

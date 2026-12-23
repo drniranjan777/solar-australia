@@ -18,6 +18,7 @@ import 'core/database/app_database.dart';
 import 'core/database/database_opener.dart';
 import 'core/documents/document_picker.dart';
 import 'core/logging/app_logger.dart';
+import 'core/notifications/push_gateway.dart';
 import 'core/providers.dart';
 import 'core/storage/device_stores.dart';
 import 'core/storage/secure_store.dart';
@@ -51,10 +52,11 @@ Future<void> bootstrap() async {
     await services.vault.sweep();
     await _sweepTemporaryFiles();
     await WorkmanagerSyncScheduler.initialise();
+    final push = await openPushGateway();
     void start() => runApp(
           ProviderScope(
             retry: (_, _) => null,
-            overrides: services.overrides,
+            overrides: [...services.overrides, pushGatewayProvider.overrideWithValue(push)],
             child: const SolaraFieldApp(),
           ),
         );

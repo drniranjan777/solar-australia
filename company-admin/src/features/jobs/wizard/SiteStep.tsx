@@ -27,13 +27,15 @@ import {
 } from '@solara/ui';
 import { useCustomer } from '../../customers/api';
 import { newIdempotencyKey, useAddressLookup, useConfirmPin, usePinHistory, usePutJobSite, type JobSiteView, type PinConfirmed, type PutSiteInput } from '../api';
+import { googleMapsKey } from '../../maps/googleMaps';
+import { GOOGLE_SEARCH, googleAddressLookup } from '../../maps/googlePlaces';
+import type { LatLng } from '../../maps/types';
 import { useWizard } from './context';
-import type { LatLng } from './PinMap';
 import { fieldError, saveProblem } from './saveErrors';
 import { StepFooter } from './StepFooter';
 import { useUnsavedChangesGuard } from './unsavedChanges';
 
-const PinMap = lazy(() => import('./PinMap'));
+const PinMap = lazy(() => import('../../maps/PinMap'));
 
 const STATES = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
 
@@ -75,11 +77,16 @@ function addressFrom(site: JobSiteView | null): AddressValues {
   };
 }
 
+/** Fields that move the site; changing one drops the point found for the previous address. */
+const LOCATING: ReadonlyArray<keyof AddressValues> = ['unitNumber', 'streetNumber', 'streetName', 'streetType', 'suburb', 'state', 'postcode'];
+
 const nul = (s: string) => (s.trim() ? s.trim() : null);
 
 /** C04 Installation site (`/jobs/:jobId/edit/site`): address lookup, postal address, access notes, roof pin and pin history. */
 export default function SiteStep() {
   const { job } = useWizard();
+  // Kept here because the form starts afresh once a new site is saved.
+  const [foundPoint, setFoundPoint] = useState<LatLng | null>(null);
   if (!job) return null;
   if (!job.customer) {
     return (
@@ -91,16 +98,18 @@ export default function SiteStep() {
       />
     );
   }
-  return <SiteForm key={`${job.site?.id ?? 'none'}`} />;
+  return <SiteForm key={`${job.site?.id ?? 'none'}`} foundPoint={foundPoint} onFoundPoint={setFoundPoint} />;
 }
 
-function SiteForm() {
+function SiteForm({ foundPoint, onFoundPoint }: { foundPoint: LatLng | null; onFoundPoint: (point: LatLng | null) => void }) {
   const wizard = useWizard();
   const job = wizard.job!;
   const site = job.site;
   const navigate = useNavigate();
   const putSite = usePutJobSite(job.id);
-  const lookup = useAddressLookup();
+  const serverLookup = useAddressLookup();
+  const usesGoogle = googleMapsKey() !== null;
+  const lookup = usesGoogle ? googleAddressLookup : serverLookup;
   const canReadCustomers = useCan('customers.read');
   const customerSites = useCustomer(canReadCustomers ? job.customer!.id : '');
   const initial = useMemo(() => addressFrom(site), [site]);
@@ -112,7 +121,10 @@ function SiteForm() {
   const sessionToken = useRef(newIdempotencyKey());
   const dirty = JSON.stringify(values) !== JSON.stringify(initial) || placeId !== null;
   const guard = useUnsavedChangesGuard(dirty && !putSite.isPending);
-  const set = <K extends keyof AddressValues>(key: K, value: AddressValues[K]) => setValues((v) => ({ ...v, [key]: value }));
+  const set = <K extends keyof AddressValues>(key: K, value: AddressValues[K]) => {
+    setValues((v) => ({ ...v, [key]: value }));
+    if (LOCATING.includes(key)) onFoundPoint(null);
+  };
   const otherSites = (customerSites.data?.sites ?? []).filter((s) => s.id !== site?.id);
 
   const loadSuggestions = async (q: string): Promise<ComboboxOption[]> => {
@@ -145,7 +157,10 @@ function SiteForm() {
         state: d.state ?? '',
         postcode: d.postcode ?? '',
       }));
-      setPlaceId(id);
+      // The server only knows the places of its own lookup.
+      if (usesGoogle) onFoundPoint({ latitude: d.latitude, longitude: d.longitude });
+      else setPlaceId(id);
+      setLookupNote(null);
       sessionToken.current = newIdempotencyKey();
     } catch (e) {
       setLookupNote(isApiError(e) ? e.message : 'That address couldn’t be loaded. Enter it below.');
@@ -219,8 +234,8 @@ function SiteForm() {
       ) : null}
       <Panel title="Installation address">
         <div className="stack">
-          <Field label="Find the address" htmlFor="site-search" hint="Start typing the street address. Choose a result to fill in the fields below.">
-            <Combobox id="site-search" value={null} onChange={(v) => void choosePlace(v)} loadOptions={(q) => loadSuggestions(q)} minChars={3} placeholder="e.g. 18 Linden Road, Brighton" searchIcon emptyMessage="No matching addresses" />
+          <Field label="Find the address" htmlFor="site-search" hint={`Start typing the street address. Choose a result to fill in the fields below.${usesGoogle ? ' Search by Google.' : ''}`}>
+            <Combobox id="site-search" value={null} onChange={(v) => void choosePlace(v)} loadOptions={(q) => loadSuggestions(q)} {...(usesGoogle ? GOOGLE_SEARCH : { minChars: 3 })} placeholder="e.g. 18 Linden Road, Brighton" searchIcon emptyMessage="No matching addresses" />
           </Field>
           {lookupNote ? <Alert tone="b">{lookupNote}</Alert> : null}
           {site?.sharedWithOtherJobs ? (
@@ -286,14 +301,14 @@ function SiteForm() {
           ) : null}
         </div>
       </Panel>
-      {site ? <PinPanel site={site} /> : <Alert tone="b">Save the address to place the roof pin.</Alert>}
+      {site ? <PinPanel site={site} foundPoint={dirty ? null : foundPoint} /> : <Alert tone="b">Save the address to place the roof pin.</Alert>}
       <StepFooter onSave={save} pending={putSite.isPending} />
       {guard.dialog}
     </div>
   );
 }
 
-function PinPanel({ site }: { site: JobSiteView }) {
+function PinPanel({ site, foundPoint }: { site: JobSiteView; foundPoint: LatLng | null }) {
   const wizard = useWizard();
   const job = wizard.job!;
   const me = useMe();
@@ -302,6 +317,12 @@ function PinPanel({ site }: { site: JobSiteView }) {
   const address: LatLng | null = site.addressLatitude !== null && site.addressLongitude !== null ? { latitude: site.addressLatitude, longitude: site.addressLongitude } : null;
   const confirmed: LatLng | null = site.latitude !== null && site.longitude !== null ? { latitude: site.latitude, longitude: site.longitude } : null;
   const [pin, setPin] = useState<LatLng | null>(confirmed ?? address);
+  // Address search found the saved address: start the pin there. It counts only once it is confirmed.
+  const [usedPoint, setUsedPoint] = useState<LatLng | null>(null);
+  if (foundPoint && foundPoint !== usedPoint) {
+    setUsedPoint(foundPoint);
+    setPin(foundPoint);
+  }
   const [result, setResult] = useState<PinConfirmed | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -347,10 +368,10 @@ function PinPanel({ site }: { site: JobSiteView }) {
     >
       <div className="grid items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <Suspense fallback={<Skeleton height={340} />}>
-          <PinMap address={address} pin={pin} onPinChange={setPin} label="Map of the installation site. Click the map or drag the pin to place it on the roof." />
+          <PinMap address={address} pin={pin} onPinChange={setPin} autoLoad={confirmed === null} label="Map of the installation site. Click the map or drag the pin to place it on the roof." />
         </Suspense>
         <div className="stack">
-          {!address ? <Alert tone="y">This address has no map point yet. Enter the pin’s coordinates or click the map.</Alert> : null}
+          {!address && !pin ? <Alert tone="y">This address has no map point yet. Enter the pin’s coordinates or click the map.</Alert> : null}
           <Field label="Latitude" htmlFor="pin-lat" hint="Between −44 and −9 for Australia.">
             <NumberInput id="pin-lat" value={pin?.latitude ?? null} onChange={(v) => setPin((p) => (v === null ? p : { latitude: v, longitude: p?.longitude ?? address?.longitude ?? 0 }))} />
           </Field>

@@ -18,7 +18,9 @@ vi.mock('@solara/web-auth', () => ({
   StepUpProvider: ({ children }: { children: ReactNode }) => children,
 }));
 // Leaflet needs a real layout engine; the map is covered by manual coordinates in these tests.
-vi.mock('./wizard/PinMap', () => ({ default: () => null }));
+import { googleReady, installFakeGoogle, mapsScript } from '../maps/fakeGoogle';
+
+vi.mock('../maps/PinMap', () => ({ default: () => null }));
 
 interface Call {
   method: string;
@@ -446,6 +448,29 @@ describe('job wizard', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirm pin' }));
     expect(await screen.findByText(/1,012 m from the address point/)).toBeInTheDocument();
     expect(last('POST', '/sites/s-1/pin')?.body).toMatchObject({ expectedPinVersion: 0, source: 'manual', latitude: -37.9 });
+  });
+
+  it('starts the pin at the address found with Google and never sends Google’s place to the server', async () => {
+    vi.stubEnv('VITE_GOOGLE_MAPS_API_KEY', 'browser-key');
+    installFakeGoogle();
+    try {
+      renderAt('/jobs/j-1/edit/site');
+      await userEvent.type(await screen.findByLabelText('Find the address'), '18 Lin');
+      await waitFor(() => expect(mapsScript()).not.toBeNull());
+      googleReady();
+      await userEvent.click(await screen.findByRole('option', { name: /18 Linden Road, Brighton/ }));
+      await waitFor(() => expect(screen.getByLabelText('Postcode')).toHaveValue('3186'));
+      await userEvent.type(screen.getByLabelText(/Access notes/), 'Side gate');
+      await userEvent.click(screen.getByRole('button', { name: 'Save address' }));
+      await waitFor(() => expect(last('PUT', '/jobs/j-1/site')).toBeDefined());
+      expect(last('PUT', '/jobs/j-1/site')?.body).toMatchObject({ streetNumber: '18', postcode: '3186' });
+      expect(last('PUT', '/jobs/j-1/site')?.body).not.toHaveProperty('placeId');
+      expect(last('GET', '/geo/address-suggestions')).toBeUndefined();
+    } finally {
+      mapsScript()?.remove();
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('lists equipment with verification state and rule availability', async () => {

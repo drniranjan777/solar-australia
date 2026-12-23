@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/notifications/push_controller.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/sync/sync_controller.dart';
@@ -16,6 +17,7 @@ class SolaraFieldApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
     // Keeps the sync scheduler alive for the whole app lifetime.
     ref.listen(syncControllerProvider, (_, _) {});
+    ref.listen(pushControllerProvider, (_, _) {});
     return MaterialApp.router(
       title: 'Solara Field',
       debugShowCheckedModeBanner: false,

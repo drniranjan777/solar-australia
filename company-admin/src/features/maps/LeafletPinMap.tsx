@@ -2,23 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import { useEffect } from 'react';
 import L from 'leaflet';
 import { CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from 'react-leaflet';
-
-export interface LatLng {
-  latitude: number;
-  longitude: number;
-}
-
-export interface PinMapProps {
-  /** Geocoded address point (shown as a ring). */
-  address: LatLng | null;
-  /** Pin being placed (draggable marker). */
-  pin: LatLng | null;
-  onPinChange?: (pin: LatLng) => void;
-  readOnly?: boolean;
-  /** Accessible description of what the map shows. */
-  label: string;
-  height?: number;
-}
+import { AUSTRALIA, type LatLng, type PinMapProps } from './types';
 
 /**
  * Map tiles come from VITE_MAP_TILE_URL (default: OpenStreetMap standard tiles, with their required
@@ -54,8 +38,8 @@ function Recentre({ to }: { to: LatLng | null }) {
  * Site map for C04: shows the address point and the pin; the pin is placed by clicking the map or
  * dragging the marker. Coordinates can also be typed next to the map (no pointer needed, WCAG 2.5.7).
  */
-export default function PinMap({ address, pin, onPinChange, readOnly, label, height = 340 }: PinMapProps) {
-  const centre = pin ?? address ?? { latitude: -25.2744, longitude: 133.7751 };
+export default function LeafletPinMap({ address, pin, onPinChange, readOnly, label, height = 340 }: PinMapProps) {
+  const centre = pin ?? address ?? AUSTRALIA;
   const zoom = pin || address ? 18 : 4;
   return (
     <div role="group" aria-label={label} style={{ height }} className="overflow-hidden rounded-lg border border-border">

@@ -29,7 +29,7 @@ import { CELL_LABELS } from '../../signatures/labels';
 import { GRID_LABELS, capacity } from '../labels';
 import { saveProblem } from '../wizard/saveErrors';
 
-const PinMap = lazy(() => import('../wizard/PinMap'));
+const PinMap = lazy(() => import('../../maps/PinMap'));
 
 const ESTIMATE_TEXT: Record<string, string> = {
   none: 'Not calculated yet',
