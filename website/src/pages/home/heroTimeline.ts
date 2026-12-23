@@ -1,5 +1,7 @@
 /** One frame of the hero scene: the sun crosses the arc and each evidence check is ticked as it passes. */
 
+import { arcPoint, type HeroLayout } from './heroLayout';
+
 const RUN = 7500;
 const HOLD = 5000;
 const FADE = 700;
@@ -28,7 +30,7 @@ export function frameAt(clock: number): Frame {
 }
 
 /** Finds the moving parts once, then draws any frame. `count` is the STC total the counter ends on. */
-export function createPainter(svg: SVGSVGElement, count: number): (clock: number) => void {
+export function createPainter(svg: SVGSVGElement, layout: HeroLayout, count: number): (clock: number) => void {
   const one = (name: string) => svg.querySelector<SVGElement>(`[data-part="${name}"]`)!;
   const all = (selector: string) => [...svg.querySelectorAll<SVGElement>(selector)];
   const [sun, rays, glow, day, stars, trail, trailClip, scan, ring, claim, stcs] = (['sun', 'rays', 'glow', 'day', 'stars', 'trail', 'trail-clip', 'scan', 'ring', 'claim', 'stcs'] as const).map(one) as [
@@ -36,12 +38,11 @@ export function createPainter(svg: SVGSVGElement, count: number): (clock: number
   ];
   const checks = all('[data-check]').map((el) => ({ el, at: Number(el.dataset.check), x: Number(el.dataset.x), y: Number(el.dataset.y) }));
   const fades = all('[data-from]').map((el) => ({ el, from: Number(el.dataset.from) }));
-  const panels = all('[data-panel]').map((el) => ({ el, x: Number(el.dataset.panel) }));
+  const panels = all('[data-panel]').map((el) => ({ el, x: layout.suburb.x + Number(el.dataset.panel) * layout.suburb.scale }));
 
   return (clock) => {
     const { t, live } = frameAt(clock);
-    const x = 150 + 1140 * t;
-    const y = 440 - 1230 * t * (1 - t);
+    const { x, y } = arcPoint(layout, t);
     const daylight = Math.sin(Math.PI * clamp((t - START) / (1 - START * 2)));
 
     for (const part of [sun, glow]) {
@@ -51,7 +52,7 @@ export function createPainter(svg: SVGSVGElement, count: number): (clock: number
     rays.setAttribute('transform', `rotate(${(clock / 90) % 360})`);
     day.style.opacity = String(0.1 + 0.42 * daylight * live);
     stars.style.opacity = String(1 - 0.95 * daylight * live);
-    trailClip.setAttribute('width', String(x));
+    trailClip.setAttribute('width', String(Math.max(0, x)));
     trail.style.opacity = String(live);
 
     for (const c of checks) {
@@ -62,13 +63,13 @@ export function createPainter(svg: SVGSVGElement, count: number): (clock: number
     }
     for (const f of fades) f.el.style.opacity = String(ease(clamp((t - f.from) / 0.04)) * live);
     for (const p of panels) {
-      const d = (x - p.x) / 1440;
+      const d = (x - p.x) / layout.width;
       p.el.style.fillOpacity = String((0.06 + 0.24 * clamp(d * 9 + 1) + 0.62 * Math.exp(-((d * 7) ** 2))) * live + 0.05 * (1 - live));
     }
 
     const scanned = clamp((t - 0.12) / 0.2);
     scan.style.opacity = scanned > 0 && scanned < 1 && live === 1 ? '1' : '0';
-    scan.setAttribute('transform', `translate(0 ${200 + 276 * scanned})`);
+    scan.setAttribute('transform', `translate(0 ${layout.photo.y - 14 + (layout.photo.height + 14) * scanned})`);
 
     const ready = t >= 0.83 && live > 0.5;
     ring.style.opacity = String(ready ? live : 0);
