@@ -1,5 +1,5 @@
 import hexLight from '../../assets/hex-light.svg';
-import roof from '../../assets/installer-roof.jpg';
+import selfieCheck from '../../assets/installer-app-selfie.webp';
 import { Eyebrow, TickRow } from '../../components/ui';
 
 export function InstallerApp() {
@@ -21,21 +21,14 @@ export function InstallerApp() {
               <TickRow>Submit to the retailer in one tap</TickRow>
             </div>
           </div>
-          <figure aria-label="Example: the installer app checking a job setup selfie" className="mx-auto w-full max-w-[320px] rounded-[48px] bg-navy p-2.5">
-            <div className="overflow-hidden rounded-[38px] bg-white pb-12">
-              <div className="relative">
-                <img src={roof} alt="Installer in a yellow hard hat fitting a solar panel on a roof" width={600} height={800} loading="lazy" className="block w-full" />
-                <span className="absolute top-[9.75%] left-[30%] h-[32.5%] w-[32%] rounded-xl border-2 border-white" aria-hidden />
-                <span className="absolute top-[44%] left-[46%] -translate-x-1/2 rounded-lg bg-white px-2.5 text-[13px] leading-[26px] whitespace-nowrap text-navy">Face found</span>
-              </div>
-              <div className="space-y-3.5 px-[22px] pt-6">
-                <p className="font-display text-lg leading-[26px] font-semibold text-navy">Job setup selfie</p>
-                <TickRow>Face matches Liam Foster</TickRow>
-                <TickRow>Photo taken at the address</TickRow>
-                <TickRow>Date and time recorded</TickRow>
-              </div>
-            </div>
-          </figure>
+          <img
+            src={selfieCheck}
+            alt="Example of the installer app checking a job setup selfie: face found, face matches Liam Foster, photo taken at the address, date and time recorded."
+            width={1000}
+            height={2000}
+            loading="lazy"
+            className="mx-auto block h-auto w-full max-w-[320px]"
+          />
         </div>
       </div>
     </section>
