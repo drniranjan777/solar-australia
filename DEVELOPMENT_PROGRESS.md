@@ -75,7 +75,7 @@ Last updated: 22 Dec 2026 (public website added; see "Status note (public websit
 | C01 | Installation dashboard | Done | `GET /dashboard/summary`, `/dashboard/jobs-created`, `/dashboard/attention`, `GET /search` | `/dashboard` (also UI-CA-01): KPI cards count exactly what C02 shows (shared `JobListService.filterSql`), date range in the URL (max `dashboard.maxRangeDays`), jobs-created chart, attention list (missing units, location flags, documents, expired signatures, overdue tasks) linking to the target page; header search (jobs and customers, tenant scoped, contact details only with customers.contact_details); filters open C33 with `?returnTo=dashboard` |
 | C02 | STC jobs | Done with exceptions | `GET /jobs`, `/jobs/counts`, `/jobs/filter-options`, `POST /jobs/selection-summary`, `GET /jobs/export` | `/jobs`; tabs, filters, sort and page in the URL; selection summary (fees need billing.read); CSV export needs jobs.read + reports.download (audited `jobs.exported`, direct up to 50,000 rows, no 202 background export). Also UI-CA-02 |
 | C03 | Job and customer | Done | `POST /jobs` (Idempotency-Key), `PATCH /jobs/:id`, `PUT /jobs/:id/customer`, `POST /customers/match` | `/jobs/new`, `/jobs/:id/edit/customer`; job number from the company sequence (never reused); masked customer match. Switching to a brand-new customer once one is linked is not supported (pick another existing customer) |
-| C04 | Installation site | Done with exceptions | `PUT /jobs/:id/site`, `POST /sites/:id/pin`, `GET /sites/:id/pin-history`, `/geo/address-suggestions`, `/geo/address-details/:placeId` | Address lookup via GEOCODER (nominatim or a JSON dataset at GEOCODER_DATASET; otherwise "not configured" and manual address + pin). Lazy Leaflet map with typed lat/long (WCAG 2.5.7); tiles from VITE_MAP_TILE_URL (OSM default is dev only). Pin reads/writes recorded in the location access log. Map not yet checked in a real browser |
+| C04 | Installation site | Done with exceptions | `PUT /jobs/:id/site`, `POST /sites/:id/pin`, `GET /sites/:id/pin-history`, `/geo/address-suggestions`, `/geo/address-details/:placeId` | Address lookup via GEOCODER (nominatim or a JSON dataset at GEOCODER_DATASET; otherwise "not configured" and manual address + pin). Lazy Leaflet map with typed lat/long (WCAG 2.5.7); tiles from VITE_MAP_TILE_URL (OSM default is dev only). With `VITE_GOOGLE_MAPS_API_KEY`: Google Maps and Places instead (23 Dec 2026). Pin reads/writes recorded in the location access log. Maps not yet checked in a real browser |
 | C05 | System equipment | Done | `GET/POST/PATCH/DELETE /jobs/:id/equipment`, `GET /jobs/:id/rule-options`, `/catalogue/products` | Catalogue snapshot per line, listing checked on the installation date; pending-verification models allowed with a warning. Real products need an active product-data licence (UI-12-A); the demo seed records a clearly labelled development-only licence (DEMO-LICENCE-0001, usage rights only) so demo products are selectable |
 | C06 | Installation details | Done | `PATCH /jobs/:id`, `GET /jobs/:id/rule-options` | Autosaves drafts 1.5 s after the last change; deeming periods and PV system class (BRD-p11-06, new `jobs.pv_system_class`) come from the rule version in force; the class field shows only when the rule lists classes |
 | C07 | Team and assignments | Done | `GET /jobs/:id/team-candidates`, `GET/PUT /jobs/:id/assignment-plan` | `/jobs/:id/edit/team` (reassignment editor once assigned). Credential, availability and role checks; full team checks now also feed `GET /jobs/:id/validation` and the stored validation status |
@@ -162,7 +162,7 @@ Contract: `docs/contracts/field-api.md`.
 | M20 | Customer signature | Done with exceptions | `POST /signing/:token/signature` | `/customer/:requestId` in Customer mode (locks the app, not the phone). Q18 applies |
 | M21 | Signing complete | Done with exceptions | `POST /signing/:token/close` | `/customer/:requestId` in Customer mode (locks the app, not the phone) |
 | M22 | Assigned jobs | Done | `GET /field/jobs` | `/jobs` |
-| M23 | Alerts | Done with exceptions | `GET /field/notifications`, `/read`, `/read-all` | `/alerts`. Alerts open the correction, hold, signature or document they are about; a returned document alert carries no task, so with several document tasks it opens the checklist. Polling only: no push provider |
+| M23 | Alerts | Done with exceptions | `GET /field/notifications`, `/read`, `/read-all` | `/alerts`. Alerts open the correction, hold, signature or document they are about; a returned document alert carries no task, so with several document tasks it opens the checklist. Push through Firebase when the build has its file, otherwise polling |
 | M24 | My profile | Done | `GET /field/me` | `/profile` |
 | M25 | Designer review | Done | `GET /field/jobs/:jobId/design-review`, `POST /field/signature-requests/:requestId/issues` | `/job/:jobId/design-review`. "Report mismatch" is queued offline. Totals with an unrated product read "Not entered" |
 | M26 | Field help | Done | — | `/help`. "Missing stage evidence" opens the report form (M30), with a job chooser when no job is open |
@@ -1598,3 +1598,28 @@ packages, APIs or settings.
 The logo on Super Admin's sign-in, recovery and invitation pages opens the public website, as it already did on the company
 sign-in and sign-up pages. The address comes from `WEBSITE_URL` through `GET /website/config`. After sign-in the logo still
 opens the portal's own home. No migration and no new setting.
+
+## Status note (Google Maps and push notifications, 23 Dec 2026)
+
+**Maps (Company Admin).** With `VITE_GOOGLE_MAPS_API_KEY` set at build time, the site map (C04 and the job overview) and the photo location map
+(C14) use Google's satellite view, and C04's address search uses Places API (New) in the browser. Without it, Leaflet and the
+server lookup stay. Code: `company-admin/src/features/maps`. The point Google finds only positions the pin; it is not stored,
+and the user still confirms the pin. So "distance from address" stays empty for addresses found this way. The key is limited to
+solarabridge.com, so this was tested with a stand-in for Google, not with the live service. The map inside the field app is
+still a diagram: it needs its own key and the Maps SDKs.
+
+**Push.** The field app registers its Firebase address (`PUT /auth/device`) after sign-in and when it changes, gives it up at
+sign-out, refreshes alerts when a message arrives and opens Alerts when one is tapped. The server skips phones without a running
+session, uses `FCM_API_BASE_URL` and `PROVIDER_TIMEOUT_MS`, and asks for immediate display. Setup: `mobile-app/README.md`.
+Open: a Firebase project, a test on a real phone, and the iPhone setup. No migration.
+
+## Status note (device permissions screen, 23 Dec 2026)
+
+Fixed: on first sign-in, "Allow and continue" (M02) saved the choices but the screen stayed open until the app was restarted.
+`resolveRedirect` now sends a finished set-up to the home screen; `/permissions?from=profile` still stays open.
+
+## Status note (Google Maps costs, 23 Dec 2026)
+
+Google maps for viewing open on "Show map"; the Site step opens its map at once only while the pin is unconfirmed. Address search
+waits for 5 characters and 0.6 s and reuses answers. Each browser has a daily limit. The binding limits are the daily quotas in
+Google Cloud, which the owner sets: `docs/deployment/GOOGLE_MAPS_COSTS.md`.

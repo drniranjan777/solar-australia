@@ -118,9 +118,15 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    `SMTP_USER=api`, `SMTP_PASS=<API token>`, `SMTP_SECURE=false`, `MAIL_FROM=Solara Bridge <no-reply@solarabridge.com>`.
    The From address in Super Admin > Communications overrides `MAIL_FROM` and needs the same verified domain. Set `PAYMENTS_SANDBOX_WEBHOOK_SECRET` to a random value. List which
    providers are still not live in your final report.
+   Push: when I give you the Firebase service account file, keep it at `/opt/solara/shared/firebase-service-account.json`
+   (owner `solara`, mode 600, never printed or committed), set `PUSH_DRIVER=fcm` and `FCM_SERVICE_ACCOUNT_JSON=` to that
+   path, and restart the API and the worker.
 4. Build: `npm run build` at the root (API, both portals and the website). Portals call `/api/v1` on their own origin,
    so leave `VITE_API_URL` unset. Optional: `VITE_SOLARA_ENVIRONMENT=staging`, `VITE_MAP_TILE_URL` if I give
    a map tile provider (the OpenStreetMap default is not for production traffic).
+   Google Maps and address search: I put `VITE_GOOGLE_MAPS_API_KEY=<browser key>` in `company-admin/.env` on the server
+   before the build. It must stay there for later builds and never go into Git. The key works only on solarabridge.com and
+   its subdomains. Before adding it, ask me to confirm the daily quotas in `docs/deployment/GOOGLE_MAPS_COSTS.md` are set. After the build, check a job's Site step: the satellite map shows and address search finds addresses.
 5. Migrate and seed: from `backend`, `npm run db:migrate`, then `npm run db:seed` (reference data only).
    `npm run db:seed:demo` adds demo companies and users with a shared demo password: only on staging and only
    after I say yes. Never run `npm run db:reset` on the server.

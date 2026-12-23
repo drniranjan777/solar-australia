@@ -27,7 +27,7 @@ vi.mock("@solara/web-auth", () => ({
 vi.mock("../jobs/workspace/WorkspaceLayout", () => ({
   default: () => <Outlet />,
 }));
-vi.mock("./CaptureMap", () => ({
+vi.mock("../maps/CaptureMap", () => ({
   default: ({ label }: { label: string }) => (
     <div role="img" aria-label={label} />
   ),

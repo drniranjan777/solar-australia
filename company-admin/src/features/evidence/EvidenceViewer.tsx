@@ -25,10 +25,10 @@ import {
 } from '@solara/ui';
 import { useRouteExists } from '../jobs/workspace/useRouteExists';
 import { useAssetDecision, useEvidenceViewer, useOpenOriginal, useSerialDecision, type EvidenceViewerResponse, type ViewerSerial } from './api';
-import { CAMERA_COLOUR, SITE_COLOUR } from './CaptureMap';
+import { CAMERA_COLOUR, SITE_COLOUR } from '../maps/types';
 import { CAPTURE_FLAG_LABELS, coordinates, datePart, DECISION_LABELS, FLAG_LABEL, FLAG_REASONS, metres, SERIAL_FORMAT_LABELS, timePart } from './labels';
 
-const CaptureMap = lazy(() => import('./CaptureMap'));
+const CaptureMap = lazy(() => import('../maps/CaptureMap'));
 
 type DialogKind = 'accept' | 'flag' | 'release' | 'serial_accept' | 'serial_reject' | 'serial_release' | null;
 
