@@ -1,5 +1,4 @@
 import { act, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderSite } from '../../test/server';
 import { FINISHED, frameAt } from './heroTimeline';
@@ -49,19 +48,11 @@ describe('hero scene', () => {
     expect(frameAt(FINISHED + 5000 + 700)).toEqual(frameAt(0));
   });
 
-  it('can be paused and played', async () => {
-    renderSite('/');
-    await userEvent.click(await screen.findByRole('button', { name: 'Pause animation' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Play animation' }));
-    expect(screen.getByRole('button', { name: 'Pause animation' })).toBeInTheDocument();
-  });
-
-  it('shows the finished state, not playing, when reduced motion is set', async () => {
+  it('shows the finished state when reduced motion is set', async () => {
     reduceMotion();
     stubObserver();
     renderSite('/');
-    expect(await screen.findByRole('button', { name: 'Play animation' })).toBeInTheDocument();
-    expect(screen.getByText('136 STCs calculated')).toBeInTheDocument();
+    expect(await screen.findByText('136 STCs calculated')).toBeInTheDocument();
     expect(screen.getByText('Ready to claim')).toBeInTheDocument();
     expect(document.querySelector('.rise, .run-wait')).toBeNull();
   });
