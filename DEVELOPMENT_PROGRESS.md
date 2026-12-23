@@ -1584,3 +1584,10 @@ height). `ChartFrame` now hides a wrapper instead. Headings of `flush` panels ha
 
 S17 saves the email settings with a blank SMS Sender ID while the SMS provider is Sandbox. If SMS was never set up, no SMS row is
 created and it stays "Not configured". A real SMS provider still needs a Sender ID. No migration.
+
+### Animated home page (23 December 2026)
+
+The website home page follows the "Animated home page" design: `HeroScene` (the sun ticks each evidence check, with a
+pause button, playing only while on screen), the navy "How it works" band with its running track, and sections that fade up
+once when reached (`website/src/lib/motion.ts`). With reduced motion set, everything shows in its finished state. No new
+packages, APIs or settings.

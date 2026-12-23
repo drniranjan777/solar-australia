@@ -13,7 +13,7 @@ type Variant = keyof typeof VARIANTS;
 type Size = 'md' | 'lg';
 
 const buttonClass = (variant: Variant, size: Size, extra = '') =>
-  `inline-flex items-center justify-center gap-2 rounded-[10px] px-[22px] font-display text-[15px] leading-5 font-semibold whitespace-nowrap transition-colors ${size === 'lg' ? 'min-h-[54px]' : 'min-h-12'} ${VARIANTS[variant]} ${extra}`;
+  `inline-flex items-center justify-center gap-2 rounded-[10px] px-[22px] font-display text-[15px] leading-5 font-semibold whitespace-nowrap transition duration-200 hover:-translate-y-0.5 ${size === 'lg' ? 'min-h-[54px]' : 'min-h-12'} ${VARIANTS[variant]} ${extra}`;
 
 export function ButtonLink({ variant = 'primary', size = 'md', className, ...rest }: LinkProps & { variant?: Variant; size?: Size; className?: string }) {
   return <Link className={buttonClass(variant, size, className)} {...rest} />;
@@ -80,9 +80,9 @@ export function Hex({ size = 12, className = 'text-orange' }: { size?: number; c
   );
 }
 
-export function Eyebrow({ children }: { children: ReactNode }) {
+export function Eyebrow({ children, className = 'text-navy' }: { children: ReactNode; className?: string }) {
   return (
-    <p className="mb-4 flex items-center gap-2.5 font-display text-xs leading-4 font-semibold tracking-[1.8px] text-navy uppercase">
+    <p className={`mb-4 flex items-center gap-2.5 font-display text-xs leading-4 font-semibold tracking-[1.8px] uppercase ${className}`}>
       <Hex />
       {children}
     </p>

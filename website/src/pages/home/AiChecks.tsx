@@ -5,7 +5,7 @@ import { Eyebrow } from '../../components/ui';
 
 function Tile({ title, text, className, children, dark = false }: { title: string; text: string; className: string; children: ReactNode; dark?: boolean }) {
   return (
-    <article className={`flex flex-col justify-between gap-8 rounded-[28px] p-6 md:p-9 lg:min-h-[430px] ${className}`}>
+    <article data-rise className={`flex flex-col justify-between gap-8 rounded-[28px] p-6 md:p-9 lg:min-h-[430px] ${className}`}>
       <div>
         <h3 className={`text-[22px] leading-[30px] tracking-[-0.2px] ${dark ? 'text-white' : ''}`}>{title}</h3>
         <p className={`mt-2.5 max-w-[470px] ${dark ? 'text-on-navy' : ''}`}>{text}</p>
@@ -40,7 +40,7 @@ export function AiChecks() {
               <p className="mt-2.5 flex min-h-12 flex-wrap items-center justify-between gap-x-3 rounded-xl bg-fail-bg px-4">
                 Job sheet says <span className="font-medium text-navy">LX7721-0481</span>
               </p>
-              <p className="mt-2.5">Two digits are swapped. Use the number from the photo?</p>
+              <p className="mt-2.5">Two digits are swapped. Use the photo number?</p>
               {/* Part of the example screen, not a control. */}
               <span className="mt-2.5 inline-flex min-h-12 items-center rounded-[10px] bg-orange px-[22px] font-display text-[15px] font-semibold text-navy">Use photo number</span>
             </div>
