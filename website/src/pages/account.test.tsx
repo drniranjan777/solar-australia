@@ -86,6 +86,11 @@ describe('company accounts on the Company Admin host', () => {
     await waitFor(() => expect(goTo).toHaveBeenCalledWith(`${HANDOFF.body.redirectUrl}&next=%2Fjobs%3Fpage%3D2`));
   });
 
+  it('sends the logo on the sign-up page to the website', async () => {
+    renderAccount('/sign-up');
+    await waitFor(() => expect(screen.getByRole('link', { name: 'SolaraBridge home' })).toHaveAttribute('href', 'https://www.example.test/'));
+  });
+
   it('links to sign-up here and to the website for its pages', async () => {
     renderAccount('/login');
     expect(await screen.findByRole('link', { name: 'Create a company account' })).toHaveAttribute('href', '/sign-up');
