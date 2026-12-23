@@ -39,6 +39,26 @@ Example staging run:
 flutter build apk --release --dart-define=APP_ENV=staging
 ```
 
+### Push notifications (Firebase)
+
+Without a Firebase file the app works as before and asks for news every two minutes while it is open.
+
+Android:
+
+1. In the Firebase console create a project and add an Android app with the package name `au.com.solara.solara_field`.
+2. Download `google-services.json` to `android/app/`. Git ignores it.
+3. Build the app. No other setting is needed.
+
+iPhone (needs a Mac and an Apple Developer account): add an iOS app `au.com.solara.solaraField`, put
+`GoogleService-Info.plist` in `ios/Runner` through Xcode, add the Push Notifications capability to the Runner target,
+and upload an APNs key in Firebase. Not built or tested yet.
+
+Server: create a service account key in the same Firebase project (Project settings > Service accounts), store it outside
+the repository, and set `PUSH_DRIVER=fcm` and `FCM_SERVICE_ACCOUNT_JSON=<path>` for the API and the worker.
+
+The phone registers its address with `PUT /auth/device` after sign-in and gives it up at sign-out. Tapping a notification
+opens Alerts.
+
 ### Verification
 
 ```sh
@@ -73,7 +93,7 @@ lib/
     signing/     declarations, signature pad, customer signing API, Customer mode and its frame
     documents/   document picker, encrypted document drafts, PDF pages
     handoff/     field hand-off, local overlay, submission receipt
-    notifications/  stored notifications, PushGateway (polling until a push provider exists)
+    notifications/  stored notifications, PushGateway (Firebase, or polling), PushController
     platform/    dialler and maps, device authentication, screen protection
     sync/        NetworkStatus (connectivity + /health probe), SyncQueue, SyncEngine, handlers/,
                  SyncController (triggers), background_sync.dart
@@ -260,7 +280,7 @@ flutter test test_live/corrections_handoff_live_test.dart --timeout 300s \
 
 - Android and iOS builds, camera, GPS, background tasks and native channels were not
   run on a device; verification so far is on the host only.
-- Push needs a provider (FCM/APNs) behind `PushGateway`. Until then notifications
+- Push needs a Firebase project (see above) and has not been tried with a real one. Without it notifications
   arrive by polling while the app is open.
 - The minimum app version (`field.minAppVersion`) arrives with `GET /field/me` but is not enforced.
 - Storage warning levels are constants in the app.

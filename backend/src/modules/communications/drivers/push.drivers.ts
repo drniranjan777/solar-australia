@@ -73,7 +73,7 @@ export class FcmPushDriver implements PushDriver {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion }).toString(),
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(this.cfg.PROVIDER_TIMEOUT_MS),
       });
     } catch (err) {
       throw new DeliveryError('PUSH_PROVIDER_UNAVAILABLE', (err as Error).message || 'The push provider could not be reached.');
@@ -89,7 +89,7 @@ export class FcmPushDriver implements PushDriver {
   async send(message: OutgoingPush): Promise<PushResult> {
     const account = this.serviceAccount();
     const accessToken = await this.token();
-    const url = `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`;
+    const url = `${this.cfg.FCM_API_BASE_URL.replace(/\/+$/, '')}/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`;
     const invalidTokens: string[] = [];
     let delivered = 0;
     let lastId: string | null = null;
@@ -100,8 +100,17 @@ export class FcmPushDriver implements PushDriver {
         res = await this.fetchFn(url, {
           method: 'POST',
           headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: { token, notification: { title: message.title, body: message.body }, data: { ...message.data, reference: message.reference } } }),
-          signal: AbortSignal.timeout(15_000),
+          body: JSON.stringify({
+            message: {
+              token,
+              notification: { title: message.title, body: message.body },
+              data: { ...message.data, reference: message.reference },
+              // Shown at once, also on a phone that is asleep.
+              android: { priority: 'HIGH' },
+              apns: { headers: { 'apns-priority': '10' }, payload: { aps: { sound: 'default' } } },
+            },
+          }),
+          signal: AbortSignal.timeout(this.cfg.PROVIDER_TIMEOUT_MS),
         });
       } catch (err) {
         transient = new DeliveryError('PUSH_PROVIDER_UNAVAILABLE', (err as Error).message || 'The push provider could not be reached.');
