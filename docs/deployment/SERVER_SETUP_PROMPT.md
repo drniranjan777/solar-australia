@@ -126,7 +126,7 @@ choosing another layout: serving Super Admin under a path needs code changes (Vi
    a map tile provider (the OpenStreetMap default is not for production traffic).
    Google Maps and address search: I put `VITE_GOOGLE_MAPS_API_KEY=<browser key>` in `company-admin/.env` on the server
    before the build. It must stay there for later builds and never go into Git. The key works only on solarabridge.com and
-   its subdomains. Before adding it, ask me to confirm the daily quotas in `docs/deployment/GOOGLE_MAPS_COSTS.md` are set. After the build, check a job's Site step: the satellite map shows and address search finds addresses.
+   its subdomains. Before adding it, ask me to confirm that the Google account is still on the free trial, or that the daily quotas in `docs/deployment/GOOGLE_MAPS_COSTS.md` are set. After the build, check a job's Site step: the satellite map shows and address search finds addresses.
 5. Migrate and seed: from `backend`, `npm run db:migrate`, then `npm run db:seed` (reference data only).
    `npm run db:seed:demo` adds demo companies and users with a shared demo password: only on staging and only
    after I say yes. Never run `npm run db:reset` on the server.

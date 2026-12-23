@@ -11,7 +11,18 @@ https://developers.google.com/maps/billing-and-pricing/pricing
 
 The free amounts apply to the whole billing account, so other projects on it use them up too.
 
-## Set these in Google Cloud before going live
+## State on 23 December 2026
+
+- The account is on Google's free trial. Google does not bill a trial account, and does not let it change quotas ("Quota is not
+  adjustable"). **Set the quotas of step 1 right after upgrading to a paid account**; until then they are the defaults
+  (map loads per day: unlimited).
+- When the trial ends without an upgrade, Google stops the services: maps and address search stop working, the rest of the
+  portal does not.
+- Done: the key allows only Maps JavaScript API and Places API (New) from solarabridge.com, and a monthly Rs 100 budget sends
+  email at 50, 90 and 100 %, with credits left out so that trial credit does not hide usage.
+- Google's enforced spend caps do not cover Maps.
+
+## Settings in Google Cloud
 
 Only these limits really stop spending. The key can be read by anyone who opens the website, and the website restriction can be
 faked by a script, so do not skip step 1.
