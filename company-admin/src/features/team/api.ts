@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { newIdempotencyKey, type ApiClient } from '@solara/api-client';
 import { useApiClient } from '@solara/api-client/react';
+import { compressImage } from '@solara/ui';
 import { useStepUp } from '@solara/web-auth';
 
 // Response types mirror backend/src/modules/team/dto/team.response.ts (and roles.response.ts for the
@@ -346,7 +347,8 @@ export async function sha256Hex(file: Blob): Promise<string> {
 }
 
 /** Opens an upload, sends the bytes and runs the server scan (POST /files/uploads, PUT content, complete). */
-export async function uploadCredentialDocument(client: ApiClient, file: File): Promise<UploadStateResponse> {
+export async function uploadCredentialDocument(client: ApiClient, picked: File): Promise<UploadStateResponse> {
+  const file = await compressImage(picked);
   const session = await client.request<UploadSessionResponse>('/files/uploads', {
     method: 'POST',
     body: { purpose: 'credential_document', fileName: file.name, contentType: file.type, sizeBytes: file.size, sha256: await sha256Hex(file) },

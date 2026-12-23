@@ -2,6 +2,7 @@ import type { Schemas } from '@solara/api-client';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { downloadExport, newIdempotencyKey, type ApiClient } from '@solara/api-client';
 import { useApiClient } from '@solara/api-client/react';
+import { compressImage } from '@solara/ui';
 import { useStepUp } from '@solara/web-auth';
 
 // Response types mirror backend/src/modules/catalogue/dto/*.response.ts field for field.
@@ -477,7 +478,8 @@ export function useProductActions() {
     onSuccess: invalidate,
   });
   const replaceImage = useMutation({
-    mutationFn: ({ productId, file, rowVersion }: { productId: string; file: File; rowVersion: number }) => {
+    mutationFn: async ({ productId, file: picked, rowVersion }: { productId: string; file: File; rowVersion: number }) => {
+      const file = await compressImage(picked);
       const form = new FormData();
       form.append('rowVersion', String(rowVersion));
       form.append('file', file, file.name);

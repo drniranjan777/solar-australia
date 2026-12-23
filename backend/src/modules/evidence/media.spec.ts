@@ -1,5 +1,6 @@
 import { inflateRawSync } from 'node:zlib';
-import { buildZip, extensionFor, isJpeg, jpegDeliveryCopy } from './media';
+import sharp from 'sharp';
+import { buildZip, compressedCopies, extensionFor, isJpeg, jpegDeliveryCopy } from './media';
 
 /** A minimal JPEG: SOI, APP0 (JFIF), APP1 (Exif with a fake GPS tag), COM, SOF0 (640x480), SOS + data, EOI. */
 function sampleJpeg(): Buffer {
@@ -46,6 +47,32 @@ describe('jpegDeliveryCopy', () => {
   it('returns null for anything that is not a JPEG or is truncated', () => {
     expect(jpegDeliveryCopy(Buffer.from('not an image'))).toBeNull();
     expect(jpegDeliveryCopy(sampleJpeg().subarray(0, 12))).toBeNull();
+  });
+});
+
+describe('compressedCopies', () => {
+  it('makes a small upright preview and thumbnail without metadata', async () => {
+    const original = await sharp({ create: { width: 4000, height: 3000, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 20 } } })
+      .jpeg({ quality: 95 })
+      .withExif({ IFD0: { Make: 'Test camera' } })
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+    const before = Buffer.from(original);
+    const copies = (await compressedCopies(original))!;
+    expect(copies).toMatchObject({ widthPx: 3000, heightPx: 4000 });
+    const preview = await sharp(copies.preview).metadata();
+    const thumbnail = await sharp(copies.thumbnail).metadata();
+    expect([preview.width, preview.height]).toEqual([1536, 2048]);
+    expect([thumbnail.width, thumbnail.height]).toEqual([750, 1000]);
+    expect(preview.exif).toBeUndefined();
+    expect(copies.preview.length).toBeLessThan(original.length / 3);
+    expect(copies.thumbnail.length).toBeLessThan(copies.preview.length);
+    expect(original.equals(before)).toBe(true);
+  });
+
+  it('returns null for an image it cannot decode', async () => {
+    expect(await compressedCopies(sampleJpeg())).toBeNull();
+    expect(await compressedCopies(Buffer.from('not an image'))).toBeNull();
   });
 });
 

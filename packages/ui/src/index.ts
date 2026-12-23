@@ -4,6 +4,7 @@
 export { cn } from './cn';
 export * from './format';
 export * from './hooks';
+export { compressImage } from './image';
 
 // Actions
 export {

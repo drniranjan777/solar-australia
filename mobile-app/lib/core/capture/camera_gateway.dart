@@ -80,6 +80,10 @@ abstract interface class CameraSession {
 class PluginCameraGateway implements CameraGateway {
   const PluginCameraGateway();
 
+  /// The camera itself saves the photo at this JPEG quality, in full resolution. The hash is taken from
+  /// that file, so the original is compressed once and never changed afterwards.
+  static const int jpegQuality = 80;
+
   @override
   Future<CameraSession> open(CameraFacing facing) async {
     try {
@@ -96,6 +100,7 @@ class PluginCameraGateway implements CameraGateway {
       );
       try {
         await controller.initialize();
+        await controller.setJpegImageQuality(jpegQuality).catchError((Object _) {});
         await controller.setFlashMode(plugin.FlashMode.off).catchError((Object _) {});
       } catch (_) {
         await controller.dispose();

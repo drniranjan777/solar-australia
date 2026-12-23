@@ -2,6 +2,7 @@ import type { Schemas } from '@solara/api-client';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ApiClient, newIdempotencyKey } from '@solara/api-client';
 import { useApiClient } from '@solara/api-client/react';
+import { compressImage } from '@solara/ui';
 
 /*
  * Response types mirror backend/src/modules/documents/dto/documents.response.ts field for field.
@@ -303,7 +304,7 @@ export interface UploadDocumentInput {
 }
 
 /**
- * C17 / C34 upload: SHA-256 in the browser → POST …/documents/uploads → PUT to the signed URL(s) →
+ * C17 / C34 upload: images are compressed → SHA-256 in the browser → POST …/documents/uploads → PUT to the signed URL(s) →
  * POST …/documents (server verifies size, hash and type, then queues the file safety check).
  * The same idempotency key resumes an interrupted upload.
  */
@@ -314,12 +315,13 @@ export async function uploadJobDocument(
   options: { idempotencyKey?: string; onProgress?: (sent: number, total: number) => void; fetchImpl?: typeof fetch } = {},
 ): Promise<JobDocumentDetailResponse> {
   const key = options.idempotencyKey ?? newIdempotencyKey();
+  const file = await compressImage(input.file);
   const plan = await client.request<DocumentUploadPlan>(`/jobs/${jobId}/documents/uploads`, {
     method: 'POST',
     headers: { 'Idempotency-Key': key },
-    body: { fileName: input.file.name, mimeType: input.file.type || 'application/octet-stream', sizeBytes: input.file.size, sha256: await sha256Hex(input.file), group: input.group },
+    body: { fileName: file.name, mimeType: file.type || 'application/octet-stream', sizeBytes: file.size, sha256: await sha256Hex(file), group: input.group },
   });
-  const parts = await sendToSignedTargets(plan, input.file, options.onProgress, options.fetchImpl);
+  const parts = await sendToSignedTargets(plan, file, options.onProgress, options.fetchImpl);
   return client.request<JobDocumentDetailResponse>(`/jobs/${jobId}/documents`, {
     method: 'POST',
     headers: { 'Idempotency-Key': `${key}:register` },

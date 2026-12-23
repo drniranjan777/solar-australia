@@ -1611,7 +1611,15 @@ still a diagram: it needs its own key and the Maps SDKs.
 **Push.** The field app registers its Firebase address (`PUT /auth/device`) after sign-in and when it changes, gives it up at
 sign-out, refreshes alerts when a message arrives and opens Alerts when one is tapped. The server skips phones without a running
 session, uses `FCM_API_BASE_URL` and `PROVIDER_TIMEOUT_MS`, and asks for immediate display. Setup: `mobile-app/README.md`.
-Open: a Firebase project, a test on a real phone, and the iPhone setup. No migration.
+Android shows them in the "Work alerts" category with sound and vibration (from build 6; it replaces the silent-prone "Work
+updates"). The Firebase project is connected and a test message reached a phone. Open: the iPhone setup. No migration.
+
+## Status note (image compression and S3, 23 Dec 2026)
+
+The field camera saves full-resolution JPEGs at quality 80; that file is the hashed original. The worker makes a 2048 px preview and
+a 1000 px thumbnail (`sharp`), where it used to store a second full-size copy. Company Admin (documents, credentials) and Super Admin
+(product images) compress images before upload (`compressImage` in `@solara/ui`). No migration; earlier photos keep their old previews.
+S3 upload already existed; it waits for the owner's AWS account: `docs/deployment/S3_SETUP.md`.
 
 ## Status note (device permissions screen, 23 Dec 2026)
 
