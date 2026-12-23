@@ -16,7 +16,8 @@ describe('home page', () => {
     await user.type(form.getByLabelText('Work email'), 'sam@example.test');
     await user.type(form.getByLabelText('Mobile'), '0491 570 006');
     await user.click(form.getByRole('button', { name: 'Book a demo' }));
-    expect(await screen.findByText(/We’ll call or email sam@example.test/)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'demo@solarabridge.com' })).toHaveAttribute('href', 'mailto:demo@solarabridge.com');
+    expect(screen.getByRole('status')).toHaveTextContent('We’ll call you or email from demo@solarabridge.com to pick a time.');
     expect(sent('/website/enquiries')).toEqual([{ kind: 'demo', fullName: 'Sam Tester', email: 'sam@example.test', phone: '0491 570 006' }]);
   });
 
