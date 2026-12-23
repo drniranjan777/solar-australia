@@ -81,7 +81,9 @@ other.
   `x-amz-checksum-sha256`, `x-amz-server-side-encryption`; exposed header `ETag`.
 * Lifecycle rule: abort incomplete multipart uploads after 2 days (backstop for `expireStale`).
 * The API role needs `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject`, `s3:ListMultipartUploadParts`,
-  `s3:AbortMultipartUpload` on `arn:aws:s3:::{bucket}/companies/*` and `/platform/*`.
+  `s3:AbortMultipartUpload` on `arn:aws:s3:::{bucket}/companies/*` and `/platform/*`, and `s3:ListBucket` on the
+  bucket (without it S3 answers 403 instead of 404 for a missing file).
+* Steps for the owner: `docs/deployment/S3_SETUP.md`.
 
 ## Upload sessions (`UploadSessionsService`)
 

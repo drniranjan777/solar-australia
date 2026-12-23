@@ -27,7 +27,7 @@ import { attemptLabel } from './capture-rules';
 import type { AssetDecisionDto, BulkDecisionDto, SerialDecisionDto } from './dto/evidence.dto';
 import type { AssetDecisionResult, BulkDecisionResult, SerialDecisionResult } from './dto/evidence.response';
 import { EVIDENCE_TOPICS, type EvidenceDecidedEvent, type EvidenceSubmittedEvent, type FieldTaskRow } from './evidence-support';
-import { jpegDeliveryCopy } from './media';
+import { compressedCopies, jpegDeliveryCopy } from './media';
 
 type AssetRow = typeof evidenceAssets.$inferSelect;
 type SerialRow = typeof serialRecords.$inferSelect;
@@ -736,7 +736,7 @@ export class EvidenceService implements OnModuleInit {
 
   // ================================================================== delivery copies (worker)
 
-  /** Builds the metadata-free JPEG delivery copy of an original (media.ts); non-JPEG originals get none. */
+  /** Builds the compressed, metadata-free preview and thumbnail of an original (media.ts); the original stays as captured. */
   async buildVariants(event: OutboxEvent<{ assetId: string }>): Promise<void> {
     const companyId = event.companyId;
     if (!companyId) return;
@@ -746,23 +746,31 @@ export class EvidenceService implements OnModuleInit {
     });
     if (!asset || asset.variantsStatus !== 'pending') return;
     const original = await this.storage.getBuffer(asset.storageKey);
-    const copy = jpegDeliveryCopy(original);
+    const compressed = await compressedCopies(original);
+    const plain = compressed ? null : jpegDeliveryCopy(original);
+    const copy = compressed ?? (plain && { preview: plain.bytes, thumbnail: null, widthPx: plain.widthPx, heightPx: plain.heightPx });
     const now = new Date();
     if (!copy) {
       await this.db.tenantTx(companyId, (tx) =>
         tx.update(evidenceAssets).set({ variantsStatus: 'failed', updatedAt: now }).where(and(eq(evidenceAssets.id, asset.id), eq(evidenceAssets.variantsStatus, 'pending'))),
       );
-      this.logger.warn(`No delivery copy for ${asset.reference}: ${asset.contentType} is not a JPEG this build can process`);
+      this.logger.warn(`No delivery copy for ${asset.reference}: ${asset.contentType} is not an image this build can process`);
       return;
     }
     const key = StorageService.companyKey(companyId, 'evidence', asset.jobId, `${asset.id}-preview.jpg`);
-    await this.storage.put(key, copy.bytes, { contentType: 'image/jpeg', metadata: { assetId: asset.id, derivedFrom: asset.sha256 } });
+    const options = { contentType: 'image/jpeg', metadata: { assetId: asset.id, derivedFrom: asset.sha256 } };
+    await this.storage.put(key, copy.preview, options);
+    let thumbnailKey = key;
+    if (copy.thumbnail) {
+      thumbnailKey = StorageService.companyKey(companyId, 'evidence', asset.jobId, `${asset.id}-thumb.jpg`);
+      await this.storage.put(thumbnailKey, copy.thumbnail, options);
+    }
     await this.db.tenantTx(companyId, (tx) =>
       tx
         .update(evidenceAssets)
         .set({
           previewKey: key,
-          thumbnailKey: key,
+          thumbnailKey,
           variantsStatus: 'ready',
           variantsReadyAt: now,
           widthPx: asset.widthPx ?? copy.widthPx,

@@ -1,5 +1,5 @@
 /*
- * Dependency-free media helpers of the evidence module.
+ * Media helpers of the evidence module.
  *
  * - JPEG delivery copies: the original is never changed (it is content-hashed and immutable); reviewers
  *   and the field app are served a copy with the EXIF/XMP/IPTC application segments removed, so camera
@@ -8,9 +8,10 @@
  * - ZIP archives for originals exports (C13 "Export originals"): stored entries (JPEG/HEIC/PNG are
  *   already compressed) with CRC-32 from node:zlib, plus a deflated metadata CSV.
  *
- * No image library is installed, so there is no resizing: the delivery copy keeps the original pixel
- * size and also serves as the thumbnail. Non-JPEG originals get no delivery copy (variants "failed")
- * and previews fall back to the original for readers who may see it.
+ * - Compressed copies (sharp): a preview for the viewer and a thumbnail for packs, turned upright and
+ *   without metadata. An image sharp cannot read falls back to the JPEG delivery copy; if that fails too
+ *   (e.g. HEIC) the asset gets no copy (variants "failed") and previews fall back to the original for
+ *   readers who may see it.
  */
 import { crc32, deflateRawSync } from 'node:zlib';
 
@@ -83,6 +84,47 @@ export function jpegDeliveryCopy(bytes: Buffer): JpegCopy | null {
     pos = end;
   }
   return { bytes: Buffer.concat(out), widthPx: width || null, heightPx: height || null, stripped };
+}
+
+// ------------------------------------------------------------------ compressed copies
+
+export interface CompressedCopies {
+  preview: Buffer;
+  thumbnail: Buffer;
+  /** Pixel size of the original, upright. */
+  widthPx: number;
+  heightPx: number;
+}
+
+/** Longest side: large enough to read a serial label in the viewer. */
+const PREVIEW = { side: 2048, quality: 80 };
+/** Longest side: photos in evidence packs. */
+const THUMBNAIL = { side: 1000, quality: 78 };
+
+/** Returns null when the image cannot be decoded. The original bytes are only read. */
+export async function compressedCopies(original: Buffer): Promise<CompressedCopies | null> {
+  try {
+    const { default: sharp } = await import('sharp');
+    const render = (input: Buffer, size: { side: number; quality: number }) =>
+      sharp(input)
+        .rotate()
+        .resize({ width: size.side, height: size.side, fit: 'inside', withoutEnlargement: true })
+        .flatten({ background: '#ffffff' })
+        .jpeg({ quality: size.quality, mozjpeg: true })
+        .toBuffer();
+    const meta = await sharp(original).metadata();
+    if (!meta.width || !meta.height) return null;
+    const turned = (meta.orientation ?? 1) >= 5;
+    const preview = await render(original, PREVIEW);
+    return {
+      preview,
+      thumbnail: await render(preview, THUMBNAIL),
+      widthPx: turned ? meta.height : meta.width,
+      heightPx: turned ? meta.width : meta.height,
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ------------------------------------------------------------------ ZIP writer

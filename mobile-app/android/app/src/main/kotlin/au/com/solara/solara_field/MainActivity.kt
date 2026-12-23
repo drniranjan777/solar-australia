@@ -2,6 +2,8 @@ package au.com.solara.solara_field
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
 import android.os.StatFs
@@ -16,9 +18,22 @@ class MainActivity : FlutterFragmentActivity() {
         super.onCreate(savedInstanceState)
         // Named in AndroidManifest.xml as the channel of push messages.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel("work_updates", "Work updates", NotificationManager.IMPORTANCE_HIGH)
+            val manager = getSystemService(NotificationManager::class.java)
+            val channel = NotificationChannel("work_alerts", "Work alerts", NotificationManager.IMPORTANCE_HIGH)
             channel.description = "Assignments, returned work and other job news"
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            channel.setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            channel.enableVibration(true)
+            channel.vibrationPattern = longArrayOf(0, 300, 200, 300)
+            channel.enableLights(true)
+            manager.createNotificationChannel(channel)
+            // Android keeps a channel's first settings, so sound and vibration needed a new one.
+            manager.deleteNotificationChannel("work_updates")
         }
     }
 
